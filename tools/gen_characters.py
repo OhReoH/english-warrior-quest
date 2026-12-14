@@ -1645,6 +1645,385 @@ def firefighter(rng):
     return f
 
 
+# ------------------------------------------------- 勇士第四批 8 个
+def scientist(rng):
+    """科学小达人：白大褂 + 护目镜推额头 + 冒泡烧瓶。"""
+    coat = "#f4f6f8"
+    flask = "#5fb8c9"
+    f = []
+    # 头发 + 脸
+    hair = egg(170, 128, 44, 26, 7)
+    f += frag_fill(hair, "#5c4a34", rng, hatch=2)
+    f += frag_ink(hair, rng, close=True)
+    face = egg(170, 164, 40, 38, 7)
+    f += frag_fill(face, "#ffdcb8", rng, hatch=1)
+    f += frag_ink(face, rng, close=True)
+    # 护目镜推在额头
+    for gx, gy in [(150, 128), (192, 126)]:
+        g = egg(gx, gy, 15, 13, 6)
+        f += frag_fill(g, "#bfe6ef", rng, hatch=0)
+        f += frag_ink(g, rng, close=True, width=2.8)
+    f += frag_line([(164, 126), (178, 124)], rng, width=2.8)
+    # 眼睛 + 笑
+    f += frag_dot(154, 162, 3.8, rng)
+    f += frag_dot(188, 160, 3.8, rng)
+    f += frag_line([(158, 188), (172, 194), (186, 186)], rng, width=2.8, color=INK_SOFT)
+    # 白大褂（翻领）
+    body = [(124, 208), (216, 206), (234, 356), (106, 358)]
+    f += frag_fill(body, coat, rng, hatch=3)
+    f += frag_ink(body, rng, close=True)
+    f += frag_line([(150, 210), (146, 350)], rng, width=3, color=INK_SOFT)
+    f += frag_line([(196, 208), (200, 350)], rng, width=3, color=INK_SOFT)
+    # 口袋 + 笔
+    f += frag_ink([(188, 262), (218, 260), (220, 296), (190, 298)], rng, close=True, width=3, soft=True)
+    f += frag_line([(206, 258), (210, 240)], rng, width=3.4, color=flask)
+    # 左臂托烧瓶
+    f += frag_line([(124, 230), (92, 268)], rng)
+    bulb = egg(80, 300, 26, 24, 7)
+    f += frag_fill(bulb, flask, rng, hatch=1)
+    f += frag_ink(bulb, rng, close=True)
+    f += frag_line([(70, 284), (90, 284), (88, 268), (72, 268)], rng, width=2.8)
+    for bx, by in [(80, 296), (74, 288), (88, 290)]:
+        f += frag_dot(bx, by, 2.6, rng, color="#cfeef5")
+    # 右臂举试管
+    f += frag_line([(216, 224), (252, 196)], rng)
+    tube = [(248, 194), (266, 148), (278, 152), (262, 198)]
+    f += frag_fill(tube, "#cfeef5", rng, hatch=0)
+    f += frag_ink(tube, rng, close=True, width=2.8)
+    # 腿
+    f += legs2(rng)
+    return f
+
+
+def musician(rng):
+    """音符乐手：头戴大耳机 + 怀抱吉他 + 飘音符。"""
+    guitar = "#d9a441"
+    f = []
+    # 头发 + 脸
+    hair = egg(170, 126, 46, 28, 7)
+    f += frag_fill(hair, "#7a3b2e", rng, hatch=2)
+    f += frag_ink(hair, rng, close=True)
+    face = egg(170, 164, 40, 38, 7)
+    f += frag_fill(face, "#ffdcb8", rng, hatch=1)
+    f += frag_ink(face, rng, close=True)
+    # 耳机：两侧大耳罩 + 头梁
+    beam = [(128, 120), (170, 96), (214, 118)]
+    f += frag_ink(beam, rng, width=6)
+    for ex, ey in [(124, 158), (216, 156)]:
+        pad = egg(ex, ey, 18, 24, 7)
+        f += frag_fill(pad, "#e05a4f", rng, hatch=1)
+        f += frag_ink(pad, rng, close=True)
+    # 眼睛 + 张嘴唱歌
+    f += frag_dot(154, 162, 3.8, rng)
+    f += frag_dot(188, 160, 3.8, rng)
+    f += frag_fill(egg(170, 190, 8, 10, 6), "#c0576b", rng, hatch=0)
+    f += frag_ink(egg(170, 190, 8, 10, 6), rng, close=True, width=2.4)
+    # 上衣
+    body = [(126, 210), (214, 208), (230, 350), (108, 354)]
+    f += frag_fill(body, "#5b8ff9", rng, hatch=4)
+    f += frag_ink(body, rng, close=True)
+    # 吉他（斜抱）：圆身 + 细颈 + 弦孔
+    g_body = egg(120, 300, 40, 46, 8)
+    f += frag_fill(g_body, guitar, rng, hatch=3)
+    f += frag_ink(g_body, rng, close=True)
+    neck = [(150, 274), (238, 210), (248, 220), (162, 288)]
+    f += frag_fill(neck, "#8c5a2b", rng, hatch=1)
+    f += frag_ink(neck, rng, close=True, width=2.8)
+    head_box = egg(252, 208, 14, 12, 6)
+    f += frag_fill(head_box, "#8c5a2b", rng, hatch=0)
+    f += frag_ink(head_box, rng, close=True, width=2.4)
+    hole = egg(120, 300, 12, 14, 6)
+    f += frag_fill(hole, "#6b4423", rng, hatch=0)
+    # 抱琴的手臂
+    f += frag_line([(214, 232), (176, 274)], rng, width=4.6)
+    f += frag_line([(126, 234), (98, 288)], rng, width=4.6)
+    # 飘音符
+    for nx, ny in [(276, 130), (300, 108)]:
+        f += frag_dot(nx, ny, 5, rng, color=INK)
+        f += frag_line([(nx + 4, ny - 4), (nx + 6, ny - 30)], rng, width=3, color=INK)
+        f += frag_line([(nx + 6, ny - 30), (nx + 22, ny - 24)], rng, width=3, color=INK)
+    # 腿
+    f += legs2(rng)
+    return f
+
+
+def postman(rng):
+    """送信邮差：邮帽 + 挎包邮袋 + 手里一封信。"""
+    cap = "#4f7c66"
+    bag = "#c99a5b"
+    f = []
+    # 邮帽
+    cap_top = egg(170, 108, 42, 20, 7)
+    f += frag_fill(cap_top, cap, rng, hatch=2)
+    f += frag_ink(cap_top, rng, close=True)
+    f += frag_line([(118, 124), (224, 120)], rng, width=4.5)
+    f += frag_dot(170, 100, 5.5, rng, color="#ffd166")
+    # 脸
+    face = egg(170, 162, 40, 38, 7)
+    f += frag_fill(face, "#ffdcb8", rng, hatch=1)
+    f += frag_ink(face, rng, close=True)
+    f += frag_dot(154, 158, 3.8, rng)
+    f += frag_dot(188, 156, 3.8, rng)
+    f += frag_line([(158, 184), (172, 190), (186, 182)], rng, width=2.8, color=INK_SOFT)
+    # 制服上衣
+    body = [(124, 204), (216, 202), (234, 354), (106, 356)]
+    f += frag_fill(body, "#6ba3d6", rng, hatch=4)
+    f += frag_ink(body, rng, close=True)
+    # 斜挎带 + 邮袋
+    f += frag_line([(132, 210), (236, 300)], rng, width=5)
+    mailbag = [(214, 288), (286, 284), (292, 348), (220, 352)]
+    f += frag_fill(mailbag, bag, rng, hatch=3)
+    f += frag_ink(mailbag, rng, close=True)
+    f += frag_line([(220, 306), (286, 302)], rng, width=3, color="#8c5a2b")
+    f += frag_fill([(244, 276), (268, 274), (270, 292), (246, 294)], "#fdf8e9", rng, hatch=0)
+    # 右臂举信
+    f += frag_line([(216, 224), (252, 202)], rng)
+    letter = [(248, 200), (306, 176), (318, 202), (262, 226)]
+    f += frag_fill(letter, "#fdf8e9", rng, hatch=1)
+    f += frag_ink(letter, rng, close=True, width=3)
+    f += frag_line([(262, 206), (300, 190)], rng, width=2.2, color=INK_SOFT)
+    f += frag_line([(266, 214), (302, 198)], rng, width=2.2, color=INK_SOFT)
+    # 左臂
+    f += frag_line([(124, 226), (94, 268)], rng)
+    # 腿
+    f += legs2(rng)
+    return f
+
+
+def medic(rng):
+    """急救小熊：白上衣红十字臂章 + 听诊器 + 药箱。"""
+    coat = "#f7f5ef"
+    red = "#e05a4f"
+    f = []
+    # 熊头（圆 + 圆耳）
+    for ex in (130, 210):
+        ear = egg(ex, 128, 18, 18, 6)
+        f += frag_fill(ear, "#9c6b3f", rng, hatch=1)
+        f += frag_ink(ear, rng, close=True)
+    head = egg(170, 164, 46, 44, 8)
+    f += frag_fill(head, "#b5834f", rng, hatch=3)
+    f += frag_ink(head, rng, close=True)
+    # 口鼻
+    muzzle = egg(170, 188, 22, 16, 7)
+    f += frag_fill(muzzle, "#e6c9a0", rng, hatch=1)
+    f += frag_ink(muzzle, rng, close=True)
+    f += frag_dot(170, 178, 4.5, rng)
+    f += frag_line([(158, 196), (170, 202), (182, 196)], rng, width=2.6, color=INK_SOFT)
+    # 眼
+    f += frag_dot(152, 156, 3.8, rng)
+    f += frag_dot(190, 154, 3.8, rng)
+    # 白上衣
+    body = [(124, 208), (218, 206), (236, 354), (104, 358)]
+    f += frag_fill(body, coat, rng, hatch=3)
+    f += frag_ink(body, rng, close=True)
+    # 红十字臂章
+    f += frag_fill(egg(116, 246, 16, 16, 6), "#ffffff", rng, hatch=0)
+    f += frag_ink(egg(116, 246, 16, 16, 6), rng, close=True)
+    f += frag_line([(116, 236), (116, 256)], rng, width=5, color=red)
+    f += frag_line([(106, 246), (126, 246)], rng, width=5, color=red)
+    # 胸前红十字
+    f += frag_line([(170, 240), (170, 288)], rng, width=9, color=red)
+    f += frag_line([(146, 264), (194, 264)], rng, width=9, color=red)
+    # 听诊器
+    f += frag_line([(150, 214), (140, 250), (156, 300)], rng, width=3, color=INK_SOFT)
+    f += frag_line([(192, 214), (204, 250), (190, 300)], rng, width=3, color=INK_SOFT)
+    f += frag_fill(egg(172, 312, 13, 12, 6), "#c9cfd8", rng, hatch=0)
+    f += frag_ink(egg(172, 312, 13, 12, 6), rng, close=True)
+    # 右臂拎药箱
+    f += frag_line([(218, 230), (252, 258)], rng)
+    box = [(240, 262), (304, 258), (308, 314), (244, 318)]
+    f += frag_fill(box, "#d64545", rng, hatch=2)
+    f += frag_ink(box, rng, close=True)
+    f += frag_line([(272, 258), (272, 246)], rng, width=3.4)
+    f += frag_line([(272, 282), (272, 300)], rng, width=5, color="#ffffff")
+    f += frag_line([(260, 291), (284, 291)], rng, width=5, color="#ffffff")
+    # 腿
+    f += legs2(rng, x1=144, x2=200, top=354, bottom=404, width=5.5)
+    return f
+
+
+def builder(rng):
+    """砌词建筑师：黄色安全帽 + 反光背心 + 锤子 + 砖堆。"""
+    helmet = "#f7c948"
+    vest = "#f28f2b"
+    f = []
+    # 安全帽
+    dome = egg(170, 116, 44, 26, 7)
+    f += frag_fill(dome, helmet, rng, hatch=2)
+    f += frag_ink(dome, rng, close=True)
+    f += frag_line([(116, 130), (226, 128)], rng, width=4.5)
+    f += frag_line([(170, 90), (170, 128)], rng, width=4, color=INK_SOFT)
+    # 脸
+    face = egg(170, 166, 40, 38, 7)
+    f += frag_fill(face, "#ffdcb8", rng, hatch=1)
+    f += frag_ink(face, rng, close=True)
+    f += frag_dot(154, 160, 3.8, rng)
+    f += frag_dot(188, 158, 3.8, rng)
+    f += frag_line([(158, 186), (172, 192), (186, 184)], rng, width=2.8, color=INK_SOFT)
+    # 工装 + 反光背心
+    body = [(126, 208), (216, 206), (234, 354), (106, 356)]
+    f += frag_fill(body, "#5f7a86", rng, hatch=4)
+    f += frag_ink(body, rng, close=True)
+    vest_pts = [(132, 212), (210, 210), (222, 340), (120, 344)]
+    f += frag_fill(vest_pts, vest, rng, hatch=3)
+    f += frag_ink(vest_pts, rng, close=True)
+    f += frag_line([(150, 214), (146, 336)], rng, width=6, color="#f8f4d0")
+    f += frag_line([(196, 212), (200, 334)], rng, width=6, color="#f8f4d0")
+    # 右臂举锤
+    f += frag_line([(216, 232), (252, 206)], rng)
+    f += frag_line([(248, 208), (288, 168)], rng, width=4.4, color="#8c5a2b")
+    head_h = [(280, 172), (322, 152), (330, 178), (290, 196)]
+    f += frag_fill(head_h, "#9fb3c8", rng, hatch=1)
+    f += frag_ink(head_h, rng, close=True, width=3)
+    # 左臂叉腰
+    f += frag_line([(126, 234), (100, 272)], rng)
+    # 砖堆（左下三块）
+    for bx, by in [(70, 350), (104, 352), (86, 322)]:
+        brick = [(bx, by), (bx + 40, by - 2), (bx + 42, by + 26), (bx + 2, by + 28)]
+        f += frag_fill(brick, "#cf6a4f", rng, hatch=1)
+        f += frag_ink(brick, rng, close=True, width=2.6)
+    # 腿
+    f += legs2(rng)
+    return f
+
+
+def skater(rng):
+    """轮滑小队：圆头盔 + 条纹衫 + 脚上旱冰鞋（带轮）。"""
+    helmet = "#e8590c"
+    f = []
+    # 头盔
+    dome = egg(170, 114, 44, 30, 7)
+    f += frag_fill(dome, helmet, rng, hatch=2)
+    f += frag_ink(dome, rng, close=True)
+    f += frag_line([(124, 128), (218, 126)], rng, width=4)
+    f += frag_line([(150, 86), (150, 128)], rng, width=3, color="#f8f4d0")
+    f += frag_line([(190, 86), (190, 126)], rng, width=3, color="#f8f4d0")
+    # 脸
+    face = egg(170, 166, 40, 38, 7)
+    f += frag_fill(face, "#ffdcb8", rng, hatch=1)
+    f += frag_ink(face, rng, close=True)
+    f += frag_dot(154, 160, 3.8, rng)
+    f += frag_dot(188, 158, 3.8, rng)
+    f += frag_line([(158, 186), (172, 192), (186, 184)], rng, width=2.8, color=INK_SOFT)
+    # 条纹衫
+    body = [(126, 208), (216, 206), (232, 350), (108, 354)]
+    f += frag_fill(body, "#4dabf7", rng, hatch=3)
+    f += frag_ink(body, rng, close=True)
+    for wy in (244, 276, 308):
+        f += frag_line([(120, wy), (224, wy - 4)], rng, width=6, color="#f8f9fa")
+    # 张开的双臂（保持平衡）
+    f += frag_line([(126, 228), (82, 214)], rng)
+    f += frag_line([(216, 226), (262, 210)], rng)
+    # 腿（微曲）
+    f += frag_line([(146, 352), (138, 396)], rng, width=5)
+    f += frag_line([(200, 350), (210, 396)], rng, width=5)
+    # 旱冰鞋（鞋身 + 两轮）
+    for sx in (130, 206):
+        shoe = [(sx - 22, 396), (sx + 18, 394), (sx + 20, 414), (sx - 24, 416)]
+        f += frag_fill(shoe, "#f8f9fa", rng, hatch=1)
+        f += frag_ink(shoe, rng, close=True)
+        for wx in (sx - 14, sx + 12):
+            f += frag_fill(egg(wx, 420, 7, 7, 6), "#e05a4f", rng, hatch=0)
+            f += frag_ink(egg(wx, 420, 7, 7, 6), rng, close=True, width=2.2)
+    return f
+
+
+def diver(rng):
+    """深海潜水员：潜水面镜 + 呼吸管 + 脚蹼 + 小鱼。"""
+    suit = "#3f7f8c"
+    f = []
+    # 头 + 面镜（大圆罩）+ 呼吸管
+    head = egg(170, 158, 42, 42, 8)
+    f += frag_fill(head, "#ffdcb8", rng, hatch=1)
+    f += frag_ink(head, rng, close=True)
+    mask = egg(170, 158, 36, 30, 8)
+    f += frag_fill(mask, "#bfe6ef", rng, hatch=0, opacity=0.55)
+    f += frag_ink(mask, rng, close=True, width=3.4)
+    f += frag_dot(156, 158, 3.6, rng)
+    f += frag_dot(186, 156, 3.6, rng)
+    # 呼吸管（从头顶绕到侧面）
+    f += frag_line([(204, 130), (228, 118), (232, 150)], rng, width=4.4, color="#ffd166")
+    # 潜水服
+    body = [(126, 204), (216, 202), (232, 344), (108, 348)]
+    f += frag_fill(body, suit, rng, hatch=4)
+    f += frag_ink(body, rng, close=True)
+    # 手臂（一只手打招呼）
+    f += frag_line([(126, 224), (92, 256)], rng)
+    f += frag_line([(216, 220), (250, 196)], rng)
+    f += frag_fill(egg(256, 188, 12, 12, 6), "#ffdcb8", rng, hatch=0)
+    # 腿 + 脚蹼
+    f += frag_line([(146, 346), (142, 392)], rng, width=5.5)
+    f += frag_line([(200, 344), (206, 392)], rng, width=5.5)
+    flip_l = [(118, 392), (142, 392), (132, 424), (112, 418)]
+    flip_r = [(198, 392), (224, 392), (244, 416), (220, 424)]
+    f += frag_fill(flip_l, "#ffd166", rng, hatch=1)
+    f += frag_ink(flip_l, rng, close=True)
+    f += frag_fill(flip_r, "#ffd166", rng, hatch=1)
+    f += frag_ink(flip_r, rng, close=True)
+    # 小鱼 + 气泡
+    fish = egg(282, 262, 18, 12, 6)
+    f += frag_fill(fish, "#f06595", rng, hatch=1)
+    f += frag_ink(fish, rng, close=True)
+    f += frag_fill([(298, 258), (312, 250), (312, 274), (298, 266)], "#f06595", rng, hatch=0)
+    f += frag_dot(274, 260, 2.8, rng)
+    for bx, by, br in [(110, 150, 6), (96, 128, 4.5), (120, 116, 3.5)]:
+        b = egg(bx, by, br, br, 5)
+        f += frag_fill(b, "#cfe4f5", rng, hatch=0)
+        f += frag_ink(b, rng, close=True, width=2)
+    return f
+
+
+def explorer(rng):
+    """探险队长：遮阳探险帽 + 背包 + 望远镜挂脖。"""
+    hat = "#c9a86b"
+    pack = "#7a5c3e"
+    f = []
+    # 探险帽：宽檐 + 顶冠
+    brim = egg(170, 122, 64, 16, 8)
+    f += frag_fill(brim, hat, rng, hatch=2)
+    f += frag_ink(brim, rng, close=True)
+    crown = egg(170, 100, 34, 22, 7)
+    f += frag_fill(crown, hat, rng, hatch=2)
+    f += frag_ink(crown, rng, close=True)
+    # 脸
+    face = egg(170, 164, 40, 38, 7)
+    f += frag_fill(face, "#ffdcb8", rng, hatch=1)
+    f += frag_ink(face, rng, close=True)
+    f += frag_dot(154, 158, 3.8, rng)
+    f += frag_dot(188, 156, 3.8, rng)
+    f += frag_line([(158, 184), (172, 190), (186, 182)], rng, width=2.8, color=INK_SOFT)
+    # 卡其上衣
+    body = [(124, 206), (216, 204), (234, 352), (106, 356)]
+    f += frag_fill(body, "#b5924f", rng, hatch=4)
+    f += frag_ink(body, rng, close=True)
+    # 背包带（双肩）+ 侧漏的背包
+    f += frag_line([(144, 208), (140, 300)], rng, width=5)
+    f += frag_line([(198, 206), (202, 300)], rng, width=5)
+    pack_box = [(74, 250), (122, 248), (128, 330), (80, 334)]
+    f += frag_fill(pack_box, pack, rng, hatch=3)
+    f += frag_ink(pack_box, rng, close=True)
+    f += frag_line([(82, 282), (122, 280)], rng, width=3, color="#a9875f")
+    # 挂脖望远镜
+    f += frag_line([(156, 210), (150, 250)], rng, width=3, color=INK_SOFT)
+    f += frag_line([(186, 208), (192, 248)], rng, width=3, color=INK_SOFT)
+    for lx in (148, 196):
+        lens = [(lx - 12, 250), (lx + 12, 248), (lx + 12, 274), (lx - 12, 276)]
+        f += frag_fill(lens, "#4f5b6e", rng, hatch=1)
+        f += frag_ink(lens, rng, close=True, width=2.6)
+    # 右臂拿地图
+    f += frag_line([(216, 226), (252, 250)], rng)
+    map_p = [(248, 246), (312, 232), (318, 268), (254, 282)]
+    f += frag_fill(map_p, "#e8dcae", rng, hatch=1)
+    f += frag_ink(map_p, rng, close=True, width=2.8)
+    f += frag_line([(262, 258), (296, 250)], rng, width=2.2, color=INK_SOFT)
+    f += frag_line([(266, 268), (300, 260)], rng, width=2.2, color=INK_SOFT)
+    # 左臂
+    f += frag_line([(124, 228), (96, 266)], rng)
+    # 登山靴
+    f += legs2(rng, x1=144, x2=200, top=352, bottom=404, width=5.5)
+    return f
+
+
 # ------------------------------------------------- 怪物第三批 4 只
 def sloth_monster(rng):
     """慢半拍树懒：挂在树枝上，眼圈 + 慢吞吞的笑。"""
@@ -1822,6 +2201,337 @@ def shark_monster(rng):
     return f
 
 
+# ------------------------------------------------- 怪物第四批 8 只
+def snail_monster(rng):
+    """拖延蜗牛：螺旋壳 + 两根眼柄 + 慢吞吞的腹足。"""
+    shell = "#d98b5f"
+    body = "#c9b98a"
+    f = []
+    # 腹足（底下一长条）
+    foot = [(70, 372), (258, 366), (266, 396), (64, 402)]
+    f += frag_fill(foot, body, rng, hatch=3)
+    f += frag_ink(foot, rng, close=True)
+    # 身体颈
+    neck = [(120, 300), (150, 280), (170, 360), (110, 360)]
+    f += frag_fill(neck, body, rng, hatch=2)
+    f += frag_ink(neck, rng, close=True)
+    # 螺旋壳（一圈圈折线）
+    shell_o = egg(200, 280, 78, 74, 10)
+    f += frag_fill(shell_o, shell, rng, hatch=5)
+    f += frag_ink(shell_o, rng, close=True)
+    spiral = [(200, 280)]
+    for k in range(6):
+        r = 12 + k * 11
+        a = k * 1.1
+        spiral.append((200 + r * math.cos(a), 280 + r * math.sin(a)))
+    f += frag_line(spiral, rng, width=3, color="#8c5a2b")
+    # 头 + 两根眼柄
+    head = egg(108, 288, 26, 24, 7)
+    f += frag_fill(head, body, rng, hatch=1)
+    f += frag_ink(head, rng, close=True)
+    for tx, ty in [(98, 262), (122, 258)]:
+        f += frag_line([(tx, 272), (tx - 2, ty)], rng, width=3)
+        f += frag_fill(egg(tx - 2, ty - 6, 6, 6, 6), "#fdf8e9", rng, hatch=0)
+        f += frag_ink(egg(tx - 2, ty - 6, 6, 6, 6), rng, close=True, width=2)
+        f += frag_dot(tx - 2, ty - 6, 2.4, rng)
+    # 黏液尾迹
+    f += frag_line([(64, 406), (44, 408)], rng, width=2.4, color=INK_SOFT)
+    # Zzz（拖延打盹）
+    f += frag_line([(300, 210), (318, 210), (300, 232), (320, 232)], rng, width=2.8, color=INK_SOFT)
+    return f
+
+
+def monkey_monster(rng):
+    """粗心猴：圆耳 + 长卷尾 + 歪咧嘴。"""
+    fur = "#a86a3d"
+    face = "#e6c091"
+    f = []
+    # 身体
+    body = egg(168, 300, 58, 66, 8)
+    f += frag_fill(body, fur, rng, hatch=4)
+    f += frag_ink(body, rng, close=True)
+    # 肚皮
+    f += frag_fill(egg(168, 320, 34, 40, 7), face, rng, hatch=1)
+    # 长卷尾
+    tail = [(220, 340), (280, 330), (306, 288), (286, 262), (300, 244)]
+    f += frag_ink(tail, rng, width=5)
+    # 两只圆耳
+    for ex in (128, 212):
+        ear = egg(ex, 156, 22, 22, 6)
+        f += frag_fill(ear, fur, rng, hatch=1)
+        f += frag_ink(ear, rng, close=True)
+        f += frag_fill(egg(ex, 158, 11, 11, 6), face, rng, hatch=0)
+    # 头
+    head = egg(170, 178, 44, 42, 8)
+    f += frag_fill(head, fur, rng, hatch=3)
+    f += frag_ink(head, rng, close=True)
+    # 心形脸盘
+    f += frag_fill(egg(170, 190, 30, 28, 7), face, rng, hatch=1)
+    # 眼（一大一小，粗心）
+    f += frag_fill(egg(154, 176, 9, 9, 6), "#fdf8e9", rng, hatch=0)
+    f += frag_dot(154, 176, 4, rng)
+    f += frag_fill(egg(190, 172, 7, 7, 6), "#fdf8e9", rng, hatch=0)
+    f += frag_dot(192, 172, 3, rng)
+    # 歪咧嘴
+    f += frag_line([(156, 206), (172, 212), (190, 202)], rng, width=3, color=INK_SOFT)
+    # 两只手臂
+    f += frag_line([(120, 268), (88, 296)], rng, width=4.6)
+    f += frag_line([(216, 264), (248, 250)], rng, width=4.6)
+    # 脚
+    for fx in (140, 200):
+        f += frag_fill(egg(fx, 362, 16, 12, 6), face, rng, hatch=0)
+        f += frag_ink(egg(fx, 362, 16, 12, 6), rng, close=True)
+    return f
+
+
+def parrot_monster(rng):
+    """复读鹦鹉：大弯钩嘴 + 头冠 + 大翅膀。"""
+    body = "#4caf6d"
+    beak = "#f2a00c"
+    f = []
+    # 身体
+    body_o = egg(176, 288, 56, 72, 8)
+    f += frag_fill(body_o, body, rng, hatch=4)
+    f += frag_ink(body_o, rng, close=True)
+    # 大翅膀（左侧一片）
+    wing = [(120, 250), (70, 300), (96, 368), (160, 340)]
+    f += frag_fill(wing, "#3d8b56", rng, hatch=3)
+    f += frag_ink(wing, rng, close=True)
+    for wx in (92, 112, 132):
+        f += frag_line([(wx, 300), (wx + 8, 344)], rng, width=2.4, color=INK_SOFT)
+    # 尾巴
+    tail = [(210, 344), (256, 392), (228, 350), (200, 356)]
+    f += frag_fill(tail, "#e05a4f", rng, hatch=1)
+    f += frag_ink(tail, rng, close=True)
+    # 头
+    head = egg(170, 168, 42, 40, 8)
+    f += frag_fill(head, body, rng, hatch=3)
+    f += frag_ink(head, rng, close=True)
+    # 头冠（几根竖毛）
+    for cx in (150, 168, 186):
+        f += frag_line([(cx, 130), (cx - 4, 108)], rng, width=3, color=INK_SOFT)
+    # 弯钩大嘴
+    hook = [(196, 168), (238, 176), (230, 210), (210, 196)]
+    f += frag_fill(hook, beak, rng, hatch=1)
+    f += frag_ink(hook, rng, close=True)
+    f += frag_line([(210, 182), (226, 190)], rng, width=2.6)
+    # 眼
+    f += frag_fill(egg(168, 160, 9, 9, 6), "#fdf8e9", rng, hatch=0)
+    f += frag_ink(egg(168, 160, 9, 9, 6), rng, close=True, width=2.2)
+    f += frag_dot(168, 160, 4, rng)
+    # 抓爪
+    for fx in (150, 200):
+        f += frag_line([(fx, 356), (fx - 8, 384)], rng, width=3.4)
+        f += frag_line([(fx, 356), (fx + 8, 384)], rng, width=3.4)
+    # 复读气泡（同一句话重复）
+    for bx, by in [(276, 120), (302, 150)]:
+        b = egg(bx, by, 12, 11, 6)
+        f += frag_fill(b, "#fdf8e9", rng, hatch=0)
+        f += frag_ink(b, rng, close=True, width=2.2)
+        f += frag_line([(bx - 5, by), (bx + 5, by)], rng, width=2, color=INK_SOFT)
+    return f
+
+
+def hippo_monster(rng):
+    """吞页河马：宽大嘴 + 两颗獠牙 + 矮胖身。"""
+    body = "#7a8899"
+    mouth = "#c06577"
+    f = []
+    # 矮胖身体
+    body_o = egg(170, 300, 86, 78, 10)
+    f += frag_fill(body_o, body, rng, hatch=6)
+    f += frag_ink(body_o, rng, close=True)
+    # 大脑袋（前倾）
+    head = egg(150, 200, 66, 54, 9)
+    f += frag_fill(head, body, rng, hatch=4)
+    f += frag_ink(head, rng, close=True)
+    # 宽嘴（一条大横线 + 下面张开）
+    f += frag_line([(96, 236), (212, 230)], rng, width=4.2)
+    mouth_o = [(104, 238), (206, 232), (200, 272), (112, 276)]
+    f += frag_fill(mouth_o, mouth, rng, hatch=2)
+    f += frag_ink(mouth_o, rng, close=True)
+    # 两颗獠牙
+    for tx in (120, 178):
+        tooth = [(tx, 240), (tx + 8, 262), (tx + 16, 240)]
+        f += frag_fill(tooth, "#fdf8e9", rng, hatch=0)
+        f += frag_ink(tooth, rng, close=True, width=2)
+    # 小眼（长在头上）
+    for ex in (122, 178):
+        f += frag_fill(egg(ex, 168, 8, 8, 6), "#fdf8e9", rng, hatch=0)
+        f += frag_ink(egg(ex, 168, 8, 8, 6), rng, close=True, width=2)
+        f += frag_dot(ex, 168, 3.4, rng)
+    # 两只小圆耳
+    for ex in (108, 196):
+        ear = egg(ex, 148, 12, 12, 6)
+        f += frag_fill(ear, body, rng, hatch=0)
+        f += frag_ink(ear, rng, close=True, width=2.4)
+    # 四条短腿
+    for lx in (112, 152, 196, 232):
+        f += frag_line([(lx, 362), (lx - 2, 396)], rng, width=6)
+        f += frag_line([(lx - 12, 398), (lx + 12, 398)], rng, width=4)
+    # 吃剩的书页
+    f += frag_fill([(256, 300), (300, 294), (304, 328), (260, 334)], "#e8dcae", rng, hatch=1)
+    f += frag_ink([(256, 300), (300, 294), (304, 328), (260, 334)], rng, close=True, width=2.4)
+    return f
+
+
+def puffer_monster(rng):
+    """易怒河豚：鼓圆身子 + 周身尖刺 + 鼓起的腮。"""
+    body = "#7fb0c9"
+    belly = "#eaf3f8"
+    f = []
+    # 鼓圆身体
+    body_o = egg(170, 260, 80, 82, 12)
+    f += frag_fill(body_o, body, rng, hatch=6)
+    f += frag_ink(body_o, rng, close=True)
+    # 肚皮
+    f += frag_fill(egg(170, 292, 52, 52, 9), belly, rng, hatch=2)
+    # 周身尖刺
+    import math as _m
+    for k in range(11):
+        a = _m.pi * 0.15 + k * (_m.pi * 1.5 / 10)
+        cx = 170 + 80 * _m.cos(a)
+        cy = 260 + 82 * _m.sin(a)
+        ox = 170 + 100 * _m.cos(a)
+        oy = 260 + 102 * _m.sin(a)
+        f += frag_line([(cx, cy), (ox, oy)], rng, width=3, color="#4f7a94")
+    # 小胸鳍
+    fin = [(96, 262), (66, 288), (100, 296)]
+    f += frag_fill(fin, body, rng, hatch=1)
+    f += frag_ink(fin, rng, close=True)
+    # 眼（瞪得溜圆）
+    for ex in (146, 198):
+        f += frag_fill(egg(ex, 220, 12, 12, 6), "#fdf8e9", rng, hatch=0)
+        f += frag_ink(egg(ex, 220, 12, 12, 6), rng, close=True, width=2.4)
+        f += frag_dot(ex, 220, 4.5, rng)
+    # 生气撇嘴
+    f += frag_line([(150, 300), (170, 292), (192, 300)], rng, width=3.4)
+    # 腮帮（鼓起两团）
+    for ex in (118, 226):
+        f += frag_fill(egg(ex, 260, 14, 12, 6), "#bfe6ef", rng, hatch=0)
+    # 头顶生气的青筋符号
+    f += frag_line([(160, 148), (168, 132), (176, 148)], rng, width=2.6, color="#c0576b")
+    return f
+
+
+def moth_monster(rng):
+    """啃书飞蛾：两扇大粉翅 + 羽毛触角 + 毛茸茸身子。"""
+    wing = "#c99ad4"
+    body = "#8a7a5c"
+    f = []
+    # 两扇大翅膀
+    wl = [(164, 220), (78, 180), (60, 280), (120, 330), (162, 296)]
+    wr = [(176, 220), (262, 180), (282, 280), (220, 330), (178, 296)]
+    f += frag_fill(wl, wing, rng, hatch=4)
+    f += frag_ink(wl, rng, close=True)
+    f += frag_fill(wr, wing, rng, hatch=4)
+    f += frag_ink(wr, rng, close=True)
+    for wx in (96, 116, 132):
+        f += frag_line([(wx, 214), (wx - 6, 296)], rng, width=2.2, color=INK_SOFT)
+    for wx in (210, 232, 250):
+        f += frag_line([(wx, 214), (wx + 6, 296)], rng, width=2.2, color=INK_SOFT)
+    # 翅膀上的眼斑
+    for ex in (96, 246):
+        f += frag_fill(egg(ex, 244, 12, 12, 6), "#5f4b6e", rng, hatch=0)
+    # 毛茸茸身子（分节）
+    for sy, sr in [(210, 22), (262, 26), (314, 20)]:
+        seg = egg(170, sy, 26, sr, 7)
+        f += frag_fill(seg, body, rng, hatch=2)
+        f += frag_ink(seg, rng, close=True)
+    # 羽毛触角
+    for side in (-1, 1):
+        ant = [(170, 188), (170 + side * 34, 148), (170 + side * 52, 132)]
+        f += frag_ink(ant, rng, width=3)
+        for ax, ay in [(170 + side * 24, 162), (170 + side * 44, 140)]:
+            f += frag_line([(ax, ay), (ax - side * 8, ay - 10)], rng, width=1.8, color=INK_SOFT)
+    # 头 + 眼
+    head = egg(170, 200, 22, 20, 7)
+    f += frag_fill(head, body, rng, hatch=1)
+    f += frag_ink(head, rng, close=True)
+    f += frag_dot(160, 198, 3.4, rng)
+    f += frag_dot(182, 198, 3.4, rng)
+    # 被啃的书（下方）
+    book = [(128, 356), (214, 352), (218, 392), (132, 396)]
+    f += frag_fill(book, "#e8dcae", rng, hatch=1)
+    f += frag_ink(book, rng, close=True, width=2.4)
+    f += frag_line([(150, 372), (196, 368)], rng, width=2, color=INK_SOFT)
+    return f
+
+
+def walrus_monster(rng):
+    """健忘海象：大圆鼻 + 两颗长牙 + 两把鳍。"""
+    body = "#8f97a8"
+    f = []
+    # 大身子
+    body_o = egg(170, 290, 80, 84, 10)
+    f += frag_fill(body_o, body, rng, hatch=6)
+    f += frag_ink(body_o, rng, close=True)
+    # 大圆鼻（中间一团）
+    nose = egg(170, 210, 34, 28, 8)
+    f += frag_fill(nose, "#a4aebd", rng, hatch=2)
+    f += frag_ink(nose, rng, close=True)
+    # 胡须点
+    for sx in (146, 154, 186, 194):
+        f += frag_dot(sx, 236, 2.4, rng, color=INK_SOFT)
+    # 眼（迷糊）
+    for ex in (148, 194):
+        f += frag_line([(ex - 8, 186), (ex + 8, 186)], rng, width=3)
+    # 两颗长牙
+    for tx in (146, 190):
+        tusk = [(tx, 244), (tx + 4, 316), (tx + 14, 314), (tx + 12, 244)]
+        f += frag_fill(tusk, "#f4f0e0", rng, hatch=1)
+        f += frag_ink(tusk, rng, close=True, width=2.4)
+    # 两把鳍
+    fl = [(92, 300), (58, 344), (104, 352)]
+    fr = [(250, 300), (286, 344), (238, 352)]
+    f += frag_fill(fl, body, rng, hatch=1)
+    f += frag_ink(fl, rng, close=True)
+    f += frag_fill(fr, body, rng, hatch=1)
+    f += frag_ink(fr, rng, close=True)
+    # 头顶问号（健忘）
+    q = [(256, 130), (272, 118), (286, 132), (272, 150), (272, 162)]
+    f += frag_line(q, rng, width=3, color=INK_SOFT)
+    f += frag_dot(272, 176, 3, rng, color=INK_SOFT)
+    return f
+
+
+def hedgehog_monster(rng):
+    """乱序刺猬：满背尖刺 + 小圆脸 + 短腿。"""
+    body = "#b0895a"
+    f = []
+    # 身子（前半圆脸区、后半刺区）
+    body_o = egg(170, 296, 74, 64, 9)
+    f += frag_fill(body_o, body, rng, hatch=4)
+    f += frag_ink(body_o, rng, close=True)
+    # 满背尖刺（后半圈朝外的三角）
+    import math as _m
+    for k in range(9):
+        a = -_m.pi * 0.85 + k * (_m.pi * 1.4 / 8)
+        bx = 200 + 60 * _m.cos(a)
+        by = 296 + 58 * _m.sin(a)
+        tx = 210 + 86 * _m.cos(a)
+        ty = 296 + 84 * _m.sin(a)
+        sp = [(bx - 6, by), (tx, ty), (bx + 8, by + 6)]
+        f += frag_fill(sp, "#6b4a2c", rng, hatch=0)
+        f += frag_ink(sp, rng, close=True, width=2)
+    # 小圆脸（前左下）
+    face = egg(110, 314, 34, 32, 7)
+    f += frag_fill(face, "#e0c290", rng, hatch=1)
+    f += frag_ink(face, rng, close=True)
+    # 鼻
+    f += frag_dot(82, 320, 5, rng)
+    # 眼 + 眯嘴
+    f += frag_dot(112, 306, 3.4, rng)
+    f += frag_line([(100, 330), (120, 328)], rng, width=2.6, color=INK_SOFT)
+    # 短腿
+    for lx in (120, 160, 200, 236):
+        f += frag_line([(lx, 356), (lx - 2, 388)], rng, width=5)
+    # 混乱的字母（乱序）
+    for cx, cy in [(250, 210), (278, 240), (240, 250)]:
+        f += frag_line([(cx - 8, cy + 8), (cx, cy - 8), (cx + 8, cy + 8)], rng, width=2.6, color=INK_SOFT)
+    return f
+
+
 CHARS = {
     "hero-wizard": wizard,
     "hero-hero": superhero,
@@ -1871,6 +2581,22 @@ CHARS = {
     "monster-mushroom": mushroom_monster,
     "monster-scorpion": scorpion_monster,
     "monster-shark": shark_monster,
+    "hero-scientist": scientist,
+    "hero-musician": musician,
+    "hero-postman": postman,
+    "hero-medic": medic,
+    "hero-builder": builder,
+    "hero-skater": skater,
+    "hero-diver": diver,
+    "hero-explorer": explorer,
+    "monster-snail": snail_monster,
+    "monster-monkey": monkey_monster,
+    "monster-parrot": parrot_monster,
+    "monster-hippo": hippo_monster,
+    "monster-puffer": puffer_monster,
+    "monster-moth": moth_monster,
+    "monster-walrus": walrus_monster,
+    "monster-hedgehog": hedgehog_monster,
 }
 
 

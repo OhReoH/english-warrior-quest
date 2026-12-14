@@ -76,8 +76,8 @@ export interface Monster {
 }
 
 /**
- * 28 只怪物：第 1–16 只在早批版本已有（前 8 只另有 GLB），
- * 后 12 只是历次扩容新增（只有 2.5D 蜡笔立绘，随新阶段登场）。
+ * 36 只怪物：第 1–16 只在早批版本已有（前 8 只另有 GLB），
+ * 后 20 只是历次扩容新增（只有 2.5D 蜡笔立绘，随新阶段登场）。
  * getMonster 按 (level-1) % MONSTERS.length 轮换，新怪随关卡进度依次登场。
  */
 export const MONSTERS: Monster[] = [
@@ -108,7 +108,15 @@ export const MONSTERS: Monster[] = [
   { id: 'sloth', name: '慢半拍树懒', color: 0x8a9a7b, accent: 0xc3d1a6, shape: 'tall', scale: 1.1, hasModel: false },
   { id: 'mushroom', name: '耳背蘑菇', color: 0xcf6a4f, accent: 0xfdf8e9, shape: 'blob', scale: 1, hasModel: false },
   { id: 'scorpion', name: '拼写蝎子', color: 0xd9a441, accent: 0x8c5a2b, shape: 'spike', scale: 1.1, hasModel: false },
-  { id: 'shark', name: '忘词鲨鱼', color: 0x5a7d9a, accent: 0xeef4fb, shape: 'winged', scale: 1.2, hasModel: false }
+  { id: 'shark', name: '忘词鲨鱼', color: 0x5a7d9a, accent: 0xeef4fb, shape: 'winged', scale: 1.2, hasModel: false },
+  { id: 'snail', name: '拖延蜗牛', color: 0xd98b5f, accent: 0xc9b98a, shape: 'blob', scale: 1, hasModel: false },
+  { id: 'monkey', name: '粗心猴', color: 0xa86a3d, accent: 0xe6c091, shape: 'tall', scale: 1.05, hasModel: false },
+  { id: 'parrot', name: '复读鹦鹉', color: 0x4caf6d, accent: 0xf2a00c, shape: 'winged', scale: 1.1, hasModel: false },
+  { id: 'hippo', name: '吞页河马', color: 0x7a8899, accent: 0xc06577, shape: 'blob', scale: 1.25, hasModel: false },
+  { id: 'puffer', name: '易怒河豚', color: 0x7fb0c9, accent: 0xeaf3f8, shape: 'blob', scale: 1.15, hasModel: false },
+  { id: 'moth', name: '啃书飞蛾', color: 0xc99ad4, accent: 0x8a7a5c, shape: 'winged', scale: 1.1, hasModel: false },
+  { id: 'walrus', name: '健忘海象', color: 0x8f97a8, accent: 0xf4f0e0, shape: 'blob', scale: 1.2, hasModel: false },
+  { id: 'hedgehog', name: '乱序刺猬', color: 0xb0895a, accent: 0x6b4a2c, shape: 'spike', scale: 1.05, hasModel: false }
 ];
 
 export function getMonster(level: number): Monster {
@@ -164,7 +172,15 @@ export const ROLES: Role[] = [
   { id: 'pilot', name: '飞行小队长', unlockLevel: 32, color: 0x4dabf7, accent: 0xffd166, hasModel: false },
   { id: 'artist', name: '涂色小画家', unlockLevel: 34, color: 0xf06595, accent: 0xffd8e8, hasModel: false },
   { id: 'gardener', name: '种词园丁', unlockLevel: 36, color: 0x4d7fc9, accent: 0x8ad4bc, hasModel: false },
-  { id: 'firefighter', name: '灭火勇士', unlockLevel: 38, color: 0xd9480f, accent: 0xffd166, hasModel: false }
+  { id: 'firefighter', name: '灭火勇士', unlockLevel: 38, color: 0xd9480f, accent: 0xffd166, hasModel: false },
+  { id: 'scientist', name: '科学小达人', unlockLevel: 40, color: 0x5fb8c9, accent: 0xf4f6f8, hasModel: false },
+  { id: 'musician', name: '音符乐手', unlockLevel: 42, color: 0x5b8ff9, accent: 0xd9a441, hasModel: false },
+  { id: 'postman', name: '送信邮差', unlockLevel: 44, color: 0x4f7c66, accent: 0xc99a5b, hasModel: false },
+  { id: 'medic', name: '急救小熊', unlockLevel: 46, color: 0xb5834f, accent: 0xe05a4f, hasModel: false },
+  { id: 'builder', name: '砌词建筑师', unlockLevel: 48, color: 0xf7c948, accent: 0xf28f2b, hasModel: false },
+  { id: 'skater', name: '轮滑小队', unlockLevel: 50, color: 0xe8590c, accent: 0x4dabf7, hasModel: false },
+  { id: 'diver', name: '深海潜水员', unlockLevel: 52, color: 0x3f7f8c, accent: 0xffd166, hasModel: false },
+  { id: 'explorer', name: '探险队长', unlockLevel: 54, color: 0xb5924f, accent: 0x7a5c3e, hasModel: false }
 ];
 
 export function getRole(id: string): Role {
