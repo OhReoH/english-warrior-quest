@@ -1,0 +1,1433 @@
+import './style.css';
+import { GameAudio } from './audio';
+import { Battle, PLAYER_MAX_HP, WRONG_DAMAGE } from './core/battle';
+import { achievementStates, recordNewAchievements } from './core/achievements';
+import { claimDailyTask, dailyTaskStates } from './core/dailyTasks';
+import { monthCalendar, reportSummary, trendDays, weakTypes } from './core/report';
+import {
+  getMonster, getRole, getRolesWithUnlock, getStage, getItem, ITEMS,
+  cssColor, type Role, type Monster
+} from './core/data';
+import { icon, ITEM_ICON, type IconName } from './icons';
+import { addPlaytime, getPlaytimeStatus } from './core/playtime';
+import readingsData from './core/readings.json';
+import type { Question } from './core/questions';
+import {
+  loadProgress, loadUser, recordRun, resetProgress, saveProgress, unlockItem, updateUser,
+  buildScoreBoard, browserStorage,
+  listProfiles, activeProfileId, activeProfileName, createProfile, switchProfile,
+  renameProfile, deleteProfile
+} from './core/store';
+import {
+  clearReview, daysLearnedTotal, findBankQuestion, MASTER_STAGE,
+  recordReviewCorrect, recordWrong, recentDays, recordDailyAnswer, recordDailyRead, reviewDue,
+  reviewLearning, reviewMastered, reviewStats,
+  streakDays, todayStat, type ReviewEntry
+} from './core/review';
+import { BattleScene, preloadModel, onModelProgress, offModelProgress, isWebGLAvailable } from './scene/battle-scene-bridge';
+import { BattleScene2D } from './scene/battle-scene-2d';
+import { heroImageName, preloadCharacterImage } from './scene/character-images';
+
+type RenderMode = '3d' | '2.5d';
+
+/** 两种渲染器的公共契约，战斗流程无需关心当前是哪一版。 */
+interface BattleRenderer {
+  onModelReady?: (side: 'hero' | 'monster') => void;
+  setHero(role: Role): void;
+  setMonster(monster: Monster): void;
+  heroAttack(): void;
+  monsterAttack(): void;
+  hit(side: 'hero' | 'monster', opts?: { crit?: boolean; damage?: number }): void;
+  celebrate?(): void;
+  dispose(): void;
+}
+
+const RENDER_MODE_KEY = 'english_warrior_render_mode_v1';
+
+/** 构建开关：VITE_NO_3D=1 时整作只保留 2.5D 蜡笔立绘，不加载任何 3D 模型（瘦包发布用）。 */
+const NO_3D = import.meta.env.VITE_NO_3D === '1';
+
+function loadRenderMode(): RenderMode {
+  if (NO_3D) return '2.5d';
+  return browserStorage.get(RENDER_MODE_KEY) === '2.5d' ? '2.5d' : '3d';
+}
+
+function saveRenderMode(mode: RenderMode): void {
+  browserStorage.set(RENDER_MODE_KEY, mode);
+}
+
+interface ReadingQuestion {
+  prompt: string;
+  options: string[];
+  answer: number;
+}
+
+interface Reading {
+  id: string;
+  itemId: string;
+  title: string;
+  passage: string;
+  translation: string;
+  words: Array<{ en: string; zh: string }>;
+  questions: ReadingQuestion[];
+}
+
+const READINGS = readingsData as Reading[];
+const app = document.querySelector<HTMLDivElement>('#app')!;
+
+const audio = new GameAudio();
+let progress = loadProgress();
+let user = loadUser();
+let battle: Battle | null = null;
+let scene: BattleRenderer | null = null;
+let renderMode: RenderMode = loadRenderMode();
+/** 当前战斗已注册的模型进度回调，切场景时注销，避免闭包堆积。 */
+let activeProgressHooks: Array<[string, (ratio: number) => void]> = [];
+let locked = false;
+let toastTimer = 0;
+let playTimer = 0;
+let lastTick = Date.now();
+let battleStartedAt = Date.now();
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char] ?? char);
+}
+
+function toast(message: string): void {
+  const node = document.querySelector<HTMLElement>('#toast');
+  if (!node) return;
+  node.textContent = message;
+  node.classList.add('visible');
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => node.classList.remove('visible'), 1800);
+}
+
+/**
+ * 检查新达成的徽章：写入档案并逐个弹提示。
+ * silent 用于启动时——老存档早已达标的徽章只记录、不弹提示。
+ */
+function syncAchievements(silent = false): void {
+  const fresh = recordNewAchievements(progress);
+  if (!fresh.length) return;
+  saveProgress(progress);
+  if (silent) return;
+  fresh.forEach((def, i) => window.setTimeout(() => toast(`成就解锁：${def.name}`), 600 * (i + 1)));
+}
+
+function cleanupBattle(): void {
+  window.clearInterval(playTimer);
+  for (const [path, cb] of activeProgressHooks) offModelProgress(path, cb);
+  activeProgressHooks = [];
+  scene?.dispose();
+  scene = null;
+  battle = null;
+  // 离开战斗页一并解除遮罩与滚动锁定，否则首页会滑不动
+  document.body.classList.remove('modal-open');
+}
+
+function goHome(): void {
+  cleanupBattle();
+  renderHome();
+}
+
+type TabKey = 'profile' | 'shop' | 'home' | 'ranking' | 'settings';
+
+/** 底部常驻菜单：顺序与小程序版一致，只显示图标，文字放进无障碍标签。 */
+const TABS: Array<{ key: TabKey; nav: string; icon: IconName; label: string }> = [
+  { key: 'profile', nav: 'roles', icon: 'profile', label: '用户信息' },
+  { key: 'shop', nav: 'shop', icon: 'shop', label: '商店' },
+  { key: 'home', nav: 'home', icon: 'home', label: '主页' },
+  { key: 'ranking', nav: 'scores', icon: 'ranking', label: '排行榜' },
+  { key: 'settings', nav: 'settings', icon: 'settings', label: '设置' }
+];
+
+/** 五个页面各自的轻松可爱风背景图（SVG，随页面切换）。 */
+const PAGE_BG: Record<TabKey, string> = {
+  profile: '/backgrounds/profile.svg',
+  shop: '/backgrounds/shop.svg',
+  home: '/backgrounds/home.svg',
+  ranking: '/backgrounds/ranking.svg',
+  settings: '/backgrounds/settings.svg'
+};
+
+function shell(content: string, active: TabKey = 'home'): string {
+  document.body.style.setProperty('--page-bg', `url('${PAGE_BG[active]}')`);
+  return `
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="brand" data-nav="home">英语勇士</button>
+        <span class="topbar-sub">轻 3D 英语闯关</span>
+      </header>
+      ${content}
+      <nav class="tabbar" aria-label="底部菜单">
+        ${TABS.map((tab) => `
+          <button class="tabbar-item ${tab.key === active ? 'active' : ''}" data-nav="${tab.nav}"
+            aria-label="${tab.label}" title="${tab.label}" ${tab.key === active ? 'aria-current="page"' : ''}>
+            <span class="tabbar-icon" aria-hidden="true">${icon(tab.icon, 26)}</span>
+          </button>`).join('')}
+      </nav>
+      <div id="toast" class="toast" role="status"></div>
+    </div>`;
+}
+
+function renderHome(): void {
+  const status = getPlaytimeStatus();
+  const role = getRole(user.role);
+  const board = buildScoreBoard(progress);
+  const rv = reviewStats(progress);
+  const daily = todayStat(progress);
+  const streak = streakDays(progress);
+  const totalItems = ITEMS.reduce((sum, item) => sum + (progress.inventory[item.id] ?? 0), 0);
+  const tasks = dailyTaskStates(progress);
+  app.innerHTML = shell(`
+    <main class="screen home-screen">
+      <section class="hero-card card">
+        <div class="hero-copy">
+          <p class="eyebrow">当前进度</p>
+          <h1>第 ${progress.level} 关 · ${escapeHtml(getStage(progress.level).name)}</h1>
+          <p class="muted">${escapeHtml(getStage(progress.level).desc)}。答对英语题，击败怪物，解锁新角色。</p>
+          <div class="stats">
+            <div><strong>${progress.bestLevel}</strong><span>最高关卡</span></div>
+            <div><strong>${progress.totalCorrect}</strong><span>答对题数</span></div>
+            <div><strong>${progress.totalWrong}</strong><span>答错题数</span></div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" data-nav="battle">${icon('sword', 20, 'btn-ic')}开始冒险</button>
+            <button class="btn" data-nav="reading">${icon('book', 20, 'btn-ic')}阅读解锁道具</button>
+          </div>
+        </div>
+        <div class="hero-visual" style="--hero-color:${cssColor(role.color)};--hero-accent:${cssColor(role.accent)}">
+          <img class="hero-figure" src="${heroImageName(role)}" alt="${escapeHtml(role.name)}" width="200" height="200" />
+        </div>
+      </section>
+      <section class="card daily-card">
+        <h2>${icon('flag', 22, 'h-ic')}今日任务</h2>
+        <div class="daily-list">
+          ${tasks.map((task) => `
+            <div class="daily-item ${task.claimed ? 'claimed' : task.done ? 'ready' : ''}">
+              <span class="daily-ic">${icon(task.done || task.claimed ? 'check' : task.def.icon, 20)}</span>
+              <div class="daily-info">
+                <strong>${escapeHtml(task.def.name)}</strong>
+                <span class="muted">${escapeHtml(task.def.desc)} · 奖励 ${escapeHtml(getItem(task.def.rewardItem)?.name ?? '')}</span>
+              </div>
+              ${task.claimed
+                ? `<span class="daily-claimed">已领取</span>`
+                : task.done
+                  ? `<button class="btn small primary" data-claim="${task.def.id}">领 ${escapeHtml(getItem(task.def.rewardItem)?.name ?? '奖励')}</button>`
+                  : `<span class="daily-progress">${task.value}/${task.def.goal}</span>`}
+            </div>`).join('')}
+        </div>
+      </section>
+      <section class="card info-card">
+        <div>
+          <h2>${icon('profile', 22, 'h-ic')}我的勇士</h2>
+          <p class="muted">${escapeHtml(role.name)} · 最高第 ${progress.bestLevel} 关可解锁更多形象</p>
+        </div>
+        <button class="btn small" data-nav="roles">${icon('back', 16, 'btn-ic')}切换角色</button>
+      </section>
+      <section class="card info-card">
+        <div>
+          <h2>${icon('shield', 22, 'h-ic')}道具背包</h2>
+          <p class="muted">共持有 ${totalItems} 个道具 · 阅读短文解锁，战斗中可用</p>
+        </div>
+        <button class="btn small" data-nav="shop">${icon('shop', 16, 'btn-ic')}查看背包</button>
+      </section>
+      <section class="card info-card">
+        <div>
+          <h2>${icon('chart', 22, 'h-ic')}我的成绩</h2>
+          <p class="muted">最高连对 ${board.bestCombo} · 答对率 ${board.accuracy}% · 数据只存本机</p>
+        </div>
+        <button class="btn small" data-nav="scores">${icon('chart', 16, 'btn-ic')}查看成绩</button>
+      </section>
+      <section class="card info-card">
+        <div>
+          <h2>${icon('chart', 22, 'h-ic')}学习报告</h2>
+          <p class="muted">答题趋势 · 打卡日历 · 薄弱题型，一眼看懂进步</p>
+        </div>
+        <button class="btn small" data-nav="report">${icon('chart', 16, 'btn-ic')}查看报告</button>
+      </section>
+      <section class="card info-card review-card">
+        <div>
+          <h2>${icon('magnifier', 22, 'h-ic')}错题本</h2>
+          <p class="muted">今天作答 ${daily.answered} 题 · 连续打卡 ${streak} 天 · 已学 ${daysLearnedTotal(progress)} 天</p>
+          <p class="review-due">${rv.due > 0
+            ? `有 ${rv.due} 道错题到期待复习，闯关时会优先回炉`
+            : rv.learning + rv.mastered > 0
+              ? `错题都在练习中（在练 ${rv.learning} · 已掌握 ${rv.mastered}）`
+              : '还没有错题，答错的题会自动记在这里，隔 1 天、3 天、7 天再考一次'}</p>
+        </div>
+        <button class="btn small" data-nav="review">${icon('book', 16, 'btn-ic')}${rv.due > 0 ? `复习 ${rv.due} 题` : '查看错题本'}</button>
+      </section>
+      <section class="card info-card">
+        <div>
+          <h2>${icon('clock', 22, 'h-ic')}今日时长</h2>
+          <p class="muted">${user.timeLimit ? `剩余约 ${status.remainMin} 分钟（可在设置中关闭）` : '已关闭时长限制，家长可自行管理'}</p>
+        </div>
+        <button class="btn small" data-nav="settings">${icon('settings', 16, 'btn-ic')}设置</button>
+      </section>
+    </main>`);
+  bindNav();
+  app.querySelectorAll<HTMLButtonElement>('[data-claim]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const id = button.dataset.claim ?? '';
+      if (!claimDailyTask(progress, id)) return;
+      const def = dailyTaskStates(progress).find((state) => state.def.id === id)?.def;
+      renderHome();
+      toast(`任务完成，获得${escapeHtml(getItem(def?.rewardItem ?? '')?.name ?? '奖励')}`);
+    });
+  });
+}
+
+function renderRoles(): void {
+  const roles = getRolesWithUnlock(progress.bestLevel);
+  const currentRole = getRole(user.role);
+  const total = progress.totalCorrect + progress.totalWrong;
+  const accuracy = total > 0 ? Math.round(progress.totalCorrect / total * 100) : 0;
+  const achievements = achievementStates(progress);
+  const unlockedCount = achievements.filter((state) => state.unlocked).length;
+  app.innerHTML = shell(`
+    <main class="screen">
+      <div class="page-head">
+        <h1>用户信息</h1>
+        <button class="btn small back-btn" data-nav="home">${icon('back', 15, 'btn-ic')}返回</button>
+      </div>
+      <section class="card profile-card">
+        <div class="profile-avatar" style="--hero-color:${cssColor(currentRole.color)};--hero-accent:${cssColor(currentRole.accent)}">
+          <img src="${heroImageName(currentRole)}" alt="${escapeHtml(currentRole.name)}" width="64" height="64" />
+        </div>
+        <div class="profile-main">
+          <label class="muted" for="nick-input">昵称</label>
+          <input id="nick-input" class="nick-input" value="${escapeHtml(user.nickName)}" maxlength="16" autocomplete="off" />
+          <p class="muted">${escapeHtml(currentRole.name)} · 第 ${progress.level} 关</p>
+        </div>
+        <div class="profile-stats">
+          <div><strong>${progress.bestLevel}</strong><span>最高关卡</span></div>
+          <div><strong>${progress.totalCorrect}</strong><span>答对题目</span></div>
+          <div><strong>${accuracy}%</strong><span>正确率</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>选择角色形象</h2>
+        <div class="role-grid">
+          ${roles.map((role) => `
+            <button class="role-card card ${role.unlocked ? '' : 'locked'} ${user.role === role.id ? 'current' : ''}" data-role="${role.id}" ${role.unlocked ? '' : 'disabled'}>
+              <span class="role-thumb" style="background:${cssColor(role.accent)}33;border-color:${cssColor(role.accent)}">
+                <img src="${heroImageName(role)}" alt="${escapeHtml(role.name)}" width="84" height="84" loading="lazy" />
+              </span>
+              <strong>${escapeHtml(role.name)}</strong>
+              <span class="role-state ${user.role === role.id ? 'on' : ''}">${
+                user.role === role.id ? `${icon('check', 15, 'h-ic')}使用中`
+                : role.unlocked ? `${icon('star', 15, 'h-ic')}可使用`
+                : `${icon('lock', 15, 'h-ic')}${role.unlockText}`
+              }</span>
+            </button>`).join('')}
+        </div>
+      </section>
+      <section class="card">
+        <h2>${icon('star', 20, 'h-ic')}成就徽章 <span class="badge-count">${unlockedCount}/${achievements.length}</span></h2>
+        <div class="badge-grid">
+          ${achievements.map((state) => `
+            <div class="badge ${state.unlocked ? 'unlocked' : ''}" title="${escapeHtml(state.def.desc)}">
+              <span class="badge-ic">${icon(state.unlocked ? state.def.icon : 'lock', 24)}</span>
+              <strong>${escapeHtml(state.def.name)}</strong>
+              <span class="badge-progress">${state.value}/${state.def.goal}</span>
+            </div>`).join('')}
+        </div>
+      </section>
+    </main>`, 'profile');
+  bindNav();
+  app.querySelector<HTMLInputElement>('#nick-input')?.addEventListener('change', (event) => {
+    const value = (event.target as HTMLInputElement).value.trim();
+    if (!value || value === user.nickName) return;
+    user = updateUser({ nickName: value });
+    toast('昵称已更新');
+  });
+  app.querySelectorAll<HTMLButtonElement>('[data-role]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const id = button.dataset.role ?? 'wizard';
+      user = updateUser({ role: id });
+      if (!NO_3D && getRole(id).hasModel) preloadModel(`/models/hero-${id}.glb`); // 切角色后立即取模型，进战斗不必等
+      preloadCharacterImage(heroImageName(getRole(id))); // 2.5D 立绘与头像同步预热
+      toast(`已切换为 ${getRole(id).name}`);
+      renderRoles();
+    });
+  });
+}
+
+function renderSettings(): void {
+  app.innerHTML = shell(`
+    <main class="screen settings-screen">
+      <div class="page-head">
+        <h1>设置</h1>
+        <button class="btn small back-btn" data-nav="home">${icon('back', 15, 'btn-ic')}返回</button>
+      </div>
+      <section class="card setting-row">
+        <div class="setting-title">${icon('speaker', 24, 'h-ic')}<span><strong>背景音乐与音效</strong><p class="muted">首次点击页面后浏览器才允许播放音频</p></span></div>
+        <button class="toggle" data-toggle="sound" aria-pressed="${user.sound}">${user.sound ? '开启' : '关闭'}</button>
+      </section>
+      <section class="card setting-row">
+        <div class="setting-title">${icon('vibrate', 24, 'h-ic')}<span><strong>受击震动</strong><p class="muted">仅在支持震动 API 的设备上生效</p></span></div>
+        <button class="toggle" data-toggle="vibrate" aria-pressed="${user.vibrate}">${user.vibrate ? '开启' : '关闭'}</button>
+      </section>
+      <section class="card setting-row">
+        <div class="setting-title">${icon('clock', 24, 'h-ic')}<span><strong>每日 30 分钟提醒</strong><p class="muted">关闭后由家长自行管理游戏时长</p></span></div>
+        <button class="toggle" data-toggle="timeLimit" aria-pressed="${user.timeLimit}">${user.timeLimit ? '开启' : '关闭'}</button>
+      </section>
+      <section class="card profiles-card">
+        <div class="setting-title">${icon('star', 24, 'h-ic')}<span><strong>玩家档案</strong><p class="muted">每个孩子的进度、错题本与打卡各自独立（最多 6 个）</p></span></div>
+        <div class="profile-list">
+          ${listProfiles().map((p) => `
+            <div class="profile-item ${p.id === activeProfileId() ? 'active' : ''}" data-profile="${p.id}">
+              <button class="profile-name" data-profile-switch="${p.id}" title="切换到此档案">${p.id === activeProfileId() ? icon('check', 14, 'btn-ic') : ''}${p.name}</button>
+              <button class="profile-rename" data-profile-rename="${p.id}" title="重命名">${icon('pen', 13, 'btn-ic')}</button>
+              ${listProfiles().length > 1 ? `<button class="profile-delete" data-profile-delete="${p.id}" title="删除档案">${icon('trash', 13, 'btn-ic')}</button>` : ''}
+            </div>`).join('')}
+        </div>
+        ${listProfiles().length < 6 ? `<button class="btn small" id="profile-add">${icon('plus', 14, 'btn-ic')}新建档案</button>` : ''}
+      </section>
+      ${NO_3D ? '' : `<section class="card setting-row">
+        <div class="setting-title">${icon('cube', 24, 'h-ic')}<span><strong>画面模式</strong><p class="muted">3D 为真实模型；2.5D 为 Canvas 手绘分层。战斗中也可随时切换对比</p></span></div>
+        <button class="toggle" data-toggle-render aria-pressed="${renderMode === '2.5d'}">${renderMode === '2.5d' ? '2.5D' : '3D'}</button>
+      </section>`}
+      <section class="card setting-row">
+        <div class="setting-title">${icon('trash', 24, 'h-ic')}<span><strong>重置进度</strong><p class="muted">清空关卡、道具与统计数据，不可恢复</p></span></div>
+        <button class="btn danger" id="reset-progress">重置</button>
+      </section>
+      <p class="footnote">代码 MIT 授权；题库、音频与美术素材 CC BY-NC-SA 4.0。</p>
+    </main>`, 'settings');
+  bindNav();
+  app.querySelectorAll<HTMLButtonElement>('[data-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const key = button.dataset.toggle as 'sound' | 'vibrate' | 'timeLimit';
+      const next = !user[key];
+      user = updateUser({ [key]: next });
+      if (key === 'sound') audio.setEnabled(next);
+      renderSettings();
+    });
+  });
+  app.querySelector<HTMLButtonElement>('[data-toggle-render]')?.addEventListener('click', () => {
+    renderMode = renderMode === '3d' ? '2.5d' : '3d';
+    saveRenderMode(renderMode);
+    renderSettings();
+    toast(`默认画面：${renderMode === '3d' ? '真实 3D' : '2.5D 手绘'}`);
+  });
+  app.querySelector<HTMLButtonElement>('#reset-progress')?.addEventListener('click', () => {
+    if (!window.confirm('确定重置全部进度吗？此操作不可恢复。')) return;
+    progress = resetProgress();
+    toast('进度已重置');
+    renderSettings();
+  });
+
+  /* 档案管理 */
+  app.querySelectorAll<HTMLButtonElement>('[data-profile-switch]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const id = button.dataset.profileSwitch!;
+      if (id === activeProfileId()) return;
+      switchProfile(id);
+      progress = loadProgress();
+      user = loadUser();
+      audio.setEnabled(user.sound);
+      renderSettings(); // 先重渲染：toast 节点在 shell 内，必须在重渲染后再弹
+      toast(`已切换到 ${activeProfileName()}`);
+    });
+  });
+  app.querySelector<HTMLButtonElement>('#profile-add')?.addEventListener('click', () => {
+    const name = window.prompt('给新玩家起个名字：');
+    if (name === null) return;
+    try {
+      const info = createProfile(name);
+      progress = loadProgress();
+      user = loadUser();
+      renderSettings();
+      toast(`已创建档案「${info.name}」并切换过去`);
+    } catch {
+      toast('最多只能建 6 个档案');
+    }
+  });
+  app.querySelectorAll<HTMLButtonElement>('[data-profile-rename]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const id = button.dataset.profileRename!;
+      const target = listProfiles().find((p) => p.id === id);
+      if (!target) return;
+      const name = window.prompt('新名字：', target.name);
+      if (!name) return;
+      renameProfile(id, name);
+      if (id === activeProfileId()) user = loadUser();
+      renderSettings();
+    });
+  });
+  app.querySelectorAll<HTMLButtonElement>('[data-profile-delete]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const id = button.dataset.profileDelete!;
+      const target = listProfiles().find((p) => p.id === id);
+      if (!target) return;
+      if (!window.confirm(`删除档案「${target.name}」？该玩家的关卡、错题本和打卡将全部清除，不可恢复。`)) return;
+      deleteProfile(id);
+      progress = loadProgress();
+      user = loadUser();
+      renderSettings();
+      toast('档案已删除');
+    });
+  });
+}
+
+function renderShop(): void {
+  // 道具全部由阅读理解解锁，没有金币系统：商店页只做持有量与获取来源的说明
+  const sourceByItem = new Map<string, string>();
+  READINGS.forEach((article) => {
+    if (!sourceByItem.has(article.itemId)) sourceByItem.set(article.itemId, article.title);
+  });
+
+  app.innerHTML = shell(`
+    <main class="screen">
+      <div class="page-head">
+        <h1>道具背包</h1>
+        <button class="btn small back-btn" data-nav="home">${icon('back', 15, 'btn-ic')}返回</button>
+      </div>
+      <p class="muted">本作没有金币与付费。所有道具通过阅读短文并答对全部问题解锁，每次解锁获得 3 个，战斗中点击使用。</p>
+      <div class="item-grid">
+        ${ITEMS.map((item) => {
+          const count = progress.inventory[item.id] ?? 0;
+          const unlocked = progress.unlocked.includes(item.id);
+          const source = sourceByItem.get(item.id);
+          return `
+            <section class="card item-card" style="--item-color:${item.color}">
+              <span class="item-emblem">${icon(ITEM_ICON[item.id] ?? 'star', 30)}</span>
+              <strong>${escapeHtml(item.name)}</strong>
+              <span class="item-count">×${count}</span>
+              <span class="muted">${escapeHtml(item.desc)}</span>
+              <span class="badge ${unlocked ? '' : 'locked'}">${unlocked ? '已解锁' : '未解锁'}</span>
+              <span class="item-source">来源：${escapeHtml(source ?? '阅读短文')}</span>
+            </section>`;
+        }).join('')}
+      </div>
+      <div class="actions">
+        <button class="btn primary" data-nav="reading">${icon('book', 20, 'btn-ic')}去阅读解锁道具</button>
+      </div>
+    </main>`, 'shop');
+  bindNav();
+}
+
+/** 学习报告：从已有进度派生的可视化看板，不新增任何存档字段。 */
+function renderReport(): void {
+  const summary = reportSummary(progress);
+  const trend = trendDays(progress, 14);
+  const calendar = monthCalendar(progress);
+  const weak = weakTypes(progress);
+  const maxAnswered = Math.max(1, ...trend.map((d) => d.stat.answered));
+  const weakMax = Math.max(1, ...weak.map((t) => t.count));
+  const d = new Date();
+  const monthLabel = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月`;
+  const readPct = summary.readTotal ? Math.round(summary.readCount / summary.readTotal * 100) : 0;
+  const badgePct = summary.badgeTotal ? Math.round(summary.badgeCount / summary.badgeTotal * 100) : 0;
+
+  app.innerHTML = shell(`
+    <main class="screen report-screen">
+      <div class="page-head">
+        <h1>学习报告</h1>
+        <button class="btn small back-btn" data-nav="home">${icon('back', 15, 'btn-ic')}返回</button>
+      </div>
+      <p class="muted">数据来自本机学习记录，每天自动更新；没有答题的日子显示为空。</p>
+
+      <div class="score-grid">
+        <div class="score-tile"><strong>${summary.totalAnswered}</strong><span>累计作答</span></div>
+        <div class="score-tile"><strong>${summary.accuracy}%</strong><span>答对率</span></div>
+        <div class="score-tile"><strong>${summary.streak}</strong><span>连续打卡天</span></div>
+        <div class="score-tile"><strong>${summary.daysLearned}</strong><span>累计学习天</span></div>
+        <div class="score-tile"><strong>${summary.mastered}</strong><span>已掌握错题</span></div>
+        <div class="score-tile"><strong>${summary.itemKinds}</strong><span>道具种类</span></div>
+      </div>
+
+      <section class="card">
+        <h2>${icon('chart', 20, 'h-ic')}最近 14 天答题</h2>
+        <div class="trend-chart">
+          ${trend.map((day) => {
+            const answered = day.stat.answered;
+            const height = answered ? Math.max(6, Math.round(answered / maxAnswered * 100)) : 0;
+            const rate = answered ? Math.round(day.stat.correct / answered * 100) : 0;
+            return `<div class="trend-col" title="${day.key} · 作答 ${answered} 题${answered ? ` · 答对 ${day.stat.correct} 题（${rate}%）` : ''}">
+              <div class="trend-bar-wrap">
+                <div class="trend-bar ${answered === 0 ? 'empty' : rate >= 80 ? 'high' : rate >= 55 ? 'mid' : 'low'}" style="height:${height}%"></div>
+              </div>
+              <span class="trend-label">${day.label}</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <p class="muted">柱子越高表示当天作答越多；绿色越深表示答对率越高。</p>
+      </section>
+
+      <section class="card">
+        <h2>${icon('clock', 20, 'h-ic')}${monthLabel}打卡日历</h2>
+        <div class="report-calendar">
+          <div class="cal-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+          <div class="cal-grid">
+            ${calendar.map((cell) => `
+              <div class="cal-cell ${cell.inMonth ? `level-${cell.level}` : 'pad'}"
+                ${cell.inMonth && cell.stat ? `title="${cell.key} · 作答 ${cell.stat.answered} 题 · 答对 ${cell.stat.correct} 题"` : ''}>
+                ${cell.inMonth ? cell.day : ''}
+              </div>`).join('')}
+          </div>
+        </div>
+        <p class="muted">颜色越深表示当天答对率越高；空白为未学习。</p>
+      </section>
+
+      <section class="card">
+        <h2>${icon('magnifier', 20, 'h-ic')}错题分布</h2>
+        ${weak.length ? `
+          <div class="weak-list">
+            ${weak.slice(0, 6).map((type) => `
+              <div class="weak-row">
+                <span class="weak-name">${escapeHtml(type.name)}</span>
+                <div class="weak-track"><div class="weak-fill" style="width:${Math.round(type.count / weakMax * 100)}%"></div></div>
+                <span class="weak-count">${type.count} 题</span>
+              </div>`).join('')}
+          </div>` : '<p class="muted">错题本是空的，继续保持！答错的题会按 1/3/7 天间隔自动安排复习。</p>'}
+      </section>
+
+      <section class="card">
+        <h2>${icon('book', 20, 'h-ic')}成长进度</h2>
+        <div class="growth-row">
+          <span>阅读短文</span>
+          <div class="weak-track"><div class="weak-fill mint" style="width:${readPct}%"></div></div>
+          <span class="weak-count">${summary.readCount}/${summary.readTotal}</span>
+        </div>
+        <div class="growth-row">
+          <span>成就徽章</span>
+          <div class="weak-track"><div class="weak-fill mustard" style="width:${badgePct}%"></div></div>
+          <span class="weak-count">${summary.badgeCount}/${summary.badgeTotal}</span>
+        </div>
+      </section>
+    </main>`, 'ranking');
+  bindNav();
+}
+
+function renderScores(): void {
+  const board = buildScoreBoard(progress);
+  const minutes = Math.round(board.totalPlaySeconds / 60);
+  app.innerHTML = shell(`
+    <main class="screen">
+      <div class="page-head">
+        <h1>我的成绩</h1>
+        <div class="actions">
+          <button class="btn small" data-nav="report">${icon('chart', 15, 'btn-ic')}学习报告</button>
+          <button class="btn small back-btn" data-nav="home">${icon('back', 15, 'btn-ic')}返回</button>
+        </div>
+      </div>
+      <p class="muted">成绩仅保存在本机浏览器，不上传服务器。开源版本便于自行审计。</p>
+      <div class="score-grid">
+        <div class="score-tile"><strong>${board.bestLevel}</strong><span>最高关卡</span></div>
+        <div class="score-tile"><strong>${board.bestCombo}</strong><span>最长连对</span></div>
+        <div class="score-tile"><strong>${board.accuracy}%</strong><span>答对率</span></div>
+        <div class="score-tile"><strong>${board.totalAnswered}</strong><span>累计作答</span></div>
+        <div class="score-tile"><strong>${minutes}</strong><span>累计分钟</span></div>
+      </div>
+      <section class="card">
+        <h2>最佳单次通关</h2>
+        ${board.fastests.length ? `
+          <table class="run-table">
+            <thead><tr><th>关卡</th><th>答对</th><th>答错</th><th>最长连对</th><th>用时</th></tr></thead>
+            <tbody>
+              ${board.fastests.map((run) => `
+                <tr>
+                  <td>第 ${run.level} 关</td><td>${run.correct}</td><td>${run.wrong}</td>
+                  <td>${run.maxCombo}</td><td>${run.seconds} 秒</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>` : '<p class="muted">还没有通关记录，打赢一关即可上榜。</p>'}
+      </section>
+      <section class="card">
+        <h2>最近挑战</h2>
+        ${board.runs.length ? `
+          <table class="run-table">
+            <thead><tr><th>关卡</th><th>结果</th><th>答对</th><th>答错</th><th>用时</th></tr></thead>
+            <tbody>
+              ${board.runs.map((run) => `
+                <tr>
+                  <td>第 ${run.level} 关</td>
+                  <td>${run.correct > run.wrong ? '胜利' : '失败'}</td>
+                  <td>${run.correct}</td><td>${run.wrong}</td><td>${run.seconds} 秒</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>` : '<p class="muted">暂无战斗记录。</p>'}
+      </section>
+    </main>`, 'ranking');
+  bindNav();
+}
+
+/** 间隔标签：stage 0/1/2 = 下次隔 1/3/7 天，到 stage 3 记为已掌握。 */
+function reviewStageLabel(stage: number): string {
+  return stage >= MASTER_STAGE ? '已掌握' : ['下次 1 天后', '下次 3 天后', '下次 7 天后'][stage];
+}
+
+function reviewDueLabel(dueAt: number): string {
+  const days = Math.ceil((dueAt - Date.now()) / (24 * 60 * 60 * 1000));
+  if (days <= 0) return '今天可复习';
+  if (days === 1) return '明天';
+  return `${days} 天后`;
+}
+
+/** 到期错题连同题目本体（题库改版后偶尔查不到的条目直接跳过）。 */
+function reviewDueEntries(): Array<{ entry: ReviewEntry; question: Question }> {
+  return reviewDue(progress)
+    .map((entry) => ({ entry, question: findBankQuestion(entry.id) }))
+    .filter((item): item is { entry: ReviewEntry; question: Question } => item.question !== undefined);
+}
+
+/** 表格里题干只显示开头，长句子（听力题）截断，避免把整行撑爆。 */
+function shortPrompt(prompt: string, max = 46): string {
+  const text = prompt.replace(/^🔊\s*/, '');
+  return text.length > max ? `${text.slice(0, max)}…` : text;
+}
+
+/** 单词本：读过（或已解锁道具）的短文里的重点词，按英文去重后收进来。 */
+function buildWordBook(): Array<{ en: string; zh: string }> {
+  const seen = new Map<string, { en: string; zh: string }>();
+  for (const article of READINGS) {
+    const read = progress.readArticles.includes(article.id) || progress.readArticles.includes(article.itemId);
+    if (!read) continue;
+    for (const word of article.words) {
+      const key = word.en.trim().toLowerCase();
+      if (key && !seen.has(key)) seen.set(key, { en: word.en.trim(), zh: word.zh });
+    }
+  }
+  return [...seen.values()];
+}
+
+/**
+ * 错题本页内的即时练习：复用战斗页的 .options/.option 样式，
+ * 答完当前批次后回到统计视图（间隔已在 core 层推进）。
+ */
+function startReviewPractice(): void {
+  const host = document.querySelector<HTMLElement>('#review-practice');
+  if (!host) return;
+  const queue = reviewDueEntries();
+  if (!queue.length) {
+    host.innerHTML = '<p class="muted">到期错题已经练完了。</p>';
+    return;
+  }
+  let index = 0;
+  let correct = 0;
+  let locked2 = false;
+
+  const ask = (): void => {
+    if (index >= queue.length) {
+      audio.stopQuestion();
+      host.innerHTML = `<div class="result-banner ${correct === queue.length ? '' : 'muted'}">复习结束：答对 ${correct}/${queue.length} 题。</div>`;
+      window.setTimeout(renderReview, 1600);
+      return;
+    }
+    const { entry, question } = queue[index];
+    locked2 = false;
+    host.innerHTML = `
+      <div class="review-practice-item">
+        <div class="question-top">
+          <p class="question-label">${escapeHtml(shortPrompt(question.prompt, 120))}</p>
+          ${question.audio ? `<button class="btn small" id="review-replay">${icon('speaker', 15, 'btn-ic')}重听发音</button>` : ''}
+        </div>
+        <div class="options">
+          ${question.options.map((option, i) => `<button class="option" data-review-option="${i}">${escapeHtml(option)}</button>`).join('')}
+        </div>
+        <p class="review-stage">${icon('clock', 15, 'h-ic')}第 ${index + 1}/${queue.length} 题 · ${reviewStageLabel(entry.stage)} · 错过 ${entry.wrongCount} 次</p>
+        <p id="review-feedback" class="feedback"></p>
+      </div>`;
+    host.querySelector<HTMLButtonElement>('#review-replay')?.addEventListener('click', () => {
+      if (question.audio) audio.playQuestion(question.audio);
+    });
+    host.querySelectorAll<HTMLButtonElement>('[data-review-option]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (locked2) return;
+        locked2 = true;
+        audio.stopQuestion();
+        const picked = Number(button.dataset.reviewOption);
+        const isCorrect = picked === question.answer;
+        host.querySelectorAll<HTMLButtonElement>('[data-review-option]').forEach((opt) => {
+          opt.disabled = true;
+          const value = Number(opt.dataset.reviewOption);
+          if (value === question.answer) opt.classList.add('correct');
+          else if (value === picked) opt.classList.add('wrong');
+        });
+        const feedback = host.querySelector<HTMLElement>('#review-feedback');
+        if (isCorrect) {
+          correct += 1;
+          recordReviewCorrect(progress, question);
+          if (feedback) {
+            feedback.textContent = entry.stage + 1 >= MASTER_STAGE
+              ? '答对了，这道题已记为掌握！'
+              : '答对了，下次复习间隔变长。';
+            feedback.className = 'feedback good';
+          }
+        } else {
+          recordWrong(progress, question);
+          if (feedback) {
+            feedback.textContent = '答错了，重新从 1 天后开始练。';
+            feedback.className = 'feedback bad';
+          }
+        }
+        recordDailyAnswer(progress, { correct: isCorrect, review: true });
+        saveProgress(progress);
+        syncAchievements();
+        window.setTimeout(() => {
+          index += 1;
+          ask();
+        }, 1100);
+      });
+    });
+    if (question.audio) audio.playQuestion(question.audio);
+  };
+  ask();
+}
+
+function renderReview(): void {
+  const stats = reviewStats(progress);
+  const daily = todayStat(progress);
+  const streak = streakDays(progress);
+  const learning = reviewLearning(progress);
+  const mastered = reviewMastered(progress);
+  const days = recentDays(progress, 14);
+  const due = reviewDueEntries();
+  // 单词本：读过的短文词表 + 错过的题涉及的字词
+  const wordBook = buildWordBook();
+
+  app.innerHTML = shell(`
+    <main class="screen">
+      <div class="page-head">
+        <h1>错题本 · 间隔复习</h1>
+        <button class="btn small back-btn" data-nav="home">${icon('back', 15, 'btn-ic')}返回</button>
+      </div>
+      <p class="muted">答错的题会自动记在这里，按 1 天 → 3 天 → 7 天的间隔再考你三次，连着答对就算真正掌握。数据只存本机。</p>
+
+      <div class="score-grid">
+        <div class="score-tile"><strong>${stats.due}</strong><span>到期待复习</span></div>
+        <div class="score-tile"><strong>${stats.learning}</strong><span>练习中</span></div>
+        <div class="score-tile"><strong>${stats.mastered}</strong><span>已掌握</span></div>
+        <div class="score-tile"><strong>${streak}</strong><span>连续打卡天</span></div>
+        <div class="score-tile"><strong>${daily.answered}/${daily.correct}</strong><span>今日作答/答对</span></div>
+      </div>
+
+      <section class="card">
+        <h2>${icon('clock', 20, 'h-ic')}最近两周打卡</h2>
+        <div class="streak-grid">
+          ${days.map((d) => {
+            const answered = d.stat.answered;
+            const rate = answered ? Math.round((d.stat.correct / answered) * 100) : 0;
+            const level = answered === 0 ? 0 : rate >= 80 ? 3 : rate >= 55 ? 2 : 1;
+            return `<span class="streak-dot level-${level}" title="${d.key} · 作答 ${answered} 题${answered ? ` · 答对率 ${rate}%` : ''}"></span>`;
+          }).join('')}
+        </div>
+        <p class="muted">颜色越深表示当天答对率越高；共学习 ${daysLearnedTotal(progress)} 天。</p>
+      </section>
+
+      <section class="card review-practice-card">
+        <h2>${icon('sword', 20, 'h-ic')}${due.length ? '到期错题练习' : '现在没有到期的错题'}</h2>
+        ${due.length
+          ? `<p class="muted">共 ${due.length} 道，答对就往上跳一档间隔。</p>
+             <div class="actions"><button class="btn primary" id="review-start">${icon('sword', 20, 'btn-ic')}开始复习</button></div>`
+          : '<p class="muted">闯关或阅读时答错的题会自动排期，到期后这里会出现练习入口。</p>'}
+        <div id="review-practice"></div>
+      </section>
+
+      <section class="card">
+        <h2>${icon('book', 20, 'h-ic')}练习中</h2>
+        ${learning.length ? `
+          <table class="run-table review-table">
+            <thead><tr><th>题目</th><th>错过次数</th><th>当前档位</th><th>下次复习</th></tr></thead>
+            <tbody>
+              ${learning.map((entry) => {
+                const question = findBankQuestion(entry.id);
+                return `<tr>
+                  <td class="review-prompt">${escapeHtml(shortPrompt(question?.prompt ?? entry.id))}</td>
+                  <td>${entry.wrongCount}</td>
+                  <td>${reviewStageLabel(entry.stage)}</td>
+                  <td>${reviewDueLabel(entry.dueAt)}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>` : '<p class="muted">练习列表是空的。</p>'}
+      </section>
+
+      <section class="card">
+        <h2>${icon('check', 20, 'h-ic')}已掌握（偶尔抽查）</h2>
+        ${mastered.length ? `
+          <table class="run-table review-table">
+            <thead><tr><th>题目</th><th>累计答对</th><th>最近一次答错</th></tr></thead>
+            <tbody>
+              ${mastered.map((entry) => {
+                const question = findBankQuestion(entry.id);
+                return `<tr>
+                  <td class="review-prompt">${escapeHtml(shortPrompt(question?.prompt ?? entry.id))}</td>
+                  <td>${entry.correctCount}</td>
+                  <td>${new Date(entry.lastWrongAt).toLocaleDateString('zh-CN')}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>` : '<p class="muted">连着答对三次就会搬到这里，暂时不用再练。</p>'}
+      </section>
+
+      <section class="card">
+        <h2>${icon('star', 20, 'h-ic')}我的单词本</h2>
+        ${wordBook.length ? `<div class="word-list">${wordBook.map((word) => `<span><strong>${escapeHtml(word.en)}</strong> ${escapeHtml(word.zh)}</span>`).join('')}</div>` : '<p class="muted">读完短文后，短文里的重点单词会收进这里。</p>'}
+      </section>
+
+      <section class="card">
+        <h2>${icon('trash', 20, 'h-ic')}重新开始</h2>
+        <p class="muted">只清空错题本与复习排期，关卡进度、道具和成绩不受影响。</p>
+        <div class="actions"><button class="btn small danger" id="review-clear">${icon('trash', 15, 'btn-ic')}清空错题本</button></div>
+      </section>
+    </main>`, 'ranking');
+  bindNav();
+
+  document.querySelector('#review-start')?.addEventListener('click', () => startReviewPractice());
+  document.querySelector('#review-clear')?.addEventListener('click', () => {
+    clearReview(progress);
+    saveProgress(progress);
+    toast('错题本已清空');
+    renderReview();
+  });
+}
+
+function renderReading(): void {
+  const readCount = READINGS.filter((article) => progress.readArticles.includes(article.id) || progress.readArticles.includes(article.itemId)).length;
+  app.innerHTML = shell(`
+    <main class="screen">
+      <div class="page-head">
+        <h1>阅读短文 · 解锁道具</h1>
+        <button class="btn small back-btn" data-nav="home">${icon('back', 15, 'btn-ic')}返回</button>
+      </div>
+      <p class="muted">读完短文并答对全部问题，即可获得对应道具各 3 个。共 ${READINGS.length} 篇，已读完 ${readCount} 篇。</p>
+      <div class="reading-grid">
+        ${READINGS.map((article) => {
+          const done = progress.readArticles.includes(article.id) || progress.readArticles.includes(article.itemId);
+          const unlocked = progress.unlocked.includes(article.itemId);
+          const state = done ? '已读完 · 可重读' : unlocked ? '可重读' : '点击阅读并答题';
+          const item = getItem(article.itemId);
+          return `
+            <button class="card reading-card" data-reading="${article.id}">
+              <span class="reading-emblem">${icon(ITEM_ICON[article.itemId] ?? 'book', 26)}</span>
+              <strong>${escapeHtml(article.title)}</strong>
+              <span class="muted">${escapeHtml(state)}</span>
+              <span class="reading-item">${escapeHtml(item?.name ?? article.itemId)}</span>
+            </button>`;
+        }).join('')}
+      </div>
+      <div id="reading-detail"></div>
+    </main>`, 'home');
+  bindNav();
+  app.querySelectorAll<HTMLButtonElement>('[data-reading]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const article = READINGS.find((item) => item.id === button.dataset.reading);
+      if (!article) return;
+      renderReadingDetail(article);
+      // 列表有 20 篇，点开后必须把详情带到眼前，否则点了没反应
+      document.querySelector('#reading-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+
+function renderReadingDetail(article: Reading): void {
+  const detail = document.querySelector<HTMLElement>('#reading-detail');
+  if (!detail) return;
+  const item = getItem(article.itemId);
+  detail.innerHTML = `
+    <section class="card reading-detail">
+      <h2>${escapeHtml(article.title)}</h2>
+      <p class="reading-target">${icon(ITEM_ICON[article.itemId] ?? 'book', 20, 'h-ic')}答对全部 ${article.questions.length} 题，获得「${escapeHtml(item?.name ?? article.itemId)}」×3</p>
+      <p>${escapeHtml(article.passage)}</p>
+      <p class="translation">${escapeHtml(article.translation)}</p>
+      <div class="word-list">
+        ${article.words.map((word) => `<span><strong>${escapeHtml(word.en)}</strong> ${escapeHtml(word.zh)}</span>`).join('')}
+      </div>
+      <div id="reading-questions"></div>
+    </section>`;
+  let index = 0;
+  let correct = 0;
+  const host = document.querySelector<HTMLElement>('#reading-questions');
+  if (!host) return;
+
+  const ask = (): void => {
+    if (index >= article.questions.length) {
+      if (correct === article.questions.length) {
+        const firstRead = !progress.readArticles.includes(article.id);
+        unlockItem(progress, article.itemId, 3, article.id);
+        if (firstRead) {
+          recordDailyRead(progress);
+          saveProgress(progress);
+        }
+        host.innerHTML = `<div class="result-banner">全部答对，道具已解锁！</div>`;
+        toast('道具已加入背包');
+        syncAchievements();
+      } else {
+        host.innerHTML = `<div class="result-banner muted">答对 ${correct}/${article.questions.length}，再试一次吧。</div>`;
+      }
+      return;
+    }
+    const question = article.questions[index];
+    host.innerHTML = `
+      <p class="question-label">问题 ${index + 1}/${article.questions.length}：${escapeHtml(question.prompt)}</p>
+      <div class="options">
+        ${question.options.map((option, i) => `<button class="option" data-answer="${i}">${escapeHtml(option)}</button>`).join('')}
+      </div>`;
+    host.querySelectorAll<HTMLButtonElement>('[data-answer]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (Number(button.dataset.answer) === question.answer) correct += 1;
+        index += 1;
+        ask();
+      });
+    });
+  };
+  ask();
+}
+
+/** 实际生效的画面模式：瘦包（NO_3D）、WebGL 不可用、或角色/怪物没有 3D 模型时强制 2.5D。 */
+function effectiveRenderMode(monster?: Monster): RenderMode {
+  if (NO_3D || renderMode === '2.5d' || !isWebGLAvailable()) return '2.5d';
+  const m = monster ?? getMonster(progress.level);
+  return BattleScene.hasModels(getRole(user.role), m) ? '3d' : '2.5d';
+}
+
+/** 装载当前画面模式对应的场景；切换模式时复用，战斗状态不受影响。 */
+function mountScene(container: HTMLElement, monster: Monster): void {
+  scene?.dispose();
+  scene = null;
+  activeProgressHooks.forEach(([path, cb]) => offModelProgress(path, cb));
+  activeProgressHooks = [];
+  container.replaceChildren();
+
+  const loadRow = document.querySelector<HTMLElement>('#load-row');
+  const webglNote = document.querySelector<HTMLElement>('#webgl-note');
+  const noModel = !BattleScene.hasModels(getRole(user.role), monster);
+  const canvasFallback = NO_3D || renderMode === '2.5d' || !isWebGLAvailable() || noModel;
+  if (canvasFallback) {
+    const renderer = new BattleScene2D(container);
+    renderer.setHero(getRole(user.role));
+    renderer.setMonster(monster);
+    scene = renderer;
+    loadRow?.classList.add('hidden');
+    // 瘦包（无 3D 资源）不打扰玩家；其余降级才需要提示
+    if (NO_3D) {
+      webglNote?.classList.add('hidden');
+    } else if (noModel) {
+      if (webglNote) {
+        webglNote.textContent = '这个角色还没有 3D 模型，本关使用 2.5D 蜡笔立绘';
+        webglNote.classList.remove('hidden');
+      }
+      app.querySelectorAll<HTMLButtonElement>('[data-render]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.render === '2.5d');
+        if (b.dataset.render === '3d') b.disabled = true;
+      });
+    } else if (renderMode === '3d') {
+      if (webglNote) {
+        webglNote.textContent = '本设备不支持 3D，已自动切换为 2.5D 手绘画面';
+        webglNote.classList.remove('hidden');
+      }
+      app.querySelectorAll<HTMLButtonElement>('[data-render]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.render === '2.5d');
+      });
+    } else if (webglNote) {
+      webglNote.classList.add('hidden');
+    }
+    return;
+  }
+  webglNote?.classList.add('hidden');
+
+  loadRow?.classList.remove('hidden');
+  const loadFill = document.querySelector<HTMLElement>('#load-fill');
+  if (loadFill) loadFill.style.width = '0%';
+
+  const heroPath = `/models/hero-${user.role}.glb`;
+  const monsterPath = `/models/monster-${monster.id}.glb`;
+  const current = new BattleScene(container);
+  scene = current;
+  let heroReady = false;
+  let monsterReady = false;
+  let heroRatio = 0;
+  let monsterRatio = 0;
+
+  current.onModelReady = (side) => {
+    if (side === 'hero') heroReady = true;
+    else monsterReady = true;
+    if (heroReady && monsterReady) loadRow?.classList.add('hidden');
+  };
+
+  (['hero', 'monster'] as const).forEach((side) => {
+    const path = side === 'hero' ? heroPath : monsterPath;
+    const cb = (ratio: number): void => {
+      if (side === 'hero') heroRatio = Math.max(heroRatio, ratio);
+      else monsterRatio = Math.max(monsterRatio, ratio);
+      if (loadFill) loadFill.style.width = `${Math.round(Math.min(heroRatio, monsterRatio) * 100)}%`;
+    };
+    activeProgressHooks.push([path, cb]);
+    onModelProgress(path, cb);
+  });
+
+  current.setHero(getRole(user.role));
+  current.setMonster(monster);
+}
+
+function renderBattle(): void {
+  cleanupBattle();
+  const stage = getStage(progress.level);
+  const monster = getMonster(progress.level);
+  app.innerHTML = shell(`
+    <main class="screen battle-screen">
+      <div class="battle-head">
+        <div>
+          <p class="eyebrow">第 ${progress.level} 关 · ${escapeHtml(stage.name)}</p>
+          <h1>${escapeHtml(monster.name)}</h1>
+        </div>
+        <button class="btn small" id="leave-battle">返回首页</button>
+      </div>
+      <div class="hp-row">
+        <div class="hp-block">
+          <span>勇士</span>
+          <div class="hp-track"><div id="hero-hp" class="hp-fill hero"></div></div>
+          <b id="hero-hp-text">100</b>
+        </div>
+        <div class="hp-block">
+          <span>怪物</span>
+          <div class="hp-track"><div id="monster-hp" class="hp-fill monster"></div></div>
+          <b id="monster-hp-text">${30 + progress.level * 10}</b>
+        </div>
+      </div>
+      <div class="scene-wrap">
+        <div id="scene" class="scene" aria-label="战斗场景"></div>
+        ${NO_3D ? '' : `<div class="render-switch" role="group" aria-label="画面模式">
+          <span class="render-switch-label">画面</span>
+          <button type="button" data-render="3d" class="${effectiveRenderMode(monster) === '3d' ? 'active' : ''}" ${BattleScene.hasModels(getRole(user.role), monster) ? 'title="Three.js 真实 3D 模型"' : 'disabled title="该角色或怪物暂无 3D 模型，本关使用蜡笔立绘"'}>3D</button>
+          <button type="button" data-render="2.5d" class="${effectiveRenderMode(monster) === '2.5d' ? 'active' : ''}" title="Canvas 2D 分层视差，2.5D 手绘效果">2.5D</button>
+        </div>`}
+      </div>
+      <div id="webgl-note" class="scene-fallback hidden"></div>
+      <div id="load-row" class="load-row">
+        <div class="load-bar"><div id="load-fill" class="load-fill"></div></div>
+        <p id="model-loading" class="muted loading-hint">正在载入战斗模型…</p>
+      </div>
+      <div class="battle-panel card">
+        <div id="question-area" class="question-area">
+          <p class="muted">点击「出题」开始答题</p>
+        </div>
+        <div class="battle-controls">
+          <button class="btn primary" id="attack-btn">${icon('sword', 20, 'btn-ic')}出题</button>
+          <span id="combo-text" class="combo">连对 0 · 三连暴击</span>
+        </div>
+        <div class="item-bar" id="item-bar"></div>
+      </div>
+      <div id="battle-overlay" class="overlay hidden"></div>
+    </main>`, 'home');
+
+  bindNav();
+  const container = document.querySelector<HTMLElement>('#scene');
+  if (!container) return;
+  battle = new Battle(progress.level, progress);
+  battleStartedAt = Date.now();
+  saveProgress(progress);
+  locked = false;
+
+  mountScene(container, monster);
+
+  // 预取下一关的怪物与当前角色模型，切关时不必等待下载
+  if (!NO_3D && getRole(user.role).hasModel) preloadModel(`/models/hero-${user.role}.glb`);
+  const nextMonster = getMonster(progress.level + 1);
+  if (!NO_3D && nextMonster.hasModel) preloadModel(`/models/monster-${nextMonster.id}.glb`);
+
+  app.querySelectorAll<HTMLButtonElement>('[data-render]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = button.dataset.render as RenderMode;
+      if (next === renderMode) return;
+      renderMode = next;
+      saveRenderMode(next);
+      app.querySelectorAll<HTMLButtonElement>('[data-render]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.render === next);
+      });
+      mountScene(container, monster);
+      toast(next === '3d' ? '已切换：真实 3D 模型' : '已切换：2.5D 手绘分层');
+    });
+  });
+
+  audio.setEnabled(user.sound);
+  app.querySelector<HTMLButtonElement>('#attack-btn')?.addEventListener('click', () => {
+    if (locked || !battle || battle.question || battle.result !== 'none') return;
+    showQuestion(battle.nextQuestion());
+  });
+  app.querySelector<HTMLButtonElement>('#leave-battle')?.addEventListener('click', goHome);
+  renderItems();
+
+  lastTick = Date.now();
+  playTimer = window.setInterval(() => {
+    const now = Date.now();
+    addPlaytime(now - lastTick);
+    lastTick = now;
+    if (user.timeLimit && getPlaytimeStatus().expired) showTimeUp();
+  }, 30000);
+}
+
+function showQuestion(question: Question): void {
+  const area = document.querySelector<HTMLElement>('#question-area');
+  if (!area || !battle) return;
+  const disabled = battle.disabledOptions;
+  // 题库用「🔊 」标记听力题；界面上换成手绘小喇叭，风格才统一（数据不动，测试仍按 🔊 判定）
+  const label = question.prompt.startsWith('🔊')
+    ? `${icon('speaker', 18, 'h-ic')}${escapeHtml(question.prompt.replace(/^🔊\s*/, ''))}`
+    : escapeHtml(question.prompt);
+  // 错题回炉的题标一下，让孩子知道这是复习而不是新内容
+  const reviewTag = battle.currentIsReview ? `<span class="review-tag">${icon('magnifier', 14, 'h-ic')}复习</span>` : '';
+  area.innerHTML = `
+    <div class="question-top">
+      <p class="question-label">${reviewTag}${label}</p>
+      ${question.audio ? `<button class="btn small" id="replay-audio">${icon('speaker', 15, 'btn-ic')}重听发音</button>` : ''}
+    </div>
+    ${battle.translateActive ? `<p class="translation">${escapeHtml(question.hint)}</p>` : ''}
+    <div class="options">
+      ${question.options.map((option, index) => `
+        <button class="option ${disabled.includes(index) ? 'disabled' : ''}" data-option="${index}" ${disabled.includes(index) ? 'disabled' : ''}>
+          ${escapeHtml(option)}
+        </button>`).join('')}
+    </div>
+    <p id="feedback" class="feedback"></p>`;
+  area.querySelector<HTMLButtonElement>('#replay-audio')?.addEventListener('click', () => {
+    if (question.audio) audio.playQuestion(question.audio);
+  });
+  area.querySelectorAll<HTMLButtonElement>('[data-option]').forEach((button) => {
+    button.addEventListener('click', () => selectOption(Number(button.dataset.option)));
+  });
+  if (question.audio) audio.playQuestion(question.audio);
+}
+
+function selectOption(index: number): void {
+  if (locked || !battle || !battle.question) return;
+  locked = true;
+  audio.stopQuestion();
+  const result = battle.answer(index);
+  const question = battle.question;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-option]').forEach((button) => {
+    const value = Number(button.dataset.option);
+    button.disabled = true;
+    if (value === question.answer) button.classList.add('correct');
+    else if (value === index) button.classList.add('wrong');
+  });
+
+  const feedback = document.querySelector<HTMLElement>('#feedback');
+  if (feedback) {
+    const reviewNote = result.review
+      ? result.reviewAdvanced
+        ? ' · 复习成功，下次间隔更长'
+        : ' · 这道错题重新排期'
+      : '';
+    feedback.textContent = result.correct
+      ? `答对了！造成 ${result.damage} 点伤害${result.crit ? '（三连暴击）' : ''}${reviewNote}`
+      : result.result === 'defeat' ? '生命值归零，挑战失败' : `答错了，已记入错题本${reviewNote}`;
+    feedback.className = `feedback ${result.correct ? 'good' : 'bad'}`;
+  }
+
+  if (result.correct) {
+    scene?.heroAttack();
+    scene?.hit('monster', { crit: result.crit, damage: result.damage });
+    if (result.crit) audio.playCrit();
+    else audio.playCorrect();
+  } else {
+    scene?.monsterAttack();
+    scene?.hit('hero', { damage: WRONG_DAMAGE });
+    audio.playWrong();
+  }
+  audio.vibrate(user.vibrate);
+  updateHud();
+  recordDailyAnswer(progress, { correct: result.correct, review: result.review });
+  saveProgress(progress);
+  syncAchievements();
+
+  window.setTimeout(() => {
+    if (result.result === 'victory') return showVictory();
+    if (result.result === 'defeat') return showDefeat();
+    locked = false;
+    if (battle) showQuestion(battle.nextQuestion());
+  }, 950);
+}
+
+function updateHud(): void {
+  if (!battle) return;
+  const hero = document.querySelector<HTMLElement>('#hero-hp');
+  const monster = document.querySelector<HTMLElement>('#monster-hp');
+  const heroText = document.querySelector<HTMLElement>('#hero-hp-text');
+  const monsterText = document.querySelector<HTMLElement>('#monster-hp-text');
+  const combo = document.querySelector<HTMLElement>('#combo-text');
+  if (hero) hero.style.width = `${(battle.playerHp / PLAYER_MAX_HP) * 100}%`;
+  if (monster) monster.style.width = `${(battle.monsterHp / battle.monsterMaxHp) * 100}%`;
+  if (heroText) heroText.textContent = `${battle.playerHp}`;
+  if (monsterText) monsterText.textContent = `${battle.monsterHp}`;
+  if (combo) combo.textContent = `连对 ${battle.combo} · 三连暴击`;
+}
+
+function renderItems(): void {
+  const bar = document.querySelector<HTMLElement>('#item-bar');
+  if (!bar) return;
+  bar.innerHTML = ITEMS.map((item) => {
+    const count = progress.inventory[item.id] ?? 0;
+    return `<button class="item-chip" data-item="${item.id}" style="--item-color:${item.color}" ${count <= 0 ? 'disabled' : ''}>
+      <span class="item-chip-ic">${icon(ITEM_ICON[item.id] ?? 'star', 22)}</span>
+      <strong>${escapeHtml(item.name)}</strong><span>×${count}</span><em>${escapeHtml(item.desc)}</em>
+    </button>`;
+  }).join('');
+  bar.querySelectorAll<HTMLButtonElement>('[data-item]').forEach((button) => {
+    button.addEventListener('click', () => useItem(button.dataset.item ?? ''));
+  });
+}
+
+function useItem(id: string): void {
+  if (locked || !battle || !battle.question) {
+    toast('出题后才能使用道具');
+    return;
+  }
+  const result = battle.useItem(id);
+  toast(result.message);
+  if (!result.ok) return;
+  if (result.disabledOption !== undefined) {
+    const button = document.querySelector<HTMLButtonElement>(`[data-option="${result.disabledOption}"]`);
+    if (button) { button.disabled = true; button.classList.add('disabled'); }
+  }
+  if (id === 'translate') {
+    const area = document.querySelector<HTMLElement>('#question-area');
+    area?.querySelector('.translation')?.remove();
+    const label = area?.querySelector('.question-label');
+    if (area && label) {
+      const node = document.createElement('p');
+      node.className = 'translation';
+      node.textContent = battle.question?.hint ?? '';
+      label.parentElement?.insertBefore(node, label.nextSibling);
+    }
+  }
+  updateHud();
+  renderItems();
+}
+
+function showOverlay(title: string, message: string, actions: Array<{ label: string; id: string; primary?: boolean; icon?: IconName }>): void {
+  const overlay = document.querySelector<HTMLElement>('#battle-overlay');
+  if (!overlay) return;
+  overlay.innerHTML = `
+    <div class="overlay-card card">
+      <h2>${escapeHtml(title)}</h2>
+      <p class="muted">${escapeHtml(message)}</p>
+      <div class="actions">
+        ${actions.map((action) => `<button class="btn ${action.primary ? 'primary' : ''}" id="${action.id}">${action.icon ? icon(action.icon, 20, 'btn-ic') : ''}${escapeHtml(action.label)}</button>`).join('')}
+      </div>
+    </div>`;
+  overlay.classList.remove('hidden');
+  // 遮罩出现时锁定背景滚动，手机上否则可以从遮罩旁边滑过去
+  document.body.classList.add('modal-open');
+}
+
+function hideOverlay(): void {
+  document.querySelector('#battle-overlay')?.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+}
+
+function finishRun(): void {
+  if (!battle) return;
+  const seconds = Math.max(1, Math.round((Date.now() - battleStartedAt) / 1000));
+  recordRun(progress, {
+    level: battle.level,
+    correct: battle.correctCount,
+    wrong: Math.max(0, battle.answeredCount - battle.correctCount),
+    maxCombo: battle.maxCombo,
+    seconds,
+    date: Date.now()
+  });
+}
+
+function showVictory(): void {
+  audio.playVictory();
+  scene?.celebrate?.();
+  finishRun();
+  const next = battle ? battle.level + 1 : progress.level + 1;
+  progress.level = next;
+  progress.bestLevel = Math.max(progress.bestLevel, next);
+  saveProgress(progress);
+  syncAchievements();
+  // 等庆祝动画播一会儿再弹结算面板，纸屑更看得见
+  window.setTimeout(() => {
+    showOverlay('挑战成功', `进入第 ${next} 关，新怪物正在等你。`, [
+      { id: 'next-level', label: '继续下一关', primary: true, icon: 'star' },
+      { id: 'overlay-home', label: '返回首页', icon: 'home' }
+    ]);
+    document.querySelector('#next-level')?.addEventListener('click', () => {
+      hideOverlay();
+      renderBattle();
+    });
+    document.querySelector('#overlay-home')?.addEventListener('click', goHome);
+  }, 900);
+}
+
+function showDefeat(): void {
+  audio.playDefeat();
+  finishRun();
+  saveProgress(progress);
+  syncAchievements();
+  showOverlay('挑战失败', '答对更多题目就能击败怪物。', [
+    { id: 'retry-level', label: '再试一次', primary: true, icon: 'sword' },
+    { id: 'overlay-home', label: '返回首页', icon: 'home' }
+  ]);
+  document.querySelector('#retry-level')?.addEventListener('click', () => {
+    hideOverlay();
+    renderBattle();
+  });
+  document.querySelector('#overlay-home')?.addEventListener('click', goHome);
+}
+
+function showTimeUp(): void {
+  window.clearInterval(playTimer);
+  audio.setEnabled(false);
+  showOverlay('今日时间到', '已完成 30 分钟游戏时长。可在设置中关闭提醒，由家长自行管理。', [
+    { id: 'overlay-home', label: '返回首页', primary: true }
+  ]);
+  document.querySelector('#overlay-home')?.addEventListener('click', goHome);
+}
+
+function bindNav(): void {
+  app.querySelectorAll<HTMLButtonElement>('[data-nav]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const target = button.dataset.nav;
+      // 从战斗页跳转到其他页时释放 3D 场景与计时器，避免后台渲染和遮罩残留
+      if (battle && target !== 'battle') cleanupBattle();
+      if (target === 'battle') renderBattle();
+      else if (target === 'roles') renderRoles();
+      else if (target === 'settings') renderSettings();
+      else if (target === 'reading') renderReading();
+      else if (target === 'shop') renderShop();
+      else if (target === 'scores') renderScores();
+      else if (target === 'report') renderReport();
+      else if (target === 'review') renderReview();
+      else goHome();
+    });
+  });
+}
+
+/** 首页停留期间提前下载当前角色与本关/下一关怪物，进战斗时几乎无需等待。
+ *  用户开启"省流量"（saveData）时不抢流量，改回进战斗时按需下载。 */
+function prefetchAssets(): void {
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (conn?.saveData) return;
+  if (!NO_3D && getRole(user.role).hasModel) preloadModel(`/models/hero-${user.role}.glb`);
+  const curMonster = getMonster(progress.level);
+  const nextMonster = getMonster(progress.level + 1);
+  if (!NO_3D && curMonster.hasModel) preloadModel(`/models/monster-${curMonster.id}.glb`);
+  if (!NO_3D && nextMonster.hasModel) preloadModel(`/models/monster-${nextMonster.id}.glb`);
+  // 2.5D 立绘与头像共用的贴图，预热后进战斗不必等待
+  preloadCharacterImage(heroImageName(getRole(user.role)));
+}
+
+window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
+audio.setEnabled(user.sound);
+// 老存档里早已达成的徽章先静默记录，避免一进游戏就弹一串提示
+syncAchievements(true);
+renderHome();
+prefetchAssets();
+
+// 仅生产构建注册 SW：开发时 Vite 已缓存模块，注册会造成内容陈旧。
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // 注册失败不影响游戏，只是失去离线缓存
+    });
+  });
+}

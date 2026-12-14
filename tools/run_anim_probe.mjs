@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const EXE='/Users/reo.he/Library/Caches/ms-playwright/chromium-1254/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
+const b=await chromium.launch({ executablePath: EXE, args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const p=await b.newPage();
+const errs=[];
+p.on('pageerror',e=>errs.push(e.message.slice(0,120)));
+p.on('console',m=>{ if(m.type()==='error') errs.push(m.text().slice(0,120)); });
+await p.goto('http://127.0.0.1:5173/tools/anim_probe.html',{ waitUntil:'networkidle' });
+await p.waitForFunction(()=>window.__ANIM__!==undefined, null, { timeout: 180000 });
+const r = await p.evaluate(()=>document.getElementById('out').textContent);
+console.log(r);
+console.log('PAGE_ERRORS', errs.length, JSON.stringify(errs.slice(0,5)));
+await b.close();

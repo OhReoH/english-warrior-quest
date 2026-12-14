@@ -1,0 +1,25 @@
+{
+  "name": "english-warrior-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "英语勇士 — 轻量 3D 网页英语闯关游戏",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "check:mobile": "python3 tools/mobile_check.py"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.0",
+    "vitest": "^3.2.0"
+  }
+}

@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const EXE='/Users/reo.he/Library/Caches/ms-playwright/chromium-1254/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
+const b=await chromium.launch({ executablePath: EXE });
+const p=await b.newPage();
+p.on('response',r=>{ if(r.status()>=400) console.log(`HTTP ${r.status()} ${r.url()}`); });
+p.on('pageerror',e=>console.log('PAGEERROR', e.message.slice(0,300)));
+await p.goto('http://127.0.0.1:5173/tools/anim_probe.html',{ waitUntil:'networkidle' });
+await p.waitForTimeout(25000);
+console.log('OUT:', (await p.evaluate(()=>document.getElementById('out')?.textContent||'')).slice(0,500));
+await b.close();

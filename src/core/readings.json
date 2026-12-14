@@ -1,0 +1,2162 @@
+[
+  {
+    "id": "r-hint",
+    "itemId": "hint",
+    "title": "Tom and the Magic Glass",
+    "passage": "Tom is a little detective. He has a magic glass. When Tom cannot find the right answer, he looks through the glass. The glass hides one wrong answer. Then Tom can see the right one clearly. Tom is happy with his magic glass.",
+    "translation": "汤姆是个小侦探。他有一面魔法镜子。当汤姆找不到正确答案时，他就透过镜子看。镜子会藏起一个错误答案，汤姆就能清楚地看到正确答案。汤姆很喜欢他的魔法镜子。",
+    "words": [
+      {
+        "en": "detective",
+        "zh": "侦探"
+      },
+      {
+        "en": "magic",
+        "zh": "魔法的"
+      },
+      {
+        "en": "hide",
+        "zh": "藏起"
+      },
+      {
+        "en": "clearly",
+        "zh": "清楚地"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What is Tom?",
+        "options": [
+          "A detective",
+          "A doctor",
+          "A teacher"
+        ],
+        "answer": 0
+      },
+      {
+        "prompt": "What does the magic glass do?",
+        "options": [
+          "It hides the right answer",
+          "It hides one wrong answer",
+          "It hides everything"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "r-shield",
+    "itemId": "shield",
+    "title": "Lily and the Magic Shield",
+    "passage": "Lily has a magic shield. One day, a ball flies to her. The shield takes the hit. Lily does not get hurt. Her friend says, \"Your shield is great!\" The shield can help Lily three times a day.",
+    "translation": "莉莉有一面魔法盾牌。一天，一个球飞向她。盾牌挡住了这一击，莉莉没有受伤。她的朋友说：\"你的盾牌真棒！\"这面盾牌一天可以帮莉莉三次。",
+    "words": [
+      {
+        "en": "shield",
+        "zh": "盾牌"
+      },
+      {
+        "en": "hit",
+        "zh": "击打"
+      },
+      {
+        "en": "hurt",
+        "zh": "受伤"
+      },
+      {
+        "en": "protect",
+        "zh": "保护"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does Lily have?",
+        "options": [
+          "A magic bag",
+          "A magic hat",
+          "A magic shield"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "How many times can the shield help a day?",
+        "options": [
+          "Three",
+          "One",
+          "Two"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-double",
+    "itemId": "double",
+    "title": "Sam and the Magic Sword",
+    "passage": "Sam finds a magic sword. When he says the right English word, the sword becomes twice as strong. It hits the target with double power. Sam practises every day. Now he can win every game.",
+    "translation": "山姆找到一把魔法剑。当他说出正确的英语单词时，剑会变得强壮两倍，以双倍力量击中目标。山姆每天练习，现在他能赢下每一场比赛。",
+    "words": [
+      {
+        "en": "sword",
+        "zh": "剑"
+      },
+      {
+        "en": "twice",
+        "zh": "两倍"
+      },
+      {
+        "en": "power",
+        "zh": "力量"
+      },
+      {
+        "en": "practise",
+        "zh": "练习"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "When does the sword become strong?",
+        "options": [
+          "When Sam sleeps",
+          "When Sam says the right word",
+          "All the time"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does \"double power\" mean?",
+        "options": [
+          "Very small",
+          "Very slow",
+          "Twice as strong"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  {
+    "id": "r-translate",
+    "itemId": "translate",
+    "title": "The Translation Helper",
+    "passage": "Mei is a clever girl. She helps her little brother with his English homework. When he sees an English question, Mei reads it and says the Chinese meaning. Now her brother understands every question. \"You are my translation helper!\" he says. Mei smiles and gives him a magic translation card.",
+    "translation": "小梅是个聪明的女孩。她帮弟弟做英语作业。当弟弟看到一道英文题时，小梅读出来并说出中文意思。现在弟弟能听懂每一道题了。\"你是我的翻译小助手！\"他说。小梅笑着给了他一张神奇的翻译卡。",
+    "words": [
+      {
+        "en": "translation",
+        "zh": "翻译"
+      },
+      {
+        "en": "understand",
+        "zh": "理解"
+      },
+      {
+        "en": "meaning",
+        "zh": "意思"
+      },
+      {
+        "en": "clever",
+        "zh": "聪明的"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "「苹果」的英文是哪一个？",
+        "options": [
+          "apple",
+          "aple",
+          "appel"
+        ],
+        "answer": 0
+      },
+      {
+        "prompt": "「我是一名学生」的英文是哪一句？",
+        "options": [
+          "I is a student.",
+          "I am a student.",
+          "I are a student."
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "r-heal",
+    "itemId": "heal",
+    "title": "Anna and the Magic Potion",
+    "passage": "Anna runs for a long time. She is very tired. Her legs hurt. She drinks a magic potion. Soon she feels strong again. Her legs stop hurting. Anna can run and play with her friends.",
+    "translation": "安娜跑了很久，非常累，腿也疼。她喝下魔法药水。很快她又变得强壮，腿不疼了。安娜可以跑起来，和朋友们一起玩。",
+    "words": [
+      {
+        "en": "tired",
+        "zh": "疲倦的"
+      },
+      {
+        "en": "potion",
+        "zh": "药水"
+      },
+      {
+        "en": "strong",
+        "zh": "强壮的"
+      },
+      {
+        "en": "stop",
+        "zh": "停止"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Why is Anna tired?",
+        "options": [
+          "She eats too much",
+          "She sleeps too long",
+          "She runs for a long time"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What happens after Anna drinks the potion?",
+        "options": [
+          "She feels strong",
+          "She gets hurt",
+          "She sleeps"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-hint2",
+    "itemId": "hint",
+    "title": "The Clever Fox and the Grapes",
+    "passage": "A fox saw some grapes hanging high on a vine. He jumped again and again but could not reach them. Finally he walked away saying, 'Those grapes are sour anyway.' The rabbit who watched him smiled and thought, 'It is easy to despise what you cannot get.'",
+    "translation": "一只狐狸看见藤上挂着葡萄。它一跳又一跳却够不着。最后它走开了，说：‘那些葡萄肯定是酸的。’旁边看着的兔子笑了，心想：‘得不到的东西，总爱说它不好。’",
+    "words": [
+      {
+        "en": "vine",
+        "zh": "藤蔓"
+      },
+      {
+        "en": "reach",
+        "zh": "够到"
+      },
+      {
+        "en": "despise",
+        "zh": "轻视，看不起"
+      },
+      {
+        "en": "anyway",
+        "zh": "无论如何"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Why did the fox say the grapes were sour?",
+        "options": [
+          "The rabbit told him.",
+          "He did not like fruit.",
+          "He tasted them.",
+          "He could not reach them."
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What did the rabbit think?",
+        "options": [
+          "The fox was hungry.",
+          "The fox was smart.",
+          "The grapes were sweet.",
+          "It is easy to despise what you cannot get."
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What is the moral of the story?",
+        "options": [
+          "Rabbits are smarter than foxes.",
+          "Grapes are sour.",
+          "Foxes cannot jump high.",
+          "People often despise what they cannot have."
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "r-shield2",
+    "itemId": "shield",
+    "title": "The Boy Who Cried Wolf",
+    "passage": "A shepherd boy was bored. He shouted, 'Wolf! Wolf!' and the villagers ran to help. But there was no wolf. He laughed. The next day he did it again. Then a real wolf came. The boy cried, 'Wolf! Wolf!' but nobody came. The wolf ate all his sheep.",
+    "translation": "一个牧羊男孩感到无聊。他大喊：‘狼来了！狼来了！’村民们跑来帮忙，却根本没有狼。他笑了。第二天他又骗了一次。后来真的来了一只狼。男孩拼命大喊：‘狼来了！狼来了！’但没人再来。狼把羊全吃了。",
+    "words": [
+      {
+        "en": "shepherd",
+        "zh": "牧羊人"
+      },
+      {
+        "en": "villagers",
+        "zh": "村民"
+      },
+      {
+        "en": "lied",
+        "zh": "撒谎"
+      },
+      {
+        "en": "trust",
+        "zh": "信任"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Why did the villagers stop believing the boy?",
+        "options": [
+          "The wolf was too fast.",
+          "They did not like him.",
+          "He was too quiet.",
+          "He lied twice before."
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What happened when the real wolf came?",
+        "options": [
+          "The wolf ran away.",
+          "The villagers helped.",
+          "The boy fought the wolf.",
+          "Nobody came and the sheep were eaten."
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What is the lesson?",
+        "options": [
+          "Sheep are stupid.",
+          "Wolves are dangerous.",
+          "Don't shout too loud.",
+          "If you lie, people will not trust you."
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "r-double2",
+    "itemId": "double",
+    "title": "The Ant and the Grasshopper",
+    "passage": "All summer the ant worked hard, storing food for winter. The grasshopper sang and played. 'Why work so hard?' he asked. 'Winter is coming,' said the ant. When winter came, the grasshopper had no food. He begged the ant for help. The ant shared a little, but said, 'You should have worked in summer.'",
+    "translation": "整个夏天蚂蚁辛苦劳作，为冬天储存食物。蚱蜢却在唱歌玩耍。‘干嘛这么累？’它问。‘冬天快到了，’蚂蚁说。冬天来了，蚱蜢没吃的。它求蚂蚁帮忙。蚂蚁分了一点，说：‘你夏天应该干活。’",
+    "words": [
+      {
+        "en": "store",
+        "zh": "储存"
+      },
+      {
+        "en": "begged",
+        "zh": "乞求"
+      },
+      {
+        "en": "shared",
+        "zh": "分享"
+      },
+      {
+        "en": "summer",
+        "zh": "夏天"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What did the ant do all summer?",
+        "options": [
+          "Slept.",
+          "Sang songs.",
+          "Played games.",
+          "Stored food for winter."
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What did the grasshopper do in winter?",
+        "options": [
+          "He worked hard.",
+          "He flew south.",
+          "He had lots of food.",
+          "He begged the ant for food."
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What did the ant say to the grasshopper?",
+        "options": [
+          "I have no food.",
+          "Go away.",
+          "You are lazy.",
+          "You should have worked in summer."
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "r-translate2",
+    "itemId": "translate",
+    "title": "The Tortoise and the Hare",
+    "passage": "A hare laughed at a tortoise for being slow. They decided to race. The hare ran fast and soon was far ahead. He thought, 'I have time to rest.' He fell asleep. The tortoise kept walking slowly but steadily. When the hare woke up, the tortoise was at the finish line.",
+    "translation": "一只兔子嘲笑乌龟跑得慢。它们决定赛跑。兔子跑得很快，很快就遥遥领先。它想：‘我有时间休息。’然后睡着了。乌龟慢但稳地走着。当兔子醒来，乌龟已经在终点了。",
+    "words": [
+      {
+        "en": "race",
+        "zh": "赛跑"
+      },
+      {
+        "en": "ahead",
+        "zh": "在前面"
+      },
+      {
+        "en": "steadily",
+        "zh": "稳步地"
+      },
+      {
+        "en": "finish line",
+        "zh": "终点线"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Why did the hare stop to rest?",
+        "options": [
+          "He hurt his leg.",
+          "He wanted to eat.",
+          "He was tired.",
+          "He thought he had time."
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "How did the tortoise win?",
+        "options": [
+          "The hare got lost.",
+          "He ran faster.",
+          "The hare helped him.",
+          "He kept walking steadily."
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What is the moral?",
+        "options": [
+          "Don't race turtles.",
+          "Sleeping is good.",
+          "Fast always wins.",
+          "Slow and steady wins the race."
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "r-heal2",
+    "itemId": "heal",
+    "title": "The Lion and the Mouse",
+    "passage": "A lion caught a mouse. The mouse begged, 'Let me go! One day I will help you.' The lion laughed and let it go. Days later, the lion was caught in a hunter's net. He roared. The mouse heard and gnawed the ropes until the lion was free. 'You laughed at me,' said the mouse, 'but even a small friend can help.'",
+    "translation": "狮子抓住了一只老鼠。老鼠求饶：‘放了我吧！有一天我会帮你的。’狮子笑了，放了它。几天后，狮子落入猎人的网。它咆哮。老鼠听到了，咬断绳子救出狮子。老鼠说：‘你笑我，但小朋友也能帮大忙。’",
+    "words": [
+      {
+        "en": "begged",
+        "zh": "乞求"
+      },
+      {
+        "en": "net",
+        "zh": "网"
+      },
+      {
+        "en": "gnawed",
+        "zh": "啃咬"
+      },
+      {
+        "en": "free",
+        "zh": "自由"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Why did the lion let the mouse go?",
+        "options": [
+          "The mouse bit him.",
+          "He was afraid.",
+          "He was not hungry.",
+          "The mouse promised to help."
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "How did the mouse help the lion?",
+        "options": [
+          "It distracted the hunter.",
+          "It found a key.",
+          "It called other mice.",
+          "It gnawed the ropes of the net."
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What is the lesson?",
+        "options": [
+          "Don't catch mice.",
+          "Lions are king.",
+          "Mice are smart.",
+          "Even small friends can be helpful."
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "r-owl",
+    "itemId": "hint",
+    "title": "The Owl Who Asked Questions",
+    "passage": "Barnaby is a small owl. Every night he asks a question. 'Why is the sky dark? Where does the river go?' The other animals sleep, but Barnaby listens and writes the answers in his book. One day a young fox reads the book and says, 'Asking questions is the best way to learn.' Barnaby smiles and asks one more question.",
+    "translation": "巴纳比是一只小猫头鹰。每天晚上他都要问一个问题：‘为什么天是黑的？河流流向哪里？’别的动物都在睡觉，可巴纳比认真听，并把答案写进自己的本子。一天，一只小狐狸读了他的本子，说：‘提问是最好的学习方法。’巴纳比笑了，又问了一个问题。",
+    "words": [
+      {
+        "en": "owl",
+        "zh": "猫头鹰"
+      },
+      {
+        "en": "night",
+        "zh": "夜晚"
+      },
+      {
+        "en": "listen",
+        "zh": "倾听"
+      },
+      {
+        "en": "learn",
+        "zh": "学习"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does Barnaby do every night?",
+        "options": [
+          "He flies south",
+          "He eats fish",
+          "He sleeps",
+          "He asks a question"
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "Who reads Barnaby's book?",
+        "options": [
+          "A big bear",
+          "A sleepy cat",
+          "A rabbit",
+          "A young fox"
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What did the fox learn from the book?",
+        "options": [
+          "Night is dangerous",
+          "Owls can fly far",
+          "Books are heavy",
+          "Asking questions helps us learn"
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "r-shopday",
+    "itemId": "shield",
+    "title": "Mr Bear's Big Day",
+    "passage": "Mr Bear works in a small shop. In the morning he carries heavy boxes. At noon he helps a customer find the right size. In the evening he counts the money and cleans the floor. He is tired, but he smiles because everything is in its place. 'A tidy shop is a happy shop,' he says.",
+    "translation": "熊先生经营一家小店。早上他搬沉重的箱子；中午他帮顾客找到合适的尺码；晚上他数钱、打扫地板。他很累，但他在笑，因为每样东西都在它该在的位置。‘整洁的店就是快乐的店。’他说。",
+    "words": [
+      {
+        "en": "shop",
+        "zh": "商店"
+      },
+      {
+        "en": "customer",
+        "zh": "顾客"
+      },
+      {
+        "en": "counts",
+        "zh": "数，清点"
+      },
+      {
+        "en": "tidy",
+        "zh": "整齐的"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Where does Mr Bear work?",
+        "options": [
+          "On a farm",
+          "In a kitchen",
+          "In a school",
+          "In a small shop"
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What does he do at noon?",
+        "options": [
+          "He cleans the floor",
+          "He sleeps",
+          "He counts the money",
+          "He helps a customer"
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "Why does Mr Bear smile?",
+        "options": [
+          "It is raining",
+          "He found a coin",
+          "The boxes are empty",
+          "The shop is tidy"
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "r-card",
+    "itemId": "double",
+    "title": "The Spring Festival Card",
+    "passage": "Before the Spring Festival, Lan draws a card for her grandfather. She paints red lanterns and a golden horse. 'What should I write?' she asks. Her brother says, 'Write what you wish for him.' Lan writes: 'May you be healthy and happy every day.' Grandfather reads the card twice and puts it on his desk.",
+    "translation": "春节之前，兰给爷爷画了一张卡片。她画了红灯笼和一匹金色的马。‘我该写什么？’她问。哥哥说：‘写下你对他的祝愿。’兰写道：‘愿你每天都健康、快乐。’爷爷把卡片读了两遍，然后放在自己的书桌上。",
+    "words": [
+      {
+        "en": "festival",
+        "zh": "节日"
+      },
+      {
+        "en": "lanterns",
+        "zh": "灯笼"
+      },
+      {
+        "en": "wish",
+        "zh": "祝愿"
+      },
+      {
+        "en": "healthy",
+        "zh": "健康的"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Who is the card for?",
+        "options": [
+          "Her brother",
+          "Her neighbour",
+          "Her teacher",
+          "Her grandfather"
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What does Lan paint on the card?",
+        "options": [
+          "Blue boats",
+          "Green trees",
+          "A yellow house",
+          "Red lanterns and a golden horse"
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What does Lan write on the card?",
+        "options": [
+          "'I am sorry'",
+          "'May you be healthy and happy every day'",
+          "'See you tomorrow'",
+          "'Come to my school'"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "r-rain",
+    "itemId": "translate",
+    "title": "Where Does Rain Come From?",
+    "passage": "Sunlight warms the sea. Tiny water rises into the sky, and you cannot see it. High up, the air is cold, so the water becomes little drops. Many drops make a cloud. When the cloud is full, the drops fall together. That is rain. The same water has visited the sky many, many times.",
+    "translation": "阳光把海面晒暖。极小的水升上天空，你看不见它们。在高处空气很冷，水就变成小水滴。许多水滴聚成一朵云。云装满了，水滴就一起落下来，这就是雨。同样的水已经去过天空很多次、很多次了。",
+    "words": [
+      {
+        "en": "sunlight",
+        "zh": "阳光"
+      },
+      {
+        "en": "rises",
+        "zh": "上升"
+      },
+      {
+        "en": "drops",
+        "zh": "水滴"
+      },
+      {
+        "en": "cloud",
+        "zh": "云"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What warms the sea?",
+        "options": [
+          "The sand",
+          "The wind",
+          "Sunlight",
+          "The moon"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "Why do tiny drops form high up in the sky?",
+        "options": [
+          "The sea is deep",
+          "Birds bring them",
+          "It is night",
+          "The air is cold there"
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "When does it rain?",
+        "options": [
+          "When the cloud is full",
+          "When the sea is cold",
+          "When the sun sets",
+          "When the wind stops"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-hands",
+    "itemId": "heal",
+    "title": "Grandma's Hands",
+    "passage": "Grandma's hands are quick. She peels an orange in one long strip. She ties a shoe lace without looking. When Tim hurts his knee, Grandma puts a cool cloth on it and sings a quiet song. The pain goes away. 'How do your hands know what to do?' Tim asks. Grandma says, 'They have practised for sixty years.'",
+    "translation": "奶奶的手很麻利。她能把一个橘子剥成一整条不断。她不用看也能系好鞋带。蒂姆磕疼膝盖时，奶奶给他敷上一块凉布，还轻轻唱歌，疼痛就消失了。‘你的手怎么知道该做什么？’蒂姆问。奶奶说：‘它们已经练了六十年啦。’",
+    "words": [
+      {
+        "en": "peels",
+        "zh": "剥皮"
+      },
+      {
+        "en": "lace",
+        "zh": "鞋带"
+      },
+      {
+        "en": "pain",
+        "zh": "疼痛"
+      },
+      {
+        "en": "practised",
+        "zh": "练习过"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What can Grandma do very quickly?",
+        "options": [
+          "Run fast",
+          "Peel an orange in one long strip",
+          "Read a long book",
+          "Drive a car"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does Grandma do when Tim hurts his knee?",
+        "options": [
+          "She gives him milk",
+          "She sings loudly",
+          "She puts a cool cloth on it",
+          "She takes him shopping"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "Why are Grandma's hands so good?",
+        "options": [
+          "She is a doctor",
+          "She never rests",
+          "She is very strong",
+          "They have practised for sixty years"
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "r-moon",
+    "itemId": "hint",
+    "title": "The Cat Who Watched the Moon",
+    "passage": "Nina the cat sits on the fence every evening. She watches the moon rise over the fields. One night the moon is round and bright. The next night it is thin, like a banana. 'Where did the rest go?' Nina thinks. Her friend the owl says, 'Nothing is gone. You only see the part that the sun lights up.'",
+    "translation": "猫咪尼娜每天晚上坐在篱笆上，看月亮从田野上升起来。一天晚上月亮又圆又亮；第二天晚上它变得很细，像一根香蕉。‘其余的部分跑哪儿去了？’尼娜想着。她的朋友猫头鹰说：‘什么都没有丢。你只是看见了被太阳照亮的那一部分。’",
+    "words": [
+      {
+        "en": "fence",
+        "zh": "篱笆"
+      },
+      {
+        "en": "rise",
+        "zh": "升起"
+      },
+      {
+        "en": "thin",
+        "zh": "细的，薄的"
+      },
+      {
+        "en": "rest",
+        "zh": "其余部分"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Where does Nina sit every evening?",
+        "options": [
+          "On the fence",
+          "In a basket",
+          "Under a tree",
+          "On the roof"
+        ],
+        "answer": 0
+      },
+      {
+        "prompt": "What does the thin moon look like?",
+        "options": [
+          "An egg",
+          "A banana",
+          "A plate",
+          "A stone"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does the owl say?",
+        "options": [
+          "The moon is hiding",
+          "The moon is broken",
+          "You only see the part the sun lights up",
+          "Nina is dreaming"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  {
+    "id": "r-baker",
+    "itemId": "shield",
+    "title": "The Little Baker",
+    "passage": "Ana bakes bread with her uncle. First she mixes flour and water. Then she waits, because the dough needs to grow. While they wait, she shapes twelve small rolls. The oven is hot, so her uncle handles it. When the rolls are golden, Ana sells one to every child on the street. 'Good bread takes time,' her uncle says.",
+    "translation": "安娜和叔叔一起烤面包。她先把面粉和水拌在一起，然后等待，因为面团需要发起来。等的时候她搓出十二个小圆面包。烤箱很烫，所以由叔叔来操作。面包烤成金黄色后，安娜给街上每个孩子卖一个。‘好面包需要时间。’叔叔说。",
+    "words": [
+      {
+        "en": "flour",
+        "zh": "面粉"
+      },
+      {
+        "en": "dough",
+        "zh": "面团"
+      },
+      {
+        "en": "oven",
+        "zh": "烤箱"
+      },
+      {
+        "en": "golden",
+        "zh": "金黄的"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does Ana mix first?",
+        "options": [
+          "Milk and sugar",
+          "Eggs and rice",
+          "Salt and honey",
+          "Flour and water"
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "Why does Ana wait after mixing?",
+        "options": [
+          "The dough needs to grow",
+          "Her uncle is eating",
+          "She is tired",
+          "The oven is cooling"
+        ],
+        "answer": 0
+      },
+      {
+        "prompt": "What does Ana do with the rolls?",
+        "options": [
+          "She feeds the birds",
+          "She sells one to every child",
+          "She keeps them all",
+          "She gives them to a dog"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "r-mooncake",
+    "itemId": "double",
+    "title": "The Moon Cake Box",
+    "passage": "It is Mid-Autumn night. Cong opens a box of moon cakes. There are four inside: one with beans, one with egg, and two with nuts. Cong's favourite is the one with egg. His sister takes the smallest cake without asking. Cong is angry, but their mother says nothing. Then Cong gives the egg cake to his sister and keeps the bean cake. His mother smiles.",
+    "translation": "中秋夜，聪打开一盒月饼。盒里有四个：一个豆沙的、一个蛋黄的、两个果仁的。聪最喜欢蛋黄的那块。妹妹没问就拿走了最小的一块。聪很生气，但妈妈什么也没说。后来聪把蛋黄月饼让给妹妹，自己留下豆沙的。妈妈笑了。",
+    "words": [
+      {
+        "en": "inside",
+        "zh": "里面"
+      },
+      {
+        "en": "nuts",
+        "zh": "坚果"
+      },
+      {
+        "en": "favourite",
+        "zh": "最喜欢的"
+      },
+      {
+        "en": "angry",
+        "zh": "生气的"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "How many moon cakes are in the box?",
+        "options": [
+          "Six",
+          "Three",
+          "Four",
+          "Five"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "Which cake does Cong like best?",
+        "options": [
+          "The smallest one",
+          "The one with beans",
+          "The two with nuts",
+          "The one with egg"
+        ],
+        "answer": 3
+      },
+      {
+        "prompt": "What does Cong do at the end?",
+        "options": [
+          "He gives the egg cake to his sister",
+          "He eats all the cakes",
+          "He throws the box away",
+          "He gets angry again"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-shiver",
+    "itemId": "translate",
+    "title": "Why Do We Shiver?",
+    "passage": "When you are cold, your body works harder. First your skin closes to keep heat inside. Then your small muscles start to move very fast. Moving muscles make heat, so you become warmer. Shivering is not a mistake. It is your body's way of keeping you safe. If you shiver for a long time, go somewhere warm and tell an adult.",
+    "translation": "当你冷的时候，身体会更努力地工作。先是皮肤收紧，把热量关在里面；然后你的小肌肉开始飞快地动。肌肉一动就产生热量，于是你变暖一点。发抖不是出错，而是身体保护自己的办法。如果你抖了很久，就去暖和的地方，并告诉大人。",
+    "words": [
+      {
+        "en": "skin",
+        "zh": "皮肤"
+      },
+      {
+        "en": "heat",
+        "zh": "热量"
+      },
+      {
+        "en": "muscles",
+        "zh": "肌肉"
+      },
+      {
+        "en": "shiver",
+        "zh": "发抖"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does your skin do when you are cold?",
+        "options": [
+          "It opens",
+          "It closes to keep heat inside",
+          "It turns red",
+          "It stops working"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Why do muscles move fast when you are cold?",
+        "options": [
+          "To burn food",
+          "To wake you up",
+          "To make heat",
+          "To make you tired"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What is shivering?",
+        "options": [
+          "A sign of anger",
+          "A mistake",
+          "A kind of game",
+          "Your body's way of keeping you safe"
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "r-toolbox",
+    "itemId": "heal",
+    "title": "A Day with Dad's Toolbox",
+    "passage": "Sam's chair leg is loose. Dad brings his toolbox and takes out a screwdriver. 'Hold this straight,' Dad says. Sam holds the chair while Dad turns the screw three times. The chair is steady now. Next they fix a bike bell and a small lamp. Sam learns two new words: screw and tight. At dinner he tells Mum, 'We made three things work today.'",
+    "translation": "山姆的椅子腿松了。爸爸拿来工具箱，取出一把螺丝刀。‘扶直它。’爸爸说。山姆扶着椅子，爸爸把螺丝拧了三圈，椅子就稳了。接着他们又修好一个自行车铃和一盏小灯。山姆学到两个新词：screw（螺丝）和 tight（紧）。晚饭时他告诉妈妈：‘今天我们让三样东西又能用了。’",
+    "words": [
+      {
+        "en": "loose",
+        "zh": "松动的"
+      },
+      {
+        "en": "screwdriver",
+        "zh": "螺丝刀"
+      },
+      {
+        "en": "steady",
+        "zh": "稳的"
+      },
+      {
+        "en": "tight",
+        "zh": "紧的"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What is wrong with Sam's chair?",
+        "options": [
+          "Its leg is loose",
+          "It is too heavy",
+          "One leg is missing",
+          "It is dirty"
+        ],
+        "answer": 0
+      },
+      {
+        "prompt": "Which tool does Dad use?",
+        "options": [
+          "A saw",
+          "A screwdriver",
+          "A ruler",
+          "A hammer"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "How many things do they fix today?",
+        "options": [
+          "One",
+          "Two",
+          "Three",
+          "Four"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  {
+    "id": "r-crow",
+    "itemId": "hint",
+    "title": "The Crow and the Pitcher",
+    "passage": "A crow is very thirsty. He finds a pitcher with a little water at the bottom. His beak cannot reach the water. The clever crow picks up small pebbles and drops them into the pitcher. One by one, the water rises higher. At last, the crow drinks and flies away happily.",
+    "translation": "一只乌鸦口渴极了。他找到一个水罐，里面只有一点点水，罐底的水够不着。聪明的乌鸦叼来小石子，一颗一颗投进水罐。水慢慢升高，乌鸦终于喝到水，开心地飞走了。",
+    "words": [
+      {
+        "en": "thirsty",
+        "zh": "口渴的"
+      },
+      {
+        "en": "pitcher",
+        "zh": "水罐"
+      },
+      {
+        "en": "pebble",
+        "zh": "小石子"
+      },
+      {
+        "en": "rise",
+        "zh": "上升"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Why can't the crow reach the water at first?",
+        "options": [
+          "The crow is too tired",
+          "The pitcher is too deep",
+          "The water is too dirty"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does the clever crow drop into the pitcher?",
+        "options": [
+          "Green leaves",
+          "Sweet corn",
+          "Small pebbles"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What can we learn from the story?",
+        "options": [
+          "Think of clever ways to solve problems",
+          "Always run as fast as possible",
+          "Never drink water from pitchers"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-dog",
+    "itemId": "shield",
+    "title": "The Dog and Its Reflection",
+    "passage": "A dog carries a piece of meat across a bridge. He looks down and sees his reflection in the water. He thinks it is another dog with a bigger piece of meat. He opens his mouth to bark and take it. Splash! His own meat falls into the river.",
+    "translation": "一只狗叼着一块肉过桥。他低头看见水里自己的倒影，以为是另一只狗叼着更大的一块肉。他张嘴想去抢，结果自己的肉掉进了河里。",
+    "words": [
+      {
+        "en": "reflection",
+        "zh": "倒影"
+      },
+      {
+        "en": "bark",
+        "zh": "吠叫"
+      },
+      {
+        "en": "bridge",
+        "zh": "桥"
+      },
+      {
+        "en": "greedy",
+        "zh": "贪婪的"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does the dog carry across the bridge?",
+        "options": [
+          "A red bone",
+          "A piece of meat",
+          "A big fish"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What falls into the river at last?",
+        "options": [
+          "The dog's bone",
+          "A large stone",
+          "The dog's own meat"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What lesson should we learn from the dog?",
+        "options": [
+          "Don't be greedy for what you don't have",
+          "Always look at the water",
+          "Never cross a bridge with food"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-goose",
+    "itemId": "double",
+    "title": "The Goose with the Golden Eggs",
+    "passage": "Every morning, a farmer's goose lays one golden egg. The farmer sells the eggs and becomes rich. But he is impatient and greedy. He thinks there is a huge lump of gold inside the goose. He cuts open the goose, but finds nothing inside. Now he has neither the gold nor the goose.",
+    "translation": "每天早晨，农夫的鹅下金蛋。农夫卖蛋发了财，可他又急又贪，以为鹅肚子里有一大块金子。他剖开鹅，里面什么都没有。如今金蛋和鹅都没有了。",
+    "words": [
+      {
+        "en": "golden",
+        "zh": "金色的"
+      },
+      {
+        "en": "farmer",
+        "zh": "农夫"
+      },
+      {
+        "en": "impatient",
+        "zh": "不耐烦的"
+      },
+      {
+        "en": "inside",
+        "zh": "在……里面"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "How many golden eggs does the goose lay each morning?",
+        "options": [
+          "Five",
+          "One",
+          "Two"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does the farmer find inside the goose?",
+        "options": [
+          "A lump of gold",
+          "Many eggs",
+          "Nothing"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What is the moral of this story?",
+        "options": [
+          "Greed destroys what you already have",
+          "Geese can bring good luck",
+          "Farmers should sell more eggs"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-milkmaid",
+    "itemId": "translate",
+    "title": "The Milkmaid and Her Pail",
+    "passage": "Molly the milkmaid carries a pail of milk to the market. She starts to daydream. \"I will sell the milk and buy eggs,\" she thinks. \"The eggs will hatch into chicks, and I will sell the chicks for a new dress!\" She jumps up in the dream, and the pail falls over. All the milk runs onto the ground.",
+    "translation": "挤奶女工莫莉提着奶桶去市场，开始做白日梦：\"我要把奶卖掉买鸡蛋，鸡蛋孵出小鸡，再把小鸡卖掉换一条新裙子！\"她在梦里跳了起来，奶桶翻了，牛奶全流在了地上。",
+    "words": [
+      {
+        "en": "milkmaid",
+        "zh": "挤奶女工"
+      },
+      {
+        "en": "pail",
+        "zh": "奶桶"
+      },
+      {
+        "en": "daydream",
+        "zh": "做白日梦"
+      },
+      {
+        "en": "hatch",
+        "zh": "孵化"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does Molly carry to the market?",
+        "options": [
+          "A bag of coins",
+          "A pail of milk",
+          "A basket of eggs"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What happens in the end?",
+        "options": [
+          "Molly gets a new dress",
+          "The chicks run away",
+          "The pail falls over"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "「daydream」的意思是？",
+        "options": [
+          "做白日梦",
+          "散步",
+          "打瞌睡"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-bell",
+    "itemId": "heal",
+    "title": "Belling the Cat",
+    "passage": "Many mice hold a meeting. Their biggest problem is the old cat. \"If we hang a bell on the cat, we will hear it coming!\" says a young mouse. All the mice cheer. Then an old mouse stands up and asks, \"Which of you will put the bell on the cat?\" Nobody answers.",
+    "translation": "许多老鼠开会，它们最大的麻烦是那只老猫。一只小老鼠说：\"如果在猫身上挂个铃铛，我们就能听到它来了！\"老鼠们欢呼。这时一只老老鼠站起来问：\"你们谁去把铃铛挂在猫身上？\"没有人回答。",
+    "words": [
+      {
+        "en": "bell",
+        "zh": "铃铛"
+      },
+      {
+        "en": "hang",
+        "zh": "挂上"
+      },
+      {
+        "en": "cheer",
+        "zh": "欢呼"
+      },
+      {
+        "en": "nobody",
+        "zh": "没有人"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Why do the mice want a bell?",
+        "options": [
+          "To teach the cat a lesson",
+          "To hear the cat coming",
+          "To feed the old cat"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Who asks who will put the bell on the cat?",
+        "options": [
+          "A young mouse",
+          "The cat itself",
+          "An old mouse"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What is the moral of the meeting?",
+        "options": [
+          "Saying is easy, doing is hard",
+          "Cats are afraid of bells",
+          "Mice should hold more meetings"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-trees",
+    "itemId": "hint",
+    "title": "How Do Trees Rest in Winter?",
+    "passage": "In winter, many trees look dead, but they are only resting. Leaves fall down to save water and energy. Under the snow, the tree keeps a little food in its trunk and roots. It waits quietly for spring. When warm rain comes, tiny new buds open, and the tree wakes up again.",
+    "translation": "冬天，很多树看起来像死了，其实只是在休息。叶子落下是为了节省水分和能量。在雪下，树把一点养分藏在树干和根里，安静地等待春天。暖雨一来，小小的嫩芽绽开，树又醒来了。",
+    "words": [
+      {
+        "en": "rest",
+        "zh": "休息"
+      },
+      {
+        "en": "trunk",
+        "zh": "树干"
+      },
+      {
+        "en": "root",
+        "zh": "根"
+      },
+      {
+        "en": "bud",
+        "zh": "芽"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Why do leaves fall in winter?",
+        "options": [
+          "To feed the birds",
+          "To save water and energy",
+          "To look beautiful"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Where does the tree keep its food under the snow?",
+        "options": [
+          "In its fallen leaves",
+          "On its branches",
+          "In its trunk and roots"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What wakes the tree up in spring?",
+        "options": [
+          "Warm rain",
+          "Cold wind",
+          "Bright snow"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-fire",
+    "itemId": "shield",
+    "title": "A Visit to the Fire Station",
+    "passage": "Class 2 visits a fire station. The firefighters show them their red truck and heavy coats. \"Fire is dangerous,\" says Uncle Li. \"But we train every day so we can stay safe and help people quickly.\" The children try on the big helmets and learn how to call 119. It is an exciting day.",
+    "translation": "二班参观消防站。消防员给他们看红色的消防车和厚重的外套。\"火很危险，\"李叔叔说，\"但我们每天训练，这样才能保证安全、快速救人。\"孩子们试戴大头盔，还学会了怎么拨打 119。真是激动人心的一天。",
+    "words": [
+      {
+        "en": "firefighter",
+        "zh": "消防员"
+      },
+      {
+        "en": "helmet",
+        "zh": "头盔"
+      },
+      {
+        "en": "dangerous",
+        "zh": "危险的"
+      },
+      {
+        "en": "train",
+        "zh": "训练"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What color is the fire truck?",
+        "options": [
+          "Yellow",
+          "Red",
+          "Blue"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What do the children try on?",
+        "options": [
+          "The heavy coats",
+          "The strong boots",
+          "The big helmets"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "Why do firefighters train every day?",
+        "options": [
+          "To stay safe and help people quickly",
+          "To drive the truck faster",
+          "To visit more schools"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-market",
+    "itemId": "double",
+    "title": "At the Farmers' Market",
+    "passage": "On Saturday morning, Mum takes Leo to the farmers' market. The stalls are full of fresh fruit and vegetables. Mum picks red tomatoes and long cucumbers. Leo helps sell sweet corn to the customers. After shopping, they sit down and share a hot bowl of noodle soup. It smells wonderful.",
+    "translation": "星期六早上，妈妈带莱奥去农贸市场。摊位上摆满新鲜的水果和蔬菜。妈妈挑了红番茄和长黄瓜，莱奥帮着把甜玉米卖给顾客。买完东西，他们坐下来分享一碗热汤面，闻起来香极了。",
+    "words": [
+      {
+        "en": "market",
+        "zh": "市场"
+      },
+      {
+        "en": "stall",
+        "zh": "摊位"
+      },
+      {
+        "en": "cucumber",
+        "zh": "黄瓜"
+      },
+      {
+        "en": "customer",
+        "zh": "顾客"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What day do Mum and Leo go to the market?",
+        "options": [
+          "Sunday",
+          "Saturday",
+          "Monday"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does Leo help sell to the customers?",
+        "options": [
+          "Red tomatoes",
+          "Long cucumbers",
+          "Sweet corn"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What do Mum and Leo share after shopping?",
+        "options": [
+          "A bowl of noodle soup",
+          "A plate of rice",
+          "A cup of tea"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-stars",
+    "itemId": "translate",
+    "title": "Why Do Stars Twinkle?",
+    "passage": "At night, stars seem to dance and twinkle. But stars do not really move. Their light travels a long way through the air to reach our eyes. The air above us keeps moving, so the light bends a little here and there. That is why stars look like they are blinking. The Moon does not twinkle because it only reflects the Sun's light.",
+    "translation": "夜里星星似乎在舞动闪烁，但星星其实并没有动。星光穿过空气，走很远的路才到达我们的眼睛。我们头顶的空气一直在流动，光一会儿往这边弯、一会儿往那边弯，所以星星看起来在一闪一闪。月亮不会闪烁，因为它只是反射太阳的光。",
+    "words": [
+      {
+        "en": "twinkle",
+        "zh": "闪烁"
+      },
+      {
+        "en": "light",
+        "zh": "光"
+      },
+      {
+        "en": "reflect",
+        "zh": "反射"
+      },
+      {
+        "en": "blink",
+        "zh": "眨眼"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Do stars really move when they twinkle?",
+        "options": [
+          "Yes, they fly very fast",
+          "No, they do not really move",
+          "Yes, they dance in the sky"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Why do stars look like they are blinking?",
+        "options": [
+          "Stars are too far and too small",
+          "The Moon blocks their light",
+          "Moving air bends the light"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "「reflect」的意思是？",
+        "options": [
+          "反射",
+          "吸收",
+          "消失"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-cake",
+    "itemId": "heal",
+    "title": "Grandma's Birthday Cake",
+    "passage": "Today is Grandma's birthday. Amy and her brother bake a cake in the kitchen. They mix flour, eggs, and sugar, then wait for the oven. While the cake bakes, they draw a card with flowers and write \"Happy Birthday\" in big letters. Grandma blows out seven candles and smiles. The cake tastes sweet, but love tastes sweeter.",
+    "translation": "今天是奶奶的生日。艾米和哥哥在厨房烤蛋糕。他们把面粉、鸡蛋和糖拌好，放进烤箱。烤蛋糕的时候，他们画了一张带花的卡片，用大字写上\"生日快乐\"。奶奶吹灭七根蜡烛，笑了。蛋糕甜甜的，但爱更甜。",
+    "words": [
+      {
+        "en": "bake",
+        "zh": "烘焙"
+      },
+      {
+        "en": "flour",
+        "zh": "面粉"
+      },
+      {
+        "en": "candle",
+        "zh": "蜡烛"
+      },
+      {
+        "en": "oven",
+        "zh": "烤箱"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Whose birthday is it today?",
+        "options": [
+          "Mum's",
+          "Grandma's",
+          "Amy's"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What do Amy and her brother draw while the cake bakes?",
+        "options": [
+          "A map of the kitchen",
+          "A picture of the oven",
+          "A card with flowers"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "How many candles does Grandma blow out?",
+        "options": [
+          "Seven",
+          "Five",
+          "Three"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-shadow",
+    "itemId": "hint",
+    "title": "Shadow Animals on the Wall",
+    "passage": "Ben has a small torch and a white wall. In the evening, he puts his hands in front of the torch. A big rabbit appears on the wall! When he moves his fingers, the rabbit opens its mouth and runs. His little sister claps her hands. Ben teaches her to make a flying bird and a tall dog. They call their game the shadow show, and every night they add a new animal.",
+    "translation": "本有一支小手电和一面白墙。傍晚，他把手放在手电前面，墙上出现一只大兔子！他动动手指，兔子就张嘴跑起来。妹妹拍手玩得开心，本教她做出飞鸟和高高的狗。他们把这个游戏叫影子表演，每天晚上都添一个新动物。",
+    "words": [
+      {
+        "en": "torch",
+        "zh": "手电筒"
+      },
+      {
+        "en": "wall",
+        "zh": "墙壁"
+      },
+      {
+        "en": "shadow",
+        "zh": "影子"
+      },
+      {
+        "en": "appear",
+        "zh": "出现"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does Ben put in front of the torch?",
+        "options": [
+          "His football",
+          "His hands",
+          "A red book"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Which animal appears first on the wall?",
+        "options": [
+          "A tall dog",
+          "A flying bird",
+          "A big rabbit"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What do the children call their game?",
+        "options": [
+          "The shadow show",
+          "The torch club",
+          "The wall race"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-garden-map",
+    "itemId": "hint",
+    "title": "Sara's Garden Map",
+    "passage": "Sara hides a small box of shiny stones under the big tree. To remember the place, she draws a map of her garden on paper. She puts a red cross where the box is, and she writes the names of the flowers. Next week, her friend Kofi wants to find the treasure. Sara gives him the map but keeps the cross covered. Kofi must follow her clues one by one to reach the right spot.",
+    "translation": "萨拉把一盒亮晶晶的石头藏在大树下。为了记住地点，她在纸上画了一张花园地图，在盒子所在的地方标了红色十字，还写下花的名字。下星期朋友科菲想找宝藏，萨拉给了他地图，但把十字遮住，科菲必须一条条跟着线索才能找对地方。",
+    "words": [
+      {
+        "en": "map",
+        "zh": "地图"
+      },
+      {
+        "en": "treasure",
+        "zh": "宝藏"
+      },
+      {
+        "en": "cross",
+        "zh": "十字标记"
+      },
+      {
+        "en": "clue",
+        "zh": "线索"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What is inside Sara's small box?",
+        "options": [
+          "Fresh apples",
+          "Shiny stones",
+          "Old coins"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does Sara draw on the paper?",
+        "options": [
+          "A picture of Kofi",
+          "A long list of schools",
+          "A map of her garden"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What must Kofi follow to reach the right spot?",
+        "options": [
+          "Sara's clues",
+          "Sara's red shoes",
+          "The flower names"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-umbrella",
+    "itemId": "shield",
+    "title": "Umbrella Day",
+    "passage": "Clouds come over the town, and the wind blows the leaves upside down. Dad tells Mia to take her umbrella to school. On the way home, the rain falls hard. Mia finds shelter under her yellow umbrella and stays dry, but her shoes get wet. At the gate, a small cat runs under the umbrella with her. Dad laughs and calls the cat a little storm hunter. They dry the cat with a warm towel.",
+    "translation": "乌云压城，风把树叶吹得翻了个个儿。爸爸让米娅带伞上学。回家路上大雨落下，米娅在黄伞下躲雨没淋湿，鞋子却湿了。门口一只小猫跑来和她挤在同一把伞下，爸爸笑称它是小暴风雨猎手，他们用热毛巾把猫擦干。",
+    "words": [
+      {
+        "en": "umbrella",
+        "zh": "雨伞"
+      },
+      {
+        "en": "shelter",
+        "zh": "躲雨处"
+      },
+      {
+        "en": "storm",
+        "zh": "暴风雨"
+      },
+      {
+        "en": "dry",
+        "zh": "干的"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does Dad tell Mia to take to school?",
+        "options": [
+          "Her red boots",
+          "Her umbrella",
+          "Her homework"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What gets wet on the way home?",
+        "options": [
+          "Mia's coat",
+          "The warm towel",
+          "Mia's shoes"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "Who runs under the umbrella with Mia?",
+        "options": [
+          "A small cat",
+          "A big dog",
+          "Her classmate"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-hedgehog",
+    "itemId": "shield",
+    "title": "The Hedgehog's Spikes",
+    "passage": "Tiny spikes cover Sam the hedgehog's back. When a fox comes near, Sam curls into a tight ball. His spikes stand out like little needles, and the fox goes away. Sam is not fast, but his spikes are a strong shield. In autumn, he gathers leaves under his body and sleeps through the cold nights. In spring, he walks slowly out to look for slugs and worms.",
+    "translation": "小小的尖刺盖满刺猬萨姆的背。狐狸靠近时，萨姆蜷成一个紧紧的球，尖刺像小针一样竖起来，狐狸只好走开。萨姆跑得不快，但尖刺是它坚固的盾牌。秋天它在身下堆叶子，睡过寒冷的夜晚；春天再慢慢出来找蛞蝓和蚯蚓吃。",
+    "words": [
+      {
+        "en": "hedgehog",
+        "zh": "刺猬"
+      },
+      {
+        "en": "spike",
+        "zh": "尖刺"
+      },
+      {
+        "en": "curl",
+        "zh": "蜷缩"
+      },
+      {
+        "en": "shield",
+        "zh": "盾牌"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does Sam do when a fox comes near?",
+        "options": [
+          "He climbs a tall tree",
+          "He curls into a tight ball",
+          "He runs into the river"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Why does the fox go away?",
+        "options": [
+          "Sam can run very fast",
+          "Sam barks very loudly",
+          "Sam's spikes stand out like needles"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What does Sam look for in spring?",
+        "options": [
+          "Slugs and worms",
+          "Fresh apples",
+          "Sweet honey"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-two-kites",
+    "itemId": "double",
+    "title": "The Two Kites",
+    "passage": "Nia and her brother fly two kites in the field: a blue one and a red one. The blue kite climbs high, but its string gets loose and the kite falls into a tree. Nia's red kite stays low and steady. Her brother learns to check the string twice before running. Next Sunday, the blue kite rises higher than both, and the children double their fun with a long ribbon on the tail.",
+    "translation": "妮娅和哥哥在田野里放两只风筝：一只蓝的一只红的。蓝风筝飞得高，可线松了，风筝掉进树里。红风筝飞得低而稳。哥哥学会在起跑前把线检查两遍。下个星期天，蓝风筝飞得比两只都高，孩子们还在尾巴上加了长长的飘带，快乐加倍。",
+    "words": [
+      {
+        "en": "kite",
+        "zh": "风筝"
+      },
+      {
+        "en": "string",
+        "zh": "线"
+      },
+      {
+        "en": "loose",
+        "zh": "松的"
+      },
+      {
+        "en": "steady",
+        "zh": "平稳的"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Which kite falls into a tree?",
+        "options": [
+          "The yellow kite",
+          "The blue kite",
+          "The red kite"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Why does the red kite stay up well?",
+        "options": [
+          "It is bigger than the other",
+          "It has no string at all",
+          "It stays low and steady"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What do the children add to the kite's tail?",
+        "options": [
+          "A long ribbon",
+          "A paper bag",
+          "A small bell"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-doubled-soup",
+    "itemId": "double",
+    "title": "The Soup That Doubled",
+    "passage": "Grandma cooks a pot of pumpkin soup. Four friends are coming, so she doubles the soup and adds extra pumpkins. When her little grandson tastes it, his face turns sour. Grandma has put salt into the big pot instead of sugar. She does not worry. She adds a spoon of honey and two slices of lemon, and the doubled soup tastes sweet and warm. Everyone drinks two bowls.",
+    "translation": "奶奶煮了一锅南瓜汤。四个朋友要来，所以她把汤做成双份，多加了南瓜。小孙子尝了一口，脸都酸歪了——奶奶往大锅里放的是盐不是糖。她不着急，加了一勺蜂蜜和两片柠檬，双份汤又变得又甜又暖，每个人都喝了两碗。",
+    "words": [
+      {
+        "en": "double",
+        "zh": "双份的"
+      },
+      {
+        "en": "pot",
+        "zh": "锅"
+      },
+      {
+        "en": "salt",
+        "zh": "盐"
+      },
+      {
+        "en": "honey",
+        "zh": "蜂蜜"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Why does Grandma double the soup?",
+        "options": [
+          "Her pot is too small",
+          "Four friends are coming",
+          "She is very hungry"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What mistake does Grandma make?",
+        "options": [
+          "She forgets the pumpkin",
+          "She cooks the soup too long",
+          "She puts in salt instead of sugar"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What makes the soup sweet again?",
+        "options": [
+          "A spoon of honey",
+          "A cup of milk",
+          "A piece of bread"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-parrot",
+    "itemId": "translate",
+    "title": "The Parrot Who Translated",
+    "passage": "Polly is a green parrot in a small fruit shop. Every day, customers come and Polly listens to many languages. When a visitor speaks French, Polly repeats the words, and the shopkeeper understands the meaning. Children laugh because Polly also translates their whispers into loud English. The shopkeeper says Polly is not clever, only patient, because Polly never stops listening.",
+    "translation": "波莉是一只住在小水果店里的绿色鹦鹉。每天顾客来了，波莉就听许多种语言。客人说法语时，波莉把词重复一遍，店主就明白了意思。孩子们笑个不停，因为波莉还把他们的小声嘀咕翻译成大嗓门的英语。店主说波莉不算聪明，只是有耐心，因为它从不停下耳朵。",
+    "words": [
+      {
+        "en": "parrot",
+        "zh": "鹦鹉"
+      },
+      {
+        "en": "translate",
+        "zh": "翻译"
+      },
+      {
+        "en": "repeat",
+        "zh": "重复"
+      },
+      {
+        "en": "meaning",
+        "zh": "意思"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does Polly do in the shop?",
+        "options": [
+          "He cleans the windows",
+          "He repeats words from many languages",
+          "He sells fresh fruit"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does the shopkeeper say about Polly?",
+        "options": [
+          "Polly can run very fast",
+          "Polly is afraid of children",
+          "Polly is patient, not clever"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What does Polly translate the children's whispers into?",
+        "options": [
+          "Loud English",
+          "Soft French",
+          "A quiet song"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-zoo-signs",
+    "itemId": "translate",
+    "title": "Signs at the Zoo Gate",
+    "passage": "At the zoo gate there are many signs. A green arrow points to the bird house. A red circle with a crossed match means no fire. Another sign shows a picture of a camera with a line through it. Tim cannot read all the words yet, but he understands the pictures. His sister reads the words aloud, and they find the penguins before lunch. Signs help people stay safe and find their way.",
+    "translation": "动物园门口有许多标志。绿色箭头指向鸟舍；画着划掉的火柴的红圈表示不能有火；另一个标志是一台照相机加一条斜线。蒂姆还不能把所有字读下来，但他看得懂图画。姐姐把字念出来，两人在午饭前找到了企鹅。标志帮大家保安全、找到路。",
+    "words": [
+      {
+        "en": "sign",
+        "zh": "标志"
+      },
+      {
+        "en": "arrow",
+        "zh": "箭头"
+      },
+      {
+        "en": "picture",
+        "zh": "图画"
+      },
+      {
+        "en": "safe",
+        "zh": "安全的"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Where does the green arrow point?",
+        "options": [
+          "To the lunch room",
+          "To the bird house",
+          "To the zoo gate"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does Tim understand without reading the words?",
+        "options": [
+          "The long sentences",
+          "The shopping lists",
+          "The pictures"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "Who reads the sign words aloud?",
+        "options": [
+          "Tim's sister",
+          "The zookeeper",
+          "Tim's father"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-garden-doctor",
+    "itemId": "heal",
+    "title": "The Garden Doctor",
+    "passage": "Lina finds a little bird under the rose bush. One wing hangs low, and the bird cannot fly. Lina does not pick it up quickly. She moves gently, wraps the wing with a soft bandage, and makes a warm nest from grass. Her mother calls her the garden doctor. After three days, the bird jumps, opens its wings, and flies to a tall tree. Lina keeps a bowl of water near the bush every morning.",
+    "translation": "莉娜在玫瑰丛下发现一只小鸟，一只翅膀垂着，飞不起来。莉娜没有马上去抓，而是动作轻柔地用软绷带包住翅膀，用青草做了一个暖和的窝。妈妈叫她花园医生。三天后，小鸟跳起来、张开翅膀飞到高树上。莉娜每天早上都在丛边放一碗水。",
+    "words": [
+      {
+        "en": "wing",
+        "zh": "翅膀"
+      },
+      {
+        "en": "gentle",
+        "zh": "轻柔的"
+      },
+      {
+        "en": "bandage",
+        "zh": "绷带"
+      },
+      {
+        "en": "heal",
+        "zh": "治愈"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What is wrong with the little bird?",
+        "options": [
+          "It is very hungry",
+          "One wing cannot fly",
+          "Its leg is hurt"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does Lina wrap the bird's wing with?",
+        "options": [
+          "A red ribbon",
+          "A dry leaf",
+          "A soft bandage"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What does her mother call Lina?",
+        "options": [
+          "The garden doctor",
+          "The bird keeper",
+          "The flower queen"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "r-grandpa-soup",
+    "itemId": "heal",
+    "title": "Grandpa's Warm Soup",
+    "passage": "Tom has a fever, and his face is hot. Grandpa makes a pot of chicken soup with carrots and noodles. He tells Tom to rest in bed and drink the soup slowly, a little at a time. The warm soup helps Tom's throat, and he falls asleep. When he wakes up, his face looks normal again. Grandpa smiles and says good food and good rest are the best medicine. Tom drinks one more bowl.",
+    "translation": "汤姆发烧了，脸烫得厉害。爷爷煮了一锅鸡肉汤，加了胡萝卜和面条。他让汤姆躺在床上休息，慢慢喝汤，一次只喝一点。热汤让汤姆的喉咙舒服些，他睡着了。醒来时脸又恢复正常。爷爷笑着说，好的食物和好的休息就是最好的药。汤姆又多喝了一碗。",
+    "words": [
+      {
+        "en": "fever",
+        "zh": "发烧"
+      },
+      {
+        "en": "throat",
+        "zh": "喉咙"
+      },
+      {
+        "en": "rest",
+        "zh": "休息"
+      },
+      {
+        "en": "medicine",
+        "zh": "药"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Why does Tom stay in bed?",
+        "options": [
+          "He lost his slippers",
+          "He has a fever",
+          "He is bored of school"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What is in Grandpa's soup?",
+        "options": [
+          "Potatoes and eggs",
+          "Fish and rice",
+          "Carrots and noodles"
+        ],
+        "answer": 2
+      },
+      {
+        "prompt": "What does Grandpa say is the best medicine?",
+        "options": [
+          "Good food and good rest",
+          "A very long sleep",
+          "Hot chocolate"
+        ],
+        "answer": 0
+      }
+    ]
+  }
+]

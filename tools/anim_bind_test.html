@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8" /><title>绑定实验</title></head>
+<body>
+<pre id="out">running…</pre>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+  import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+
+  const out = document.getElementById('out');
+  const lines = [];
+
+  const draco = new DRACOLoader();
+  draco.setDecoderPath('/draco/');
+  const loader = new GLTFLoader();
+  loader.setDRACOLoader(draco);
+
+  const gltf = await loader.loadAsync('/models/hero-hero.glb');
+  const clip = gltf.animations.find(a=>a.name.includes('attack'));
+
+  // 实验A：mixer 绑定到 gltf.scene（标准用法）
+  const mixerA = new THREE.AnimationMixer(gltf.scene);
+  const actionA = mixerA.clipAction(clip);
+  actionA.play();
+  mixerA.update(0.001);
+
+  // 检查 mixerA._bindings 里 node 为 null 的原因
+  const b0 = mixerA._bindings[0];
+  lines.push('A: bindings=' + mixerA._bindings.length +
+    ' b0.trackName=' + (b0 ? b0._trackName : '?') +
+    ' b0.node=' + (b0 && b0.node ? 'SET' : 'NULL'));
+  // PropertyBinding 内部: 检查 rootNode 与 trackName 解析
+  lines.push('A: mixer._root=' + (mixerA._root === gltf.scene ? 'gltf.scene' : (mixerA._root ? mixerA._root.type : 'null')));
+
+  // 实验B：打印 b0 的完整内部状态
+  if (b0) {
+    lines.push('A: b0.propertyName=' + b0.propertyName);
+    lines.push('A: b0.rootNode=' + (b0.rootNode ? (b0.rootNode.name || b0.rootNode.type) : 'NULL'));
+    // b0._bindings 内部结构
+    const keys = Object.keys(b0).filter(k => !k.startsWith('_') || ['_trackName','_nodeName'].includes(k));
+    lines.push('A: b0 keys: ' + keys.join(','));
+  }
+
+  // 实验C：手动 PropertyBinding.create
+  const spine = gltf.scene.getObjectByName('DEF-spine.003');
+  lines.push('C: getObjectByName(DEF-spine.003) = ' + (spine ? 'FOUND' : 'NULL'));
+  if (spine) {
+    try {
+      const pb = THREE.PropertyBinding.create(gltf.scene, 'DEF-spine.003.quaternion', spine);
+      lines.push('C: PropertyBinding.create OK, binding.node=' + (pb.node ? 'SET' : 'NULL'));
+    } catch (e) {
+      lines.push('C: PropertyBinding.create 失败: ' + e.message.slice(0, 100));
+    }
+    // 实验D：直接手动设置骨骼四元数，看渲染层是否可见（排除绑定问题）
+    const q0 = spine.quaternion.clone();
+    spine.quaternion.set(0.5, 0.5, 0.5, 0.5);
+    spine.updateMatrixWorld(true);
+    lines.push('D: 手动改 quaternion 后 spine.quaternion=' + [spine.quaternion.x, spine.quaternion.y].map(v=>+v.toFixed(2)).join(','));
+  }
+
+  out.textContent = lines.join('\n');
+  window.__DONE__ = true;
+</script>
+</body>
+</html>

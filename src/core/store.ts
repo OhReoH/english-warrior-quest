@@ -1,0 +1,320 @@
+import { ITEMS } from './data';
+import type { DailyStat, ReviewEntry } from './review';
+
+export interface StorageAdapter {
+  get(key: string): string | null;
+  set(key: string, value: string): void;
+  remove(key: string): void;
+}
+
+const memory = new Map<string, string>();
+
+export const browserStorage: StorageAdapter = {
+  get(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return memory.get(key) ?? null;
+    }
+  },
+  set(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      memory.set(key, value);
+    }
+  },
+  remove(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      memory.delete(key);
+    }
+  }
+};
+
+export interface RunRecord {
+  level: number;
+  correct: number;
+  wrong: number;
+  maxCombo: number;
+  seconds: number;
+  date: number;
+}
+
+export interface Progress {
+  level: number;
+  bestLevel: number;
+  totalCorrect: number;
+  totalWrong: number;
+  unlocked: string[];
+  inventory: Record<string, number>;
+  readArticles: string[];
+  runs: RunRecord[];
+  /** 错题本（间隔重复），见 core/review.ts */
+  review: ReviewEntry[];
+  /** 每日作答统计，键为 YYYY-MM-DD */
+  daily: Record<string, DailyStat>;
+  /** 已记录过的成就徽章 id，见 core/achievements.ts（状态可从进度重算，这里只记「哪些记录过」） */
+  achievements: string[];
+  /** 每日任务领取记录，键为 YYYY-MM-DD，值为当天已领取的任务 id，见 core/dailyTasks.ts */
+  dailyTasks: Record<string, string[]>;
+}
+
+export interface User {
+  nickName: string;
+  role: string;
+  sound: boolean;
+  vibrate: boolean;
+  timeLimit: boolean;
+}
+
+export const PROGRESS_KEY = 'english_warrior_progress_v1';
+export const USER_KEY = 'english_warrior_user_v1';
+export const PROFILES_KEY = 'english_warrior_profiles_v1';
+
+/* ============ 多档案（一机多孩子） ============
+ * 档案索引存在 PROFILES_KEY；id 为 'default' 的档案直接使用上面的旧 key，
+ * 因此老玩家零迁移——第一次读到的旧存档就是 default 档案。
+ * 其余档案的 key 加 `#档案id` 后缀，进度 / 设置 / 错题本 / 打卡完全隔离。
+ */
+export interface ProfileInfo {
+  id: string;
+  name: string;
+  createdAt: number;
+}
+
+interface ProfileIndex {
+  active: string;
+  list: ProfileInfo[];
+}
+
+let cachedIndex: ProfileIndex | null = null;
+
+function readProfileIndex(): ProfileIndex {
+  if (cachedIndex) return cachedIndex;
+  const raw = browserStorage.get(PROFILES_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as ProfileIndex;
+      if (parsed && typeof parsed.active === 'string' && Array.isArray(parsed.list) && parsed.list.length) {
+        cachedIndex = parsed;
+        return cachedIndex;
+      }
+    } catch {
+      // 落入下面重建逻辑
+    }
+  }
+  cachedIndex = { active: 'default', list: [{ id: 'default', name: '玩家 1', createdAt: Date.now() }] };
+  return cachedIndex;
+}
+
+function writeProfileIndex(index: ProfileIndex): void {
+  cachedIndex = index;
+  browserStorage.set(PROFILES_KEY, JSON.stringify(index));
+}
+
+/** 仅供单测：丢弃档案索引缓存，从存储重新读（不删任何数据）。 */
+export function __resetProfileCacheForTest(): void {
+  cachedIndex = null;
+}
+
+export function listProfiles(): ProfileInfo[] {
+  return [...readProfileIndex().list];
+}
+
+export function activeProfileId(): string {
+  return readProfileIndex().active;
+}
+
+export function activeProfileName(): string {
+  const index = readProfileIndex();
+  return index.list.find((p) => p.id === index.active)?.name ?? '玩家 1';
+}
+
+function profileKey(base: string, id: string): string {
+  return id === 'default' ? base : `${base}#${id}`;
+}
+
+function newProfileId(): string {
+  const list = readProfileIndex().list;
+  let n = list.length + 1;
+  while (list.some((p) => p.id === `p${n}`)) n += 1;
+  return `p${n}`;
+}
+
+export function createProfile(name: string): ProfileInfo {
+  const index = readProfileIndex();
+  if (index.list.length >= 6) throw new Error('最多 6 个档案');
+  const info: ProfileInfo = { id: newProfileId(), name: name.trim() || `玩家 ${index.list.length + 1}`, createdAt: Date.now() };
+  index.list.push(info);
+  index.active = info.id;
+  writeProfileIndex(index);
+  return info;
+}
+
+export function switchProfile(id: string): void {
+  const index = readProfileIndex();
+  if (!index.list.some((p) => p.id === id)) return;
+  index.active = id;
+  writeProfileIndex(index);
+}
+
+export function renameProfile(id: string, name: string): void {
+  const index = readProfileIndex();
+  const target = index.list.find((p) => p.id === id);
+  if (!target) return;
+  target.name = name.trim() || target.name;
+  writeProfileIndex(index);
+}
+
+/** 删除档案及其全部数据；删除当前档案时自动切到第一个剩余档案。 */
+export function deleteProfile(id: string): void {
+  const index = readProfileIndex();
+  if (index.list.length <= 1) return; // 至少保留一个档案
+  const target = index.list.find((p) => p.id === id);
+  if (!target) return;
+  index.list = index.list.filter((p) => p.id !== id);
+  if (index.active === id) index.active = index.list[0].id;
+  writeProfileIndex(index);
+  browserStorage.remove(profileKey(PROGRESS_KEY, id));
+  browserStorage.remove(profileKey(USER_KEY, id));
+}
+
+export function defaultProgress(): Progress {
+  return {
+    level: 1,
+    bestLevel: 1,
+    totalCorrect: 0,
+    totalWrong: 0,
+    unlocked: [],
+    inventory: { hint: 0, shield: 0, double: 0, heal: 0, translate: 0 },
+    readArticles: [],
+    runs: [],
+    review: [],
+    daily: {},
+    achievements: [],
+    dailyTasks: {}
+  };
+}
+
+export function defaultUser(): User {
+  return { nickName: '小玩家', role: 'wizard', sound: true, vibrate: true, timeLimit: true };
+}
+
+function readJson<T>(key: string, fallback: T): T {
+  const raw = browserStorage.get(profileKey(key, activeProfileId()));
+  if (!raw) return structuredClone(fallback);
+  try {
+    return { ...structuredClone(fallback), ...JSON.parse(raw) } as T;
+  } catch {
+    return structuredClone(fallback);
+  }
+}
+
+export function loadProgress(): Progress {
+  const progress = readJson<Progress>(PROGRESS_KEY, defaultProgress());
+  progress.level = Math.max(1, Number(progress.level) || 1);
+  progress.bestLevel = Math.max(progress.level, Number(progress.bestLevel) || 1);
+  progress.inventory = { ...defaultProgress().inventory, ...progress.inventory };
+  if (!Array.isArray(progress.unlocked)) progress.unlocked = [];
+  if (!Array.isArray(progress.readArticles)) progress.readArticles = [];
+  if (!Array.isArray(progress.runs)) progress.runs = [];
+  progress.runs = progress.runs.filter((run) => run && typeof run.level === 'number').slice(-30);
+  // 老存档没有错题本/打卡记录，补默认值；已有则只做形状过滤
+  if (!Array.isArray(progress.review)) progress.review = [];
+  progress.review = progress.review.filter(
+    (entry) => entry && typeof entry.id === 'string' && Number.isInteger(entry.stage) && Number.isFinite(entry.dueAt)
+  );
+  if (!progress.daily || typeof progress.daily !== 'object' || Array.isArray(progress.daily)) progress.daily = {};
+  if (!Array.isArray(progress.achievements)) progress.achievements = [];
+  if (!progress.dailyTasks || typeof progress.dailyTasks !== 'object' || Array.isArray(progress.dailyTasks)) {
+    progress.dailyTasks = {};
+  }
+  return progress;
+}
+
+export function saveProgress(progress: Progress): void {
+  browserStorage.set(profileKey(PROGRESS_KEY, activeProfileId()), JSON.stringify(progress));
+}
+
+/** 只重置当前档案的进度（旧「重置进度」按钮语义）。 */
+export function resetProgress(): Progress {
+  browserStorage.remove(profileKey(PROGRESS_KEY, activeProfileId()));
+  return defaultProgress();
+}
+
+export function loadUser(): User {
+  return readJson<User>(USER_KEY, defaultUser());
+}
+
+export function saveUser(user: User): void {
+  browserStorage.set(profileKey(USER_KEY, activeProfileId()), JSON.stringify(user));
+}
+
+export function updateUser(patch: Partial<User>): User {
+  const user = { ...loadUser(), ...patch };
+  saveUser(user);
+  return user;
+}
+
+export function isUnlocked(progress: Progress, itemId: string): boolean {
+  return progress.unlocked.includes(itemId);
+}
+
+/** 只发放道具（解锁徽标 + 库存封顶 9），不记「读过」。每日任务奖励走这里。 */
+export function grantItem(progress: Progress, itemId: string, count = 1): void {
+  if (!ITEMS.some((item) => item.id === itemId)) return;
+  if (!progress.unlocked.includes(itemId)) progress.unlocked.push(itemId);
+  progress.inventory[itemId] = Math.min(9, (progress.inventory[itemId] ?? 0) + count);
+}
+
+export function unlockItem(progress: Progress, itemId: string, rewardCount = 3, articleId?: string): void {
+  grantItem(progress, itemId, rewardCount);
+  // 记录「读过哪一篇」用短文 id；老存档只有 itemId，界面会退回按道具判断
+  const key = articleId ?? itemId;
+  if (!progress.readArticles.includes(key)) progress.readArticles.push(key);
+  saveProgress(progress);
+}
+
+export function consumeItem(progress: Progress, itemId: string): boolean {
+  if (!isUnlocked(progress, itemId)) return false;
+  const count = progress.inventory[itemId] ?? 0;
+  if (count <= 0) return false;
+  progress.inventory[itemId] = count - 1;
+  saveProgress(progress);
+  return true;
+}
+
+export function recordRun(progress: Progress, run: RunRecord): void {
+  progress.runs = [...progress.runs, run].slice(-30);
+  saveProgress(progress);
+}
+
+export interface ScoreBoard {
+  bestLevel: number;
+  bestCombo: number;
+  totalAnswered: number;
+  accuracy: number;
+  totalPlaySeconds: number;
+  runs: RunRecord[];
+  fastests: RunRecord[];
+}
+
+export function buildScoreBoard(progress: Progress): ScoreBoard {
+  const runs = [...progress.runs].sort((a, b) => b.level - a.level || a.seconds - b.seconds);
+  const totalAnswered = progress.totalCorrect + progress.totalWrong;
+  const fastests = [...progress.runs]
+    .filter((run) => run.correct + run.wrong > 0)
+    .sort((a, b) => a.seconds - b.seconds)
+    .slice(0, 5);
+  return {
+    bestLevel: progress.bestLevel,
+    bestCombo: progress.runs.reduce((max, run) => Math.max(max, run.maxCombo || 0), 0),
+    totalAnswered,
+    accuracy: totalAnswered ? Math.round((progress.totalCorrect / totalAnswered) * 100) : 0,
+    totalPlaySeconds: progress.runs.reduce((sum, run) => sum + (run.seconds || 0), 0),
+    runs: runs.slice(0, 10),
+    fastests
+  };
+}

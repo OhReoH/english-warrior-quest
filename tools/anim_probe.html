@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8" /><title>动画播放验证 v2</title></head>
+<body>
+<pre id="out">running…</pre>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+  import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+
+  const NAMES = ['hero-wizard','hero-hero','hero-astronaut','hero-detective','hero-cat','hero-fox','hero-panda','hero-tiger'];
+  const draco = new DRACOLoader();
+  draco.setDecoderPath('/draco/');
+  const loader = new GLTFLoader();
+  loader.setDRACOLoader(draco);
+
+  const out = document.getElementById('out');
+  let allPass = true;
+  const lines = [];
+
+  for (const name of NAMES) {
+    try {
+      const gltf = await loader.loadAsync(`/models/${name}.glb`);
+      const clips = (gltf.animations || []);
+      const byKey = {};
+      for (const c of clips) byKey[(c.name||'').split('_').pop()] = c;
+      const missing = ['idle','attack','hit'].filter(k=>!byKey[k]);
+
+      // 找到有最多 key 的 quaternion track 对应的骨骼
+      const clip = byKey['attack'];
+      let node = null, q0 = null, q2 = null;
+      if (clip) {
+        const t = clip.tracks.filter(x => x.name.endsWith('.quaternion'))
+          .sort((a, b) => b.times.length - a.times.length)[0];
+        if (t) {
+          const base = t.name.split('.')[0];
+          gltf.scene.traverse(o => { if (!node && o.isBone && o.name === base) node = o; });
+          if (node) {
+            const mixer = new THREE.AnimationMixer(gltf.scene);
+            const action = mixer.clipAction(clip);
+            action.play();
+            q0 = node.quaternion.clone();
+            mixer.update(clip.duration * 0.45);
+            q2 = node.quaternion.clone();
+          }
+        }
+      }
+      const driven = node && q0 && q2 ? !q2.equals(q0) : false;
+      const pass = missing.length === 0 && driven;
+      allPass = allPass && pass;
+      lines.push((pass?'OK  ':'BAD ') + name.padEnd(14)
+        + ` clips=${clips.length}`
+        + ` driven=${driven}`
+        + (q0 && q2 ? ` q0=[${[q0.x,q0.y].map(v=>+v.toFixed(2))}] q2=[${[q2.x,q2.y].map(v=>+v.toFixed(2))}]` : ''));
+      if (missing.length) lines.push('      -> missing ' + missing.join(','));
+    } catch (e) {
+      allPass = false;
+      lines.push(`ERR ${name.padEnd(14)} ${(e && e.message || e).slice(0,120)}`);
+    }
+    out.textContent = lines.join('\n') + '\n…';
+  }
+  out.textContent = lines.join('\n') + '\n' + (allPass ? 'ANIM_PLAYBACK_PASS all 8 heroes' : 'ANIM_PLAYBACK_FAIL') + '\n';
+  window.__ANIM__ = { allPass };
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+import type { IconName } from '../icons';
+import { ROLES } from './data';
+import readingsData from './readings.json';
+import { daysLearnedTotal, reviewMastered, streakDays } from './review';
+import type { Progress } from './store';
+
+interface ReadingLite { id: string; itemId: string }
+const READINGS = readingsData as ReadingLite[];
+
+/**
+ * 成就徽章：全部由 progress 里已有的数据派生（关卡、答题数、连对、阅读、
+ * 错题掌握、打卡天数），不新增独立存储。解锁记录存在 progress.achievements，
+ * 只用于「哪些是这次新解锁的」提示；徽章状态本身永远可从进度重算，幂等。
+ */
+
+export interface AchievementDef {
+  id: string;
+  name: string;
+  desc: string;
+  icon: IconName;
+  /** 达成条件的目标值（展示用） */
+  goal: number;
+  /** 从进度计算当前值（封顶到 goal，避免进度条超界） */
+  value: (progress: Progress, now: number) => number;
+}
+
+const clamp = (n: number, goal: number) => Math.max(0, Math.min(n, goal));
+
+export const ACHIEVEMENTS: AchievementDef[] = [
+  {
+    id: 'stage5',
+    name: '闯关达人',
+    desc: '抵达第 9 关，闯过翻译关',
+    icon: 'flag',
+    goal: 9,
+    value: (p) => clamp(p.bestLevel, 9)
+  },
+  {
+    id: 'stage10',
+    name: '勇士传说',
+    desc: '抵达第 20 关，闯过全部单项关卡',
+    icon: 'star',
+    goal: 20,
+    value: (p) => clamp(p.bestLevel, 20)
+  },
+  {
+    id: 'answer100',
+    name: '百题斩',
+    desc: '累计答对 100 道题',
+    icon: 'sword',
+    goal: 100,
+    value: (p) => clamp(p.totalCorrect, 100)
+  },
+  {
+    id: 'answer500',
+    name: '题海泛舟',
+    desc: '累计作答 500 道题',
+    icon: 'book',
+    goal: 500,
+    value: (p) => clamp(p.totalCorrect + p.totalWrong, 500)
+  },
+  {
+    id: 'combo10',
+    name: '连击大师',
+    desc: '单局连对 10 题',
+    icon: 'bolt',
+    goal: 10,
+    value: (p) => clamp(p.runs.reduce((max, run) => Math.max(max, run.maxCombo || 0), 0), 10)
+  },
+  {
+    id: 'read10',
+    name: '小书虫',
+    desc: '读完 10 篇短文',
+    icon: 'magnifier',
+    goal: 10,
+    value: (p) => clamp(countReadArticles(p), 10)
+  },
+  {
+    id: 'readAll',
+    name: '阅读家',
+    desc: `读完全部 ${READINGS.length} 篇短文`,
+    icon: 'ranking',
+    goal: READINGS.length,
+    value: (p) => clamp(countReadArticles(p), READINGS.length)
+  },
+  {
+    id: 'review10',
+    name: '温故知新',
+    desc: '错题本里 10 道题完全掌握',
+    icon: 'check',
+    goal: 10,
+    value: (p) => clamp(reviewMastered(p).length, 10)
+  },
+  {
+    id: 'streak7',
+    name: '七日之火',
+    desc: '连续打卡学习 7 天',
+    icon: 'flame',
+    goal: 7,
+    value: (p, now) => clamp(streakDays(p, now), 7)
+  },
+  {
+    id: 'days30',
+    name: '月度坚持',
+    desc: '累计 30 天学习打卡',
+    icon: 'clock',
+    goal: 30,
+    value: (p) => clamp(daysLearnedTotal(p), 30)
+  },
+  {
+    id: 'heroesAll',
+    name: '英雄全录',
+    desc: `解锁全部 ${ROLES.length} 位英雄`,
+    icon: 'shield',
+    goal: ROLES.length,
+    value: (p) => clamp(ROLES.filter((r) => p.bestLevel >= r.unlockLevel).length, ROLES.length)
+  }
+];
+
+/** 已读短文数：新存档记短文 id，老存档可能只有道具 id，两代 key 都要数。 */
+function countReadArticles(progress: Progress): number {
+  const readIds = new Set<string>();
+  for (const article of READINGS) {
+    if (progress.readArticles.includes(article.id) || progress.readArticles.includes(article.itemId)) {
+      readIds.add(article.id);
+    }
+  }
+  return readIds.size;
+}
+
+export interface AchievementState {
+  def: AchievementDef;
+  value: number;
+  unlocked: boolean;
+}
+
+/** 徽章全集 + 当前进度值，顺序保持定义顺序（界面网格稳定不跳位）。 */
+export function achievementStates(progress: Progress, now = Date.now()): AchievementState[] {
+  return ACHIEVEMENTS.map((def) => {
+    const value = def.value(progress, now);
+    return { def, value, unlocked: value >= def.goal };
+  });
+}
+
+/**
+ * 把已达成但尚未记录的徽章写入 progress.achievements，返回本次新解锁的定义。
+ * 幂等：重复调用不会再次返回同一枚徽章；调用方负责 saveProgress。
+ */
+export function recordNewAchievements(progress: Progress, now = Date.now()): AchievementDef[] {
+  if (!Array.isArray(progress.achievements)) progress.achievements = [];
+  const recorded = new Set(progress.achievements);
+  const fresh = achievementStates(progress, now)
+    .filter((state) => state.unlocked && !recorded.has(state.def.id))
+    .map((state) => state.def);
+  for (const def of fresh) progress.achievements.push(def.id);
+  return fresh;
+}

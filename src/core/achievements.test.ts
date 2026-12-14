@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { ACHIEVEMENTS, achievementStates, recordNewAchievements } from './achievements';
+import { DAY_MS, dayKey } from './review';
+import { ROLES } from './data';
+import { defaultProgress, type Progress } from './store';
+
+const T0 = Date.parse('2026-12-10T09:00:00+08:00');
+
+function daysAgo(n: number): number {
+  return T0 - n * DAY_MS;
+}
+
+describe('成就徽章', () => {
+  it('徽章定义完整：id 唯一、名称/说明非空、目标值为正', () => {
+    const ids = ACHIEVEMENTS.map((a) => a.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const a of ACHIEVEMENTS) {
+      expect(a.name.length).toBeGreaterThan(1);
+      expect(a.desc.length).toBeGreaterThan(3);
+      expect(a.goal).toBeGreaterThan(0);
+    }
+  });
+
+  it('新存档一个徽章都没解锁，但每项进度值都在 0..goal 之间', () => {
+    const states = achievementStates(defaultProgress(), T0);
+    expect(states).toHaveLength(ACHIEVEMENTS.length);
+    for (const state of states) {
+      expect(state.unlocked).toBe(false);
+      expect(state.value).toBeGreaterThanOrEqual(0);
+      expect(state.value).toBeLessThanOrEqual(state.def.goal);
+    }
+  });
+
+  it('关卡/答题/连对类徽章按数据解锁', () => {
+    const p: Progress = {
+      ...defaultProgress(),
+      bestLevel: 9,
+      totalCorrect: 120,
+      totalWrong: 40,
+      runs: [{ level: 8, correct: 6, wrong: 1, maxCombo: 10, seconds: 50, date: T0 }]
+    };
+    const map = new Map(achievementStates(p, T0).map((s) => [s.def.id, s]));
+    expect(map.get('stage5')?.unlocked).toBe(true);
+    expect(map.get('stage5')?.value).toBe(9);
+    expect(map.get('stage10')?.unlocked).toBe(false);
+    expect(map.get('stage10')?.value).toBe(9);
+    expect(map.get('answer100')?.unlocked).toBe(true);
+    expect(map.get('answer500')?.unlocked).toBe(false);
+    expect(map.get('answer500')?.value).toBe(160);
+    expect(map.get('combo10')?.unlocked).toBe(true);
+    expect(map.get('heroesAll')?.unlocked).toBe(false);
+    expect(map.get('heroesAll')?.value).toBe(ROLES.filter((r) => r.unlockLevel <= 9).length);
+  });
+
+  it('阅读徽章兼容老存档（readArticles 里存的是道具 id，该道具下的短文全算读过）', () => {
+    const p: Progress = { ...defaultProgress(), readArticles: ['hint', 'shield', 'double', 'heal', 'translate'] };
+    const states = achievementStates(p, T0);
+    const read10 = states.find((s) => s.def.id === 'read10')!;
+    const readAll = states.find((s) => s.def.id === 'readAll')!;
+    // 五个道具覆盖了全部短文，老存档按道具判定会一次算满
+    expect(read10.value).toBe(10);
+    expect(read10.unlocked).toBe(true);
+    expect(readAll.value).toBe(readAll.def.goal);
+    expect(readAll.unlocked).toBe(true);
+  });
+
+  it('连续打卡徽章：今天+过去 6 天都有作答才点亮', () => {
+    const fixed: Record<string, { answered: number; correct: number; review: number }> = {};
+    for (let i = 0; i < 7; i += 1) fixed[dayKey(daysAgo(i))] = { answered: 1, correct: 1, review: 0 };
+    const p: Progress = { ...defaultProgress(), daily: fixed };
+    const streak = achievementStates(p, T0).find((s) => s.def.id === 'streak7')!;
+    expect(streak.value).toBe(7);
+    expect(streak.unlocked).toBe(true);
+
+    // 断一天就掉到 6
+    delete fixed[dayKey(daysAgo(3))];
+    const broken = achievementStates(p, T0).find((s) => s.def.id === 'streak7')!;
+    expect(broken.value).toBe(3); // 最近连续段：今天、昨天、前天
+    expect(broken.unlocked).toBe(false);
+  });
+
+  it('recordNewAchievements 幂等：同一枚徽章不会二次返回', () => {
+    const p: Progress = { ...defaultProgress(), bestLevel: 9, totalCorrect: 100 };
+    const first = recordNewAchievements(p, T0);
+    expect(first.map((a) => a.id).sort()).toEqual(['answer100', 'stage5']);
+    expect(p.achievements.sort()).toEqual(['answer100', 'stage5']);
+
+    const second = recordNewAchievements(p, T0);
+    expect(second).toHaveLength(0);
+
+    // 数据继续增长时只返回新增的那枚
+    p.totalCorrect = 160;
+    p.totalWrong = 340;
+    const third = recordNewAchievements(p, T0);
+    expect(third.map((a) => a.id)).toEqual(['answer500']);
+    expect(p.achievements).toHaveLength(3);
+  });
+
+  it('老存档（没有 achievements 字段）也能直接记录', () => {
+    const legacy = { ...defaultProgress(), bestLevel: 20 } as Omit<Progress, 'achievements'>;
+    const fresh = recordNewAchievements(legacy as Progress, T0);
+    expect(fresh.map((a) => a.id)).toEqual(['stage5', 'stage10']);
+    expect((legacy as Progress).achievements).toEqual(['stage5', 'stage10']);
+  });
+});

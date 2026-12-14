@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8" /><title>单模型动画深挖</title></head>
+<body>
+<pre id="out">running…</pre>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+  import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+
+  const draco = new DRACOLoader();
+  draco.setDecoderPath('/draco/');
+  const loader = new GLTFLoader();
+  loader.setDRACOLoader(draco);
+
+  const out = document.getElementById('out');
+  const lines = [];
+
+  const gltf = await loader.loadAsync('/models/hero-hero.glb');
+  const clip = gltf.animations.find(a=>a.name.includes('attack')) || gltf.animations[0];
+  lines.push('clip: ' + clip.name + ' dur=' + clip.duration.toFixed(2));
+
+  // 1. track 名字与节点绑定检查
+  const boneNames = new Set();
+  gltf.scene.traverse(o => { if (o.isBone) boneNames.add(o.name); });
+  let bound = 0, unbound = [];
+  for (const t of clip.tracks) {
+    const nodeName = t.name.split('.')[0];
+    if (boneNames.has(nodeName)) bound++;
+    else if (unbound.length < 5) unbound.push(t.name);
+  }
+  lines.push(`tracks=${clip.tracks.length} 绑定到场景骨骼=${bound} 未绑定=${clip.tracks.length-bound}`);
+  if (unbound.length) lines.push('  未绑定示例: ' + unbound.join(', '));
+  lines.push('  场景骨骼名示例: ' + Array.from(boneNames).slice(0, 5).join(', '));
+  lines.push('  track 名示例: ' + clip.tracks.slice(0, 3).map(t => t.name).join(' | '));
+
+  // 2. PropertyBinding 解析检查（用 nodeName.property 格式重试）
+  const mixer = new THREE.AnimationMixer(gltf.scene);
+  const action = mixer.clipAction(clip);
+  action.play();
+  let parseOk = 0, parseFail = 0;
+  const failSamples = [];
+  for (const t of clip.tracks) {
+    try {
+      const binding = mixer.bindAction(action); // 触发全部绑定
+      break;
+    } catch (e) { }
+  }
+  mixer.update(0.001);
+  // 检查 mixer 内部绑定状态
+  const bindings = action ? action.getClip() : null;
+  // 用 _bindings 检查
+  const nBindings = mixer._bindings ? mixer._bindings.length : -1;
+  lines.push(`mixer._bindings 数量: ${nBindings}`);
+  let boundOk = 0, boundFail = 0;
+  if (mixer._bindings) {
+    for (const b of mixer._bindings) {
+      if (b && b.node) boundOk++;
+      else boundFail++;
+    }
+  }
+  lines.push(`绑定成功=${boundOk} 失败=${boundFail}`);
+  if (mixer._bindings && mixer._bindings.length) {
+    const b0 = mixer._bindings[0];
+    lines.push('第一个绑定: node=' + (b0 && b0.node ? (b0.node.name || b0.node.type || 'unnamed') : 'NULL') + ' propertyName=' + (b0 ? b0.propertyName : '?'));
+  }
+
+  // 关键：track 名里含 "." 的骨骼（DEF-spine.003）会被 PropertyBinding.parseTrackName 错误拆分
+  const sampleTrack = clip.tracks.find(t => t.name.includes('DEF-spine.003'));
+  lines.push('DEF-spine.003 track 示例: ' + (sampleTrack ? sampleTrack.name : '(无)'));
+  if (sampleTrack) {
+    const parsed = THREE.PropertyBinding.parseTrackName(sampleTrack.name);
+    lines.push('parseTrackName: ' + JSON.stringify(parsed));
+    const found = THREE.PropertyBinding.findNode(gltf.scene, parsed.nodeName);
+    lines.push('findNode("' + parsed.nodeName + '"): ' + (found ? '找到 ' + (found.name||found.type) : 'NULL'));
+  }
+
+  // 3. setTime 后骨骼局部四元数是否被改写
+  const spine = gltf.scene.getObjectByName('DEF-spine.003');
+  const armR = gltf.scene.getObjectByName('DEF-upper_arm.R');
+  const q0 = spine ? spine.quaternion.clone() : null;
+  const a0 = armR ? armR.quaternion.clone() : null;
+  mixer.setTime(0.01);
+  const q1 = spine ? spine.quaternion.clone() : null;
+  mixer.setTime(clip.duration * 0.45);
+  const q2 = spine ? spine.quaternion.clone() : null;
+  const a2 = armR ? armR.quaternion.clone() : null;
+  lines.push('spine q@0.01: ' + (q1 ? [q1.x,q1.y,q1.z,q1.w].map(v=>+v.toFixed(3)).join(',') : 'n/a'));
+  lines.push('spine q@45%: ' + (q2 ? [q2.x,q2.y,q2.z,q2.w].map(v=>+v.toFixed(3)).join(',') : 'n/a'));
+  lines.push('spine 动了: ' + (q0 && q2 ? !q0.equals(q2) : 'n/a'));
+  lines.push('armR q@45%: ' + (a2 ? [a2.x,a2.y,a2.z,a2.w].map(v=>+v.toFixed(3)).join(',') : 'n/a'));
+  lines.push('armR 动了: ' + (a0 && a2 ? !a0.equals(a2) : 'n/a'));
+
+  // 4. mixer 时间推进后 action 状态
+  lines.push('action.enabled=' + action.enabled + ' paused=' + action.paused + ' timeScale=' + action.timeScale);
+  lines.push('mixer time=' + mixer.time.toFixed(3));
+
+  out.textContent = lines.join('\n');
+  window.__DONE__ = true;
+</script>
+</body>
+</html>

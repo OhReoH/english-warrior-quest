@@ -1,0 +1,26 @@
+node_modules/
+dist/
+dist-slim/
+.vite/
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+*.caf
+*.wav
+
+# 二进制素材由脚本重建，见 ASSETS.md
+public/models/
+public/draco/
+public/audios/
+public/characters/
+public/backgrounds/
+public/icon.png
+
+# 本地生成的过程文件
+tools/shots/
+models-src/
+models-baked/
+ai-models/
+backups/
+preview-*.png

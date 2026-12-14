@@ -1,0 +1,111 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  PROFILES_KEY,
+  PROGRESS_KEY,
+  USER_KEY,
+  __resetProfileCacheForTest,
+  activeProfileId,
+  activeProfileName,
+  browserStorage,
+  createProfile,
+  defaultProgress,
+  deleteProfile,
+  listProfiles,
+  loadProgress,
+  loadUser,
+  renameProfile,
+  saveProgress,
+  saveUser,
+  switchProfile
+} from './store';
+
+/** 每个用例前清掉全部档案相关存储，保证互不干扰。 */
+function wipe(): void {
+  browserStorage.remove(PROFILES_KEY);
+  for (const suffix of ['', '#p2', '#p3', '#p4', '#p5', '#p6']) {
+    browserStorage.remove(PROGRESS_KEY + suffix);
+    browserStorage.remove(USER_KEY + suffix);
+  }
+  __resetProfileCacheForTest();
+}
+
+describe('多档案（一机多孩子）', () => {
+  beforeEach(wipe);
+
+  it('没有档案索引时自动建立 default 档案，且 active 就是它', () => {
+    const list = listProfiles();
+    expect(list).toHaveLength(1);
+    expect(list[0].id).toBe('default');
+    expect(activeProfileId()).toBe('default');
+    expect(activeProfileName()).toBe('玩家 1');
+  });
+
+  it('老存档零迁移：default 档案直接读旧 key 的进度', () => {
+    const legacy = { ...defaultProgress(), level: 7, totalCorrect: 120 };
+    browserStorage.set(PROGRESS_KEY, JSON.stringify(legacy));
+    const progress = loadProgress();
+    expect(progress.level).toBe(7);
+    expect(progress.totalCorrect).toBe(120);
+  });
+
+  it('新建档案会切为当前档案，各档案进度与设置完全隔离', () => {
+    const base = { ...defaultProgress(), level: 3, totalCorrect: 42 };
+    saveProgress(base);
+    saveUser({ nickName: '大宝', role: 'wizard', sound: false, vibrate: true, timeLimit: true });
+
+    const second = createProfile('二宝');
+    expect(second.name).toBe('二宝');
+    expect(activeProfileId()).toBe(second.id);
+    expect(listProfiles().map((p) => p.id)).toEqual(['default', second.id]);
+
+    // 新档案是干净的
+    const fresh = loadProgress();
+    expect(fresh.level).toBe(1);
+    expect(fresh.totalCorrect).toBe(0);
+    expect(loadUser().nickName).toBe('小玩家');
+
+    // 旧档案数据仍在原 key 上
+    expect(JSON.parse(browserStorage.get(PROGRESS_KEY) ?? '{}').level).toBe(3);
+    expect(browserStorage.get(`${PROGRESS_KEY}#${second.id}`)).toBeNull();
+
+    // 在新档案写入不会污染旧档案
+    saveProgress({ ...defaultProgress(), level: 9 });
+    switchProfile('default');
+    expect(loadProgress().level).toBe(3);
+    expect(loadUser().nickName).toBe('大宝');
+  });
+
+  it('最多 6 个档案，第 7 个报错', () => {
+    for (let i = 0; i < 5; i += 1) createProfile(`玩家 ${i + 2}`);
+    expect(listProfiles()).toHaveLength(6);
+    expect(() => createProfile('溢出')).toThrow();
+    expect(listProfiles()).toHaveLength(6);
+  });
+
+  it('重命名生效，空名保持原名；切换到不存在的档案 id 无副作用', () => {
+    const second = createProfile('小明');
+    renameProfile(second.id, '  小红  ');
+    expect(activeProfileName()).toBe('小红');
+    renameProfile(second.id, '   ');
+    expect(activeProfileName()).toBe('小红');
+    switchProfile('nope');
+    expect(activeProfileId()).toBe(second.id);
+  });
+
+  it('删除档案连同其数据一起清除，删当前档案自动切到剩余第一个', () => {
+    const second = createProfile('二宝');
+    saveProgress({ ...defaultProgress(), level: 11 });
+    browserStorage.remove(PROGRESS_KEY); // 保证不与 default 混淆
+    browserStorage.set(`${PROGRESS_KEY}#${second.id}`, 'garbage-is-about-to-die');
+
+    deleteProfile(second.id);
+    expect(listProfiles().map((p) => p.id)).toEqual(['default']);
+    expect(activeProfileId()).toBe('default');
+    expect(browserStorage.get(`${PROGRESS_KEY}#${second.id}`)).toBeNull();
+  });
+
+  it('只剩一个档案时不允许删除', () => {
+    deleteProfile('default');
+    expect(listProfiles()).toHaveLength(1);
+  });
+});

@@ -1,0 +1,13 @@
+{
+  "name": "英语勇士 · 轻 3D 闯关",
+  "short_name": "英语勇士",
+  "description": "答对英语题，击败怪物，解锁角色。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f8fd",
+  "theme_color": "#eaf4ff",
+  "icons": [
+    { "src": "./icon.png", "sizes": "any", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

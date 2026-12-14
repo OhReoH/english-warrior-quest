@@ -1,0 +1,177 @@
+export type StageKey =
+  | 'vowel'
+  | 'listenLetter'
+  | 'spelling'
+  | 'listenWord'
+  | 'translate'
+  | 'sentence'
+  | 'listenSentence'
+  | 'antonym'
+  | 'category'
+  | 'math'
+  | 'mixed';
+
+export interface Stage {
+  key: StageKey;
+  name: string;
+  range: string;
+  desc: string;
+}
+
+export const STAGES: Record<StageKey, Stage> = {
+  vowel: { key: 'vowel', name: '元音辅音', range: '第 1–2 关', desc: '找出元音字母和辅音字母' },
+  listenLetter: { key: 'listenLetter', name: '听音辨字母', range: '第 3–4 关', desc: '听发音，选出听到的字母' },
+  spelling: { key: 'spelling', name: '拼写单词', range: '第 5–6 关', desc: '补全字母，拼出完整单词' },
+  listenWord: { key: 'listenWord', name: '听音辨单词', range: '第 7–8 关', desc: '听单词发音，选出正确单词' },
+  translate: { key: 'translate', name: '中译英', range: '第 9–10 关', desc: '看中文，选出正确的英文表达' },
+  sentence: { key: 'sentence', name: '连词成句', range: '第 11–12 关', desc: '选出正确的词语组成句子' },
+  listenSentence: { key: 'listenSentence', name: '听句理解', range: '第 13–14 关', desc: '听英文句子，选出中文意思' },
+  antonym: { key: 'antonym', name: '反义词挑战', range: '第 15–16 关', desc: '选出意思相反的那个词' },
+  category: { key: 'category', name: '单词归类', range: '第 17–18 关', desc: '找出不属于同一类的那个词' },
+  math: { key: 'math', name: '英文数字', range: '第 19–20 关', desc: '用英文做加减，说出得数' },
+  mixed: { key: 'mixed', name: '综合挑战', range: '第 21 关起', desc: '所有题型随机混合' }
+};
+
+export const STAGE_ORDER: StageKey[] = [
+  'vowel', 'listenLetter', 'spelling', 'listenWord',
+  'translate', 'sentence', 'listenSentence',
+  'antonym', 'category', 'math', 'mixed'
+];
+
+const STAGE_RANGES: Array<{ max: number; key: StageKey }> = [
+  { max: 2, key: 'vowel' },
+  { max: 4, key: 'listenLetter' },
+  { max: 6, key: 'spelling' },
+  { max: 8, key: 'listenWord' },
+  { max: 10, key: 'translate' },
+  { max: 12, key: 'sentence' },
+  { max: 14, key: 'listenSentence' },
+  { max: 16, key: 'antonym' },
+  { max: 18, key: 'category' },
+  { max: 20, key: 'math' }
+];
+
+export function getStageKey(level: number): StageKey {
+  for (const range of STAGE_RANGES) {
+    if (level <= range.max) return range.key;
+  }
+  return 'mixed';
+}
+
+export function getStage(level: number): Stage {
+  return STAGES[getStageKey(level)];
+}
+
+export type MonsterShape = 'blob' | 'spike' | 'tall' | 'winged' | 'horned' | 'unicorn';
+
+export interface Monster {
+  id: string;
+  name: string;
+  color: number;
+  accent: number;
+  shape: MonsterShape;
+  scale: number;
+  /** 是否有对应的 3D GLB 模型；false 时战斗强制走 2.5D 蜡笔立绘 */
+  hasModel: boolean;
+}
+
+/**
+ * 24 只怪物：第 1–16 只在早批版本已有（前 8 只另有 GLB），
+ * 后 8 只是本次扩容新增（只有 2.5D 蜡笔立绘，随新阶段登场）。
+ * getMonster 按 (level-1) % 24 轮换，所以第 15–20 关开始轮到新怪。
+ */
+export const MONSTERS: Monster[] = [
+  { id: 'letter', name: '字母小怪', color: 0x8b7cf6, accent: 0xf7c948, shape: 'blob', scale: 1, hasModel: true },
+  { id: 'dino', name: '恐龙怪', color: 0x56b97a, accent: 0xf2e6c8, shape: 'horned', scale: 1.15, hasModel: true },
+  { id: 'wolf', name: '单词狼', color: 0x7f8c9b, accent: 0xe8eef5, shape: 'tall', scale: 1.1, hasModel: true },
+  { id: 'spider', name: '句子蜘蛛', color: 0x4f5b6e, accent: 0xf55f5f, shape: 'spike', scale: 0.95, hasModel: true },
+  { id: 'dragon', name: '语法龙', color: 0xe05a4f, accent: 0xffd166, shape: 'winged', scale: 1.2, hasModel: true },
+  { id: 'owl', name: '听力猫头鹰', color: 0xb57a4a, accent: 0xffe0a3, shape: 'blob', scale: 1.05, hasModel: true },
+  { id: 'octopus', name: '翻译章鱼', color: 0xd2679b, accent: 0xffd1e5, shape: 'spike', scale: 1.1, hasModel: true },
+  { id: 'unicorn', name: '综合独角兽', color: 0xf4f0ff, accent: 0xffc857, shape: 'unicorn', scale: 1.2, hasModel: true },
+  { id: 'cactus', name: '仙人掌怪', color: 0x3f9e5f, accent: 0xf55f5f, shape: 'spike', scale: 1.05, hasModel: false },
+  { id: 'ghost', name: '遗忘幽灵', color: 0xc3cee0, accent: 0x4f5b6e, shape: 'blob', scale: 1, hasModel: false },
+  { id: 'crab', name: '拼写螃蟹', color: 0xe86a3a, accent: 0xffb347, shape: 'spike', scale: 1, hasModel: false },
+  { id: 'bat', name: '夜读蝙蝠', color: 0x5d5a86, accent: 0xffd166, shape: 'winged', scale: 0.95, hasModel: false },
+  { id: 'bear', name: '吞词棕熊', color: 0x9c6b3f, accent: 0xf5e3c0, shape: 'tall', scale: 1.25, hasModel: false },
+  { id: 'snake', name: '忘词蛇', color: 0x4fb3a1, accent: 0xfff2b8, shape: 'blob', scale: 1.05, hasModel: false },
+  { id: 'robotm', name: '错题机器人', color: 0x8a93a6, accent: 0xf55f5f, shape: 'tall', scale: 1.15, hasModel: false },
+  { id: 'gargoyle', name: '石像鬼', color: 0x6f7683, accent: 0xffb347, shape: 'horned', scale: 1.2, hasModel: false },
+  { id: 'snowman', name: '冷脸雪人', color: 0xeef4fb, accent: 0xe05a4f, shape: 'blob', scale: 1.15, hasModel: false },
+  { id: 'penguin', name: '倒读企鹅', color: 0x2f3b57, accent: 0xf7a541, shape: 'tall', scale: 1.05, hasModel: false },
+  { id: 'frog', name: '跳句青蛙', color: 0x7ab648, accent: 0xffe066, shape: 'blob', scale: 1, hasModel: false },
+  { id: 'beetle', name: '语法甲虫', color: 0x2d5f8f, accent: 0xf2c94c, shape: 'spike', scale: 0.95, hasModel: false },
+  { id: 'eagle', name: '阅读老鹰', color: 0x44506b, accent: 0xf3b23f, shape: 'winged', scale: 1.2, hasModel: false },
+  { id: 'rhino', name: '硬背犀牛', color: 0x5f7a86, accent: 0xf55f5f, shape: 'horned', scale: 1.25, hasModel: false },
+  { id: 'camel', name: '长句骆驼', color: 0xd9a066, accent: 0x8c5a2b, shape: 'tall', scale: 1.2, hasModel: false },
+  { id: 'jelly', name: '走神水母', color: 0x7fd1e8, accent: 0xffd166, shape: 'blob', scale: 1.05, hasModel: false }
+];
+
+export function getMonster(level: number): Monster {
+  return MONSTERS[(level - 1) % MONSTERS.length];
+}
+
+export interface ItemDef {
+  id: string;
+  name: string;
+  desc: string;
+  color: string;
+}
+
+export const ITEMS: ItemDef[] = [
+  { id: 'hint', name: '智慧放大镜', desc: '去掉一个错误选项', color: '#5b8ff9' },
+  { id: 'shield', name: '守护盾牌', desc: '答错一次不掉血', color: '#52c41a' },
+  { id: 'double', name: '双倍能量', desc: '下次答对伤害翻倍', color: '#faad14' },
+  { id: 'heal', name: '活力药水', desc: '恢复 30 点生命', color: '#ff85c0' },
+  { id: 'translate', name: '翻译精灵', desc: '显示题目中文提示', color: '#9254de' }
+];
+
+export function getItem(id: string): ItemDef | undefined {
+  return ITEMS.find((item) => item.id === id);
+}
+
+export interface Role {
+  id: string;
+  name: string;
+  unlockLevel: number;
+  color: number;
+  accent: number;
+  /** 是否有对应的 3D GLB 模型；false 时战斗强制走 2.5D 蜡笔立绘 */
+  hasModel: boolean;
+}
+
+export const ROLES: Role[] = [
+  { id: 'wizard', name: '小魔法师', unlockLevel: 1, color: 0x5b8ff9, accent: 0xffd166, hasModel: true },
+  { id: 'hero', name: '超人小队', unlockLevel: 3, color: 0xe05a4f, accent: 0x4dabf7, hasModel: true },
+  { id: 'astronaut', name: '太空探险家', unlockLevel: 5, color: 0x845ef7, accent: 0xdee2e6, hasModel: true },
+  { id: 'detective', name: '聪明侦探', unlockLevel: 7, color: 0x495057, accent: 0xf4db6a, hasModel: true },
+  { id: 'cat', name: '猫咪学士', unlockLevel: 9, color: 0xf59e0b, accent: 0xfff3bf, hasModel: true },
+  { id: 'fox', name: '狐狸博士', unlockLevel: 11, color: 0xf76707, accent: 0xffffff, hasModel: true },
+  { id: 'panda', name: '熊猫同学', unlockLevel: 13, color: 0x343a40, accent: 0xf8f9fa, hasModel: true },
+  { id: 'tiger', name: '小虎队员', unlockLevel: 15, color: 0xffa94d, accent: 0x3b2a1a, hasModel: true },
+  { id: 'knight', name: '勇气骑士', unlockLevel: 16, color: 0x9fb3c8, accent: 0xe05a4f, hasModel: false },
+  { id: 'mermaid', name: '海洋歌者', unlockLevel: 18, color: 0x2f9e8f, accent: 0xf7c948, hasModel: false },
+  { id: 'robot', name: '单词机器人', unlockLevel: 20, color: 0xc9cfd8, accent: 0xf55f5f, hasModel: false },
+  { id: 'chef', name: '点心大师', unlockLevel: 22, color: 0x8ad4bc, accent: 0xf2cf83, hasModel: false },
+  { id: 'ninja', name: '影子忍者', unlockLevel: 24, color: 0x37415c, accent: 0xf55f5f, hasModel: false },
+  { id: 'bunny', name: '兔同学', unlockLevel: 26, color: 0xf8f9fa, accent: 0xffd1e5, hasModel: false },
+  { id: 'miner', name: '探字矿工', unlockLevel: 28, color: 0x5b8ff9, accent: 0xf2cf83, hasModel: false },
+  { id: 'pirate', name: '字母海盗', unlockLevel: 30, color: 0xe05a4f, accent: 0xf7c948, hasModel: false }
+];
+
+export function getRole(id: string): Role {
+  return ROLES.find((role) => role.id === id) ?? ROLES[0];
+}
+
+export function getRolesWithUnlock(bestLevel: number): Array<Role & { unlocked: boolean; unlockText: string }> {
+  const level = Math.max(1, bestLevel);
+  return ROLES.map((role) => ({
+    ...role,
+    unlocked: level >= role.unlockLevel,
+    unlockText: level >= role.unlockLevel ? '已解锁' : `第 ${role.unlockLevel} 关解锁`
+  }));
+}
+
+export function cssColor(value: number): string {
+  return `#${value.toString(16).padStart(6, '0')}`;
+}

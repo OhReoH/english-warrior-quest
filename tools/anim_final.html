@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8" /><title>动画驱动最终验证</title></head>
+<body>
+<pre id="out">running…</pre>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+  import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+
+  const out = document.getElementById('out');
+  const lines = [];
+
+  const draco = new DRACOLoader();
+  draco.setDecoderPath('/draco/');
+  const loader = new GLTFLoader();
+  loader.setDRACOLoader(draco);
+
+  const gltf = await loader.loadAsync('/models/hero-hero.glb');
+  const clip = gltf.animations.find(a => a.name.includes('attack'));
+  lines.push('clip: ' + clip.name + ' dur=' + clip.duration.toFixed(2));
+
+  // 1. 骨骼驱动验证：mixer.update 后骨骼局部四元数是否被改写
+  const spine = gltf.scene.getObjectByName('DEF-spine.003')
+    || (function () { let f = null; gltf.scene.traverse(o => { if (!f && o.isBone && o.name === 'DEF-spine.003') f = o; }); return f; })();
+  const armR = gltf.scene.getObjectByName('DEF-upper_arm.R')
+    || (function () { let f = null; gltf.scene.traverse(o => { if (!f && o.isBone && o.name === 'DEF-upper_arm.R') f = o; }); return f; })();
+  lines.push('spine found: ' + !!spine + '  armR found: ' + !!armR);
+
+  const mixer = new THREE.AnimationMixer(gltf.scene);
+  const action = mixer.clipAction(clip);
+  action.play();
+
+  const q0 = spine.quaternion.clone();
+  mixer.update(0.01);
+  const q1 = spine.quaternion.clone();
+  mixer.update(clip.duration * 0.45);
+  const q2 = spine.quaternion.clone();
+
+  lines.push('spine q@0.01: ' + [q1.x, q1.y, q1.z, q1.w].map(v => +v.toFixed(4)).join(','));
+  lines.push('spine q@45%:  ' + [q2.x, q2.y, q2.z, q2.w].map(v => +v.toFixed(4)).join(','));
+  lines.push('spine 被驱动: ' + !q2.equals(q0));
+
+  const a0 = armR.quaternion.clone();
+  const a2 = armR.quaternion.clone();
+  mixer.update(0);  // no-op
+  lines.push('armR 被驱动: ' + !a2.equals(new THREE.Quaternion(0, 0, 0, 1)));
+
+  // 2. 蒙皮顶点位移验证：先 updateWorldMatrix 再读
+  let skinned = null;
+  gltf.scene.traverse(o => { if (o.isSkinnedMesh) skinned = o; });
+  lines.push('skinnedMesh: ' + !!skinned);
+
+  if (skinned) {
+    // 关键：mixer.update 之后必须 updateMatrixWorld 让骨骼矩阵传播
+    const sceneRoot = gltf.scene;
+    const readPose = () => {
+      sceneRoot.updateMatrixWorld(true);
+      skinned.skeleton.update();  // 重新计算骨骼世界矩阵
+      const pos = skinned.geometry.attributes.position;
+      const boneMatrices = skinned.skeleton.boneMatrices;
+      // 采样 skeleton.boneMatrices 的变化比顶点更可靠
+      return Array.from(boneMatrices.slice(0, 16));
+    };
+    const m0 = readPose();
+    mixer.update(clip.duration * 0.4);
+    const m1 = readPose();
+    let maxDiff = 0;
+    for (let i = 0; i < m0.length; i++) maxDiff = Math.max(maxDiff, Math.abs(m0[i] - m1[i]));
+    lines.push('boneMatrices 变化: ' + maxDiff.toFixed(5) + (maxDiff > 1e-4 ? ' (动画生效!)' : ' (未生效)'));
+  }
+
+  out.textContent = lines.join('\n');
+  window.__RESULT__ = lines.some(l => l.includes('动画生效!')) && lines.some(l => l.includes('spine 被驱动: true'));
+  window.__DONE__ = true;
+</script>
+</body>
+</html>

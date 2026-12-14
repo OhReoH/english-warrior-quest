@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+const EXECUTABLE = '/Users/reo.he/Library/Caches/ms-playwright/chromium-1254/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
+const browser = await chromium.launch({ executablePath: EXECUTABLE });
+const page = await browser.newPage();
+const logs = [];
+page.on('console', (m) => logs.push(`[${m.type()}] ${m.text()}`));
+page.on('pageerror', (e) => logs.push(`PAGEERROR ${e.message}`));
+page.on('requestfailed', (r) => logs.push(`REQFAIL ${r.url()} ${r.failure()?.errorText}`));
+await page.goto('http://127.0.0.1:5173/tools/verify.html', { waitUntil: 'networkidle' });
+await page.waitForTimeout(20000);
+console.log('OUT_TEXT:', (await page.evaluate(() => document.querySelector('#out')?.textContent || '')).slice(0, 500));
+console.log('HAS_VERIFY:', await page.evaluate(() => typeof window.__VERIFY__));
+console.log('LOGS:'); logs.slice(0, 20).forEach(l => console.log(' ', l));
+await browser.close();
