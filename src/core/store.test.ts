@@ -51,7 +51,7 @@ describe('多档案（一机多孩子）', () => {
   it('新建档案会切为当前档案，各档案进度与设置完全隔离', () => {
     const base = { ...defaultProgress(), level: 3, totalCorrect: 42 };
     saveProgress(base);
-    saveUser({ nickName: '大宝', role: 'wizard', sound: false, vibrate: true, timeLimit: true });
+    saveUser({ nickName: '大宝', role: 'wizard', sound: false, vibrate: true, timeLimit: true, fontScale: 'normal', highContrast: false });
 
     const second = createProfile('二宝');
     expect(second.name).toBe('二宝');
@@ -107,5 +107,24 @@ describe('多档案（一机多孩子）', () => {
   it('只剩一个档案时不允许删除', () => {
     deleteProfile('default');
     expect(listProfiles()).toHaveLength(1);
+  });
+
+  it('字号与高对比度：老用户存档缺字段时补默认，非法档位回退 normal', async () => {
+    const { defaultUser, normalizeFontScale, updateUser } = await import('./store');
+    expect(defaultUser().fontScale).toBe('normal');
+    expect(defaultUser().highContrast).toBe(false);
+    // 模拟老存档：只写旧字段
+    browserStorage.set(USER_KEY, JSON.stringify({ nickName: '老玩家', role: 'wizard', sound: false, vibrate: true, timeLimit: true }));
+    expect(loadUser().fontScale).toBe('normal');
+    expect(loadUser().highContrast).toBe(false);
+    expect(normalizeFontScale('large')).toBe('large');
+    expect(normalizeFontScale('xlarge')).toBe('xlarge');
+    expect(normalizeFontScale('huge')).toBe('normal');
+    expect(normalizeFontScale(undefined)).toBe('normal');
+    // 更新后持久化
+    updateUser({ fontScale: 'xlarge', highContrast: true });
+    const reloaded = loadUser();
+    expect(reloaded.fontScale).toBe('xlarge');
+    expect(reloaded.highContrast).toBe(true);
   });
 });

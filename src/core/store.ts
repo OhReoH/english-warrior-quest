@@ -61,12 +61,18 @@ export interface Progress {
   dailyTasks: Record<string, string[]>;
 }
 
+export type FontScale = 'normal' | 'large' | 'xlarge';
+
 export interface User {
   nickName: string;
   role: string;
   sound: boolean;
   vibrate: boolean;
   timeLimit: boolean;
+  /** 界面字号档位；老存档缺字段时由 readJson 补默认 normal */
+  fontScale: FontScale;
+  /** 高对比度模式（加深文字与边框），老存档缺字段补 false */
+  highContrast: boolean;
 }
 
 export const PROGRESS_KEY = 'english_warrior_progress_v1';
@@ -199,7 +205,12 @@ export function defaultProgress(): Progress {
 }
 
 export function defaultUser(): User {
-  return { nickName: '小玩家', role: 'wizard', sound: true, vibrate: true, timeLimit: true };
+  return { nickName: '小玩家', role: 'wizard', sound: true, vibrate: true, timeLimit: true, fontScale: 'normal', highContrast: false };
+}
+
+/** 非法/旧存档里的字号档位回退到 normal，避免 CSS 变量被污染 */
+export function normalizeFontScale(value: unknown): FontScale {
+  return value === 'large' || value === 'xlarge' ? value : 'normal';
 }
 
 function readJson<T>(key: string, fallback: T): T {

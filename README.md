@@ -2,6 +2,8 @@
 
 答对英语题、击败怪物、解锁角色的轻量网页闯关游戏。免费、开源、支持离线，打开浏览器即可玩。
 
+[![CI](https://github.com/OhReoH/english-warrior-quest/actions/workflows/ci.yml/badge.svg)](https://github.com/OhReoH/english-warrior-quest/actions/workflows/ci.yml)
+
 在线试玩：<https://english-warrior-quest.app.workbuddy.host/?sharecode=WDB3DQIYIQ>
 
 ## 玩法简介
@@ -14,17 +16,19 @@
 - **多档案**：最多 6 个独立存档，各自进度互不干扰，适合多个孩子共用一台设备。
 - **成就徽章**：11 枚可派生徽章（闯关、答题、连击、阅读、复习、连续打卡等），实时解锁提示。
 - **每日任务**：每天 3 个目标——答对 8 题（活力药水）、复习 5 道（守护盾牌）、读 1 篇（双倍能量），跨天自动重置。
-- **学习报告**：14 天答题趋势、当月打卡日历、错题分布、阅读 / 成就成长进度，全部从本地存档派生。
+- **口语跟读**：80 句标准发音（免费神经语音合成），开口跟读后按词级相似度打分（0–100 分 + 三星）；在线识别不可用时自动降级为本地录音回放自评，无需联网。
+- **学习报告**：14 天答题趋势、当月打卡日历、错题分布、阅读 / 成就成长进度，全部从本地存档派生；可一键导出 750×1200 分享图片或打印为 PDF。
 - **成绩记录**：最高关卡、最长连对、答对率、累计学习时长与最近战绩。数据只保存在本机浏览器，不上传服务器。
+- **无障碍**：标准 / 大 / 特大三档字号（全站实时生效）与高对比度模式，设置随档案独立保存。
 
 ## 快速开始
 
-需要 Node.js 18+。
+需要 Node.js 20.19+（Vite 7 要求，CI 使用 22）。
 
 ```bash
 npm install        # 若官方源连接不稳，可用 npm install --registry=https://registry.npmmirror.com
 npm run dev        # 本地开发，访问 http://127.0.0.1:5173
-npm test           # 单元测试（66 项）
+npm test           # 单元测试（78 项）
 npm run build      # 类型检查 + 生产构建，产物在 dist/
 npm run preview    # 预览生产构建
 ```

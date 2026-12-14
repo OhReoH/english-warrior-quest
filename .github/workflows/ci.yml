@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# 同一分支的新提交取消旧的进行中任务，节省 runner 时间
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: 类型检查 · 单测 · 构建
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: TypeScript 类型检查
+        run: npx tsc --noEmit
+
+      - name: 单元测试
+        run: npm test
+
+      - name: 构建完整版（含 3D）
+        run: npm run build
+
+      - name: 构建瘦包（2.5D-only）
+        run: |
+          VITE_NO_3D=1 npx vite build --outDir dist-slim
+          rm -rf dist-slim/models dist-slim/draco
+          du -sh dist-slim/
+
+      - name: 上传瘦包构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: english-warrior-slim
+          path: dist-slim/
+          retention-days: 14

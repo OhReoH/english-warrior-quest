@@ -3,7 +3,9 @@ import { GameAudio } from './audio';
 import { Battle, PLAYER_MAX_HP, WRONG_DAMAGE } from './core/battle';
 import { achievementStates, recordNewAchievements } from './core/achievements';
 import { claimDailyTask, dailyTaskStates } from './core/dailyTasks';
+import { pickSentence, scoreSpeech, SPEAKING_SENTENCES, type SpeakingSentence } from './core/speaking';
 import { monthCalendar, reportSummary, trendDays, weakTypes } from './core/report';
+import { drawReportCard } from './shareCard';
 import {
   getMonster, getRole, getRolesWithUnlock, getStage, getItem, ITEMS,
   cssColor, type Role, type Monster
@@ -16,7 +18,7 @@ import {
   loadProgress, loadUser, recordRun, resetProgress, saveProgress, unlockItem, updateUser,
   buildScoreBoard, browserStorage,
   listProfiles, activeProfileId, activeProfileName, createProfile, switchProfile,
-  renameProfile, deleteProfile
+  renameProfile, deleteProfile, normalizeFontScale, type FontScale
 } from './core/store';
 import {
   clearReview, daysLearnedTotal, findBankQuestion, MASTER_STAGE,
@@ -78,6 +80,14 @@ const app = document.querySelector<HTMLDivElement>('#app')!;
 const audio = new GameAudio();
 let progress = loadProgress();
 let user = loadUser();
+
+/** 把字号档位与高对比度设置写到 <html>，由 CSS 变量驱动全站样式。
+ *  必须在首次 render 前调用；切换档案后也要重新调用（设置随档案隔离）。 */
+function applyAccessibility(): void {
+  const root = document.documentElement;
+  root.dataset.fontScale = normalizeFontScale(user.fontScale);
+  root.dataset.highContrast = String(Boolean(user.highContrast));
+}
 let battle: Battle | null = null;
 let scene: BattleRenderer | null = null;
 let renderMode: RenderMode = loadRenderMode();
@@ -201,6 +211,13 @@ function renderHome(): void {
         <div class="hero-visual" style="--hero-color:${cssColor(role.color)};--hero-accent:${cssColor(role.accent)}">
           <img class="hero-figure" src="${heroImageName(role)}" alt="${escapeHtml(role.name)}" width="200" height="200" />
         </div>
+      </section>
+      <section class="card info-card">
+        <div>
+          <h2>${icon('speaker', 22, 'h-ic')}口语跟读</h2>
+          <p class="muted">听标准音，开口读一读，测测读得像不像</p>
+        </div>
+        <button class="btn small" data-nav="speaking">${icon('speaker', 16, 'btn-ic')}去练习</button>
       </section>
       <section class="card daily-card">
         <h2>${icon('flag', 22, 'h-ic')}今日任务</h2>
@@ -387,6 +404,17 @@ function renderSettings(): void {
         </div>
         ${listProfiles().length < 6 ? `<button class="btn small" id="profile-add">${icon('plus', 14, 'btn-ic')}新建档案</button>` : ''}
       </section>
+      <section class="card setting-row accessibility-row">
+        <div class="setting-title">${icon('book', 24, 'h-ic')}<span><strong>字体大小</strong><p class="muted">看不清题目时可调大，全站立即生效</p></span></div>
+        <div class="font-scale-group" role="group" aria-label="字体大小">
+          ${([['normal', '标准'], ['large', '大'], ['xlarge', '特大']] as Array<[FontScale, string]>).map(([key, label]) => `
+            <button class="font-scale-btn ${normalizeFontScale(user.fontScale) === key ? 'active' : ''}" data-font-scale="${key}" aria-pressed="${normalizeFontScale(user.fontScale) === key}">${label}</button>`).join('')}
+        </div>
+      </section>
+      <section class="card setting-row">
+        <div class="setting-title">${icon('star', 24, 'h-ic')}<span><strong>高对比度</strong><p class="muted">加深文字与边框，光线不足时更清楚</p></span></div>
+        <button class="toggle" data-toggle="highContrast" aria-pressed="${Boolean(user.highContrast)}">${user.highContrast ? '开启' : '关闭'}</button>
+      </section>
       ${NO_3D ? '' : `<section class="card setting-row">
         <div class="setting-title">${icon('cube', 24, 'h-ic')}<span><strong>画面模式</strong><p class="muted">3D 为真实模型；2.5D 为 Canvas 手绘分层。战斗中也可随时切换对比</p></span></div>
         <button class="toggle" data-toggle-render aria-pressed="${renderMode === '2.5d'}">${renderMode === '2.5d' ? '2.5D' : '3D'}</button>
@@ -400,11 +428,21 @@ function renderSettings(): void {
   bindNav();
   app.querySelectorAll<HTMLButtonElement>('[data-toggle]').forEach((button) => {
     button.addEventListener('click', () => {
-      const key = button.dataset.toggle as 'sound' | 'vibrate' | 'timeLimit';
+      const key = button.dataset.toggle as 'sound' | 'vibrate' | 'timeLimit' | 'highContrast';
       const next = !user[key];
       user = updateUser({ [key]: next });
       if (key === 'sound') audio.setEnabled(next);
+      if (key === 'highContrast') applyAccessibility();
       renderSettings();
+    });
+  });
+  app.querySelectorAll<HTMLButtonElement>('[data-font-scale]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const scale = normalizeFontScale(button.dataset.fontScale);
+      user = updateUser({ fontScale: scale });
+      applyAccessibility();
+      renderSettings();
+      toast(`字体：${scale === 'normal' ? '标准' : scale === 'large' ? '大' : '特大'}`);
     });
   });
   app.querySelector<HTMLButtonElement>('[data-toggle-render]')?.addEventListener('click', () => {
@@ -429,6 +467,7 @@ function renderSettings(): void {
       progress = loadProgress();
       user = loadUser();
       audio.setEnabled(user.sound);
+      applyAccessibility(); // 字号/对比度随档案隔离，切换后重新套用
       renderSettings(); // 先重渲染：toast 节点在 shell 内，必须在重渲染后再弹
       toast(`已切换到 ${activeProfileName()}`);
     });
@@ -440,6 +479,7 @@ function renderSettings(): void {
       const info = createProfile(name);
       progress = loadProgress();
       user = loadUser();
+      applyAccessibility();
       renderSettings();
       toast(`已创建档案「${info.name}」并切换过去`);
     } catch {
@@ -467,6 +507,7 @@ function renderSettings(): void {
       deleteProfile(id);
       progress = loadProgress();
       user = loadUser();
+      applyAccessibility();
       renderSettings();
       toast('档案已删除');
     });
@@ -511,6 +552,226 @@ function renderShop(): void {
 }
 
 /** 学习报告：从已有进度派生的可视化看板，不新增任何存档字段。 */
+/** 浏览器语音识别的最小接口声明（TS lib 未覆盖 webkit 前缀） */
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  start(): void;
+  stop(): void;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+}
+
+function renderSpeaking(): void {
+  let current: SpeakingSentence = pickSentence();
+  let recognition: SpeechRecognitionLike | null = null;
+  let recorder: MediaRecorder | null = null;
+  let chunks: Blob[] = [];
+  let lastAudioUrl: string | null = null;
+  /** 识别失败后切换到录音自评；换句时保留用户已选的通路 */
+  let mode: 'recognize' | 'record' = 'recognize';
+  let busy = false;
+  let recording = false;
+
+  const SR = (window as unknown as {
+    SpeechRecognition?: new () => SpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  }).SpeechRecognition ?? (window as unknown as {
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  }).webkitSpeechRecognition;
+
+  app.innerHTML = shell(`
+    <main class="screen speaking-screen">
+      <div class="page-head">
+        <h1>${icon('speaker', 22, 'h-ic')}口语跟读</h1>
+        <button class="btn small back-btn" data-nav="home">${icon('back', 15, 'btn-ic')}返回</button>
+      </div>
+      <p class="muted">先听标准发音，再自己读一遍。读得越像，星星越多！</p>
+      <section class="card speaking-card" id="speak-card">
+        <div class="speak-sentence" id="speak-text" lang="en">${escapeHtml(current.text)}</div>
+        <div class="speak-actions">
+          <button class="btn" id="speak-play">${icon('speaker', 18, 'btn-ic')}听标准音</button>
+          <button class="btn primary" id="speak-start">${icon('bubble', 18, 'btn-ic')}开始跟读</button>
+        </div>
+        <p class="speak-status muted" id="speak-status" role="status">准备好了吗？点「听标准音」先听一遍。</p>
+        <div class="speak-result" id="speak-result" hidden></div>
+        <div class="speak-foot">
+          <button class="btn small" id="speak-next">${icon('back', 15, 'btn-ic')}换一句</button>
+          <span class="muted" id="speak-count">第 1 / ${SPEAKING_SENTENCES.length} 句</span>
+        </div>
+      </section>
+      <p class="muted speak-tip">听不清或没有网络时会自动切到「录音自评」：录下自己的声音，和标准音对比。</p>
+    </main>`, 'home');
+  bindNav();
+
+  const textEl = document.querySelector<HTMLElement>('#speak-text')!;
+  const statusEl = document.querySelector<HTMLElement>('#speak-status')!;
+  const resultEl = document.querySelector<HTMLElement>('#speak-result')!;
+  const startBtn = document.querySelector<HTMLButtonElement>('#speak-start')!;
+  const countEl = document.querySelector<HTMLElement>('#speak-count')!;
+  let shownIndex = SPEAKING_SENTENCES.findIndex((s) => s.id === current.id) + 1;
+
+  function setStatus(msg: string): void { statusEl.textContent = msg; }
+  function setStartLabel(label: string): void {
+    startBtn.innerHTML = `${icon('bubble', 18, 'btn-ic')}${label}`;
+  }
+  function resetResult(): void { resultEl.hidden = true; resultEl.innerHTML = ''; }
+  function setBusy(value: boolean): void { busy = value; startBtn.disabled = value; }
+
+  function showResult(heard: string): void {
+    const r = scoreSpeech(current.text, heard);
+    const stars = '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars);
+    const missed = r.missed.length ? `<span class="speak-miss">漏读：${r.missed.map(escapeHtml).join(' · ')}</span>` : '';
+    const extra = r.extra.length ? `<span class="speak-extra">多读：${r.extra.map(escapeHtml).join(' · ')}</span>` : '';
+    resultEl.hidden = false;
+    resultEl.innerHTML = `
+      <div class="speak-stars" aria-label="${r.stars} 星">${stars}</div>
+      <strong>${r.score} 分</strong>
+      <div class="speak-words">${missed}${extra}</div>
+      <p class="muted">识别到：${escapeHtml(heard || '（没听清）')}</p>`;
+    setStatus(r.stars >= 3 ? '太棒了，读得非常像！' : r.stars >= 2 ? '不错，再试一次会更像！' : '别灰心，多听几遍再来！');
+  }
+
+  function stopAll(): void {
+    if (recognition) { try { recognition.stop(); } catch { /* ignore */ } recognition = null; }
+    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch { /* ignore */ } }
+    recording = false;
+    audio.stopQuestion();
+    if (lastAudioUrl) { URL.revokeObjectURL(lastAudioUrl); lastAudioUrl = null; }
+  }
+
+  function loadNext(): void {
+    stopAll();
+    setBusy(false);
+    current = pickSentence(current.id);
+    shownIndex = SPEAKING_SENTENCES.findIndex((s) => s.id === current.id) + 1;
+    textEl.textContent = current.text;
+    countEl.textContent = `第 ${shownIndex} / ${SPEAKING_SENTENCES.length} 句`;
+    setStartLabel('开始跟读');
+    resetResult();
+    setStatus('新句子来啦，先听一遍标准发音吧。');
+  }
+
+  function switchToRecord(msg: string): void {
+    mode = 'record';
+    recognition = null;
+    setBusy(false);
+    setStartLabel('录音自评');
+    setStatus(msg);
+  }
+
+  /** 录音自评降级通路：完全本地，不依赖网络识别 */
+  async function startRecording(): Promise<void> {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setStatus('这个浏览器不支持录音。可以大声跟读几遍，再点「换一句」继续。');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunks = [];
+      recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        recording = false;
+        setBusy(false);
+        setStartLabel('录完了，再录一次');
+        if (chunks.length) {
+          lastAudioUrl = URL.createObjectURL(new Blob(chunks, { type: recorder?.mimeType || 'audio/webm' }));
+          setStatus('录好了！点「播放我的录音」和标准音比一比。');
+          resultEl.hidden = false;
+          resultEl.innerHTML = `
+            <strong>录音自评</strong>
+            <p class="muted">先听标准音，再听自己的录音，看看像不像。</p>
+            <div class="speak-actions">
+              <button class="btn small" id="speak-play-mine">${icon('speaker', 15, 'btn-ic')}播放我的录音</button>
+              <button class="btn small primary" data-self-grade="3">读得很像</button>
+              <button class="btn small" data-self-grade="2">还可以</button>
+            </div>`;
+          document.querySelector('#speak-play-mine')?.addEventListener('click', () => {
+            if (lastAudioUrl) new Audio(lastAudioUrl).play().catch(() => undefined);
+          });
+          resultEl.querySelectorAll<HTMLButtonElement>('[data-self-grade]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const g = Number(b.dataset.selfGrade);
+              resultEl.innerHTML = `<div class="speak-stars">${'★'.repeat(g)}${'☆'.repeat(3 - g)}</div><strong>继续加油！</strong>`;
+              setStatus('自评完成，换一句再试试吧。');
+            });
+          });
+        } else {
+          setStatus('没录到声音，再试一次。');
+        }
+      };
+      recorder.start();
+      recording = true;
+      setBusy(false); // 录音时要允许再次点击停止
+      setStartLabel('停止录音');
+      setStatus('录音中，大声读出上面的句子！读完点「停止录音」。');
+    } catch {
+      setBusy(false);
+      setStatus('无法使用麦克风。可以大声跟读几遍，再点「换一句」继续。');
+    }
+  }
+
+  function startRecognition(): void {
+    setStatus('在听你读… 读完停顿一下。');
+    setBusy(true);
+    setStartLabel('正在听…');
+    try {
+      const r = new SR!();
+      recognition = r;
+      r.lang = 'en-US';
+      r.interimResults = false;
+      r.maxAlternatives = 1;
+      r.onresult = (e) => {
+        const heard = e.results[0]?.[0]?.transcript ?? '';
+        showResult(heard);
+      };
+      r.onerror = (e) => {
+        const msg = e.error === 'not-allowed' ? '麦克风权限被拒绝' :
+                    e.error === 'network' ? '语音识别服务连不上' :
+                    e.error === 'no-speech' ? '没有听到声音' : '识别失败';
+        switchToRecord(`${msg}，已切换到「录音自评」方式。`);
+      };
+      r.onend = () => {
+        recognition = null;
+        // 识别失败时 onerror 已切到录音模式，onend 随后触发，不能覆盖降级后的标签
+        if (mode === 'recognize') {
+          setBusy(false);
+          setStartLabel('再读一次');
+        }
+      };
+      r.start();
+    } catch {
+      switchToRecord('无法启动语音识别，已切换到「录音自评」。');
+    }
+  }
+
+  /** 单一入口处理器：根据当前状态分派，避免 onclick 与 addEventListener 双重触发 */
+  function onStartClick(): void {
+    if (recording) {
+      if (recorder && recorder.state === 'recording') recorder.stop();
+      return;
+    }
+    if (busy) return;
+    if (mode === 'record') void startRecording();
+    else if (SR) startRecognition();
+    else { switchToRecord('这个浏览器不支持在线语音识别，已切换到「录音自评」。'); void startRecording(); }
+  }
+
+  document.querySelector('#speak-play')?.addEventListener('click', () => {
+    audio.playQuestion(current.audio);
+    setStatus('仔细听，注意每个单词的发音。');
+  });
+  startBtn.addEventListener('click', onStartClick);
+  document.querySelector('#speak-next')?.addEventListener('click', loadNext);
+  // 离开页面时停止录音/识别，避免后台占用麦克风
+  app.querySelectorAll<HTMLButtonElement>('[data-nav]').forEach((b) => {
+    b.addEventListener('click', stopAll);
+  });
+}
 function renderReport(): void {
   const summary = reportSummary(progress);
   const trend = trendDays(progress, 14);
@@ -599,8 +860,35 @@ function renderReport(): void {
           <span class="weak-count">${summary.badgeCount}/${summary.badgeTotal}</span>
         </div>
       </section>
+
+      <section class="card export-card">
+        <h2>${icon('star', 20, 'h-ic')}分享进步</h2>
+        <p class="muted">把这份学习报告保存成图片，发给家人朋友看看吧</p>
+        <div class="speak-actions">
+          <button class="btn primary" id="export-image">${icon('plus', 17, 'btn-ic')}保存为图片</button>
+          <button class="btn" id="export-print">${icon('book', 17, 'btn-ic')}打印 / 存 PDF</button>
+        </div>
+        <p class="muted" id="export-status" role="status"></p>
+      </section>
     </main>`, 'ranking');
   bindNav();
+  document.querySelector('#export-image')?.addEventListener('click', () => {
+    const status = document.querySelector<HTMLElement>('#export-status');
+    if (status) status.textContent = '正在生成图片…';
+    try {
+      const dataUrl = drawReportCard(summary, trend);
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = `英语勇士学习报告-${new Date().toISOString().slice(0, 10)}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      if (status) status.textContent = '图片已保存，可以分享啦！';
+    } catch {
+      if (status) status.textContent = '生成图片失败，请换用「打印 / 存 PDF」。';
+    }
+  });
+  document.querySelector('#export-print')?.addEventListener('click', () => window.print());
 }
 
 function renderScores(): void {
@@ -1397,6 +1685,7 @@ function bindNav(): void {
       else if (target === 'scores') renderScores();
       else if (target === 'report') renderReport();
       else if (target === 'review') renderReview();
+      else if (target === 'speaking') renderSpeaking();
       else goHome();
     });
   });
@@ -1420,6 +1709,7 @@ window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 audio.setEnabled(user.sound);
 // 老存档里早已达成的徽章先静默记录，避免一进游戏就弹一串提示
 syncAchievements(true);
+applyAccessibility();
 renderHome();
 prefetchAssets();
 

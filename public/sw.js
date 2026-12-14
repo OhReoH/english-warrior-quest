@@ -15,8 +15,9 @@
  *   v9：多档案 + 成就徽章（新增 pen/plus/flame/flag 四个蜡笔图标）
  *   v10：题库扩容到 1000 题、阅读 40 篇 + 每日任务系统
  *   v11：学习报告看板（答题趋势 / 打卡日历 / 错题分布）
+ *   v12：口语跟读（识别打分 + 录音自评降级）/ 报告导出分享图 / 字号无障碍
  */
-const CACHE = 'english-warrior-v11';
+const CACHE = 'english-warrior-v12';
 const RUNTIME_PREFIXES = ['/models/', '/audios/', '/draco/', '/assets/', '/characters/', '/backgrounds/'];
 
 self.addEventListener('install', () => {
