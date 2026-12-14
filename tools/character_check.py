@@ -55,7 +55,7 @@ with sync_playwright() as p:
     # 1. 角色/怪物贴图本身可加载、非空（同源 fetch 更稳，还能拿到字节长度）
     chars = sorted((ROOT / "public" / "characters").glob("*.png"))
     names = [c.name for c in chars if c.name != "index.html"]
-    check("char_files_40", len(names) == 40, f"{len(names)} files")
+    check("char_files_48", len(names) == 48, f"{len(names)} files")
     imgs = page.evaluate("""async (names) => {
       const out = [];
       for (const n of names) {
@@ -106,7 +106,7 @@ with sync_playwright() as p:
     page.evaluate('document.querySelector(`.tabbar-item[data-nav="roles"]`).click()')
     page.wait_for_timeout(600)
     srcs = page.evaluate("() => [...document.querySelectorAll('.role-card img')].map(i => i.getAttribute('src'))")
-    check("roles_use_char_images", len(srcs) == 16 and all(s.startswith('/characters/hero-') for s in srcs),
+    check("roles_use_char_images", len(srcs) == 20 and all(s.startswith('/characters/hero-') for s in srcs),
           f"{len(srcs)} cards")
 
     # 3. 强制 2.5D → 进战斗 → 确认画布上出现了贴图像素（非纯矢量回退）
