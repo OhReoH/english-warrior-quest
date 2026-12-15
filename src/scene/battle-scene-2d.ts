@@ -1,4 +1,4 @@
-import type { Monster, Role } from '../core/data';
+import type { Monster, Role, MonsterShape } from '../core/data';
 import { cssColor } from '../core/data';
 import { characterBBox, heroImageName, loadCharacterImage, monsterImageName } from './character-images';
 
@@ -8,6 +8,17 @@ type AnimKind = 'idle' | 'attack' | 'hit';
 
 interface Anim {
   kind: AnimKind;
+  start: number;
+}
+
+/** 角色表情状态：不同的战斗场景下的面部表情 */
+type Expression = 'neutral' | 'happy' | 'attack' | 'surprised' | 'sad' | 'excited' | 'determined' | 'angry' | 'dizzy';
+
+/** 表情状态机：from → to 之间在 EXPRESSION_TRANSITION_MS 内平滑切换。 */
+interface ExpressionState {
+  from: Expression;
+  to: Expression;
+  /** 切换起始时间戳（performance.now()） */
   start: number;
 }
 
@@ -38,6 +49,104 @@ interface Celebration {
   seed: number;
 }
 
+/** 表情过渡时间常量 */
+const EXPRESSION_TRANSITION_MS = 150; // 表情切换动画时长
+
+/** 一次性表情：显示一段时间后自动回落到 determined（勇士）或 neutral（怪物）。 */
+const TRANSIENT_EXPRESSIONS: ReadonlySet<Expression> = new Set<Expression>(['attack', 'surprised', 'dizzy']);
+/** 一次性表情的停留时长（毫秒） */
+const TRANSIENT_HOLD_MS = 900;
+
+/** 攻击强度：普通攻击与暴击在表情、震屏、弧线上都不同。 */
+type AttackPower = 'normal' | 'crit';
+
+/**
+ * 面部表情参数集：所有表情都折算成一组可插值的数值，
+ * 表情切换动画 = 两组参数随过渡进度线性混合，实现平滑形变而非硬切。
+ */
+interface FaceParams {
+  /** 整体眼睛大小倍率 */
+  eyeScale: number;
+  /** 睁眼程度：<1 眯眼笑，1 正常，>1 瞪大 */
+  eyeOpen: number;
+  /** 瞳孔朝对手方向偏移量（像素） */
+  pupilShift: number;
+  /** 眼睑/怒目倾斜（正值 = 生气的斜眼） */
+  browAngle: number;
+  /** 嘴角弧度：-1 大哭，0 平，1 大笑 */
+  mouthCurve: number;
+  /** 张嘴程度 0-1 */
+  mouthOpen: number;
+  /** 眼中高光强度 0-1 */
+  glow: number;
+  /** 愤怒红瞳强度 0-1 */
+  redness: number;
+  /** 晕眩（蚊香眼）强度 0-1 */
+  dizzy: number;
+  /** 汗滴强度 0-1 */
+  sweat: number;
+}
+
+/** 每种表情的基准参数。 */
+const FACE_TABLE: Record<Expression, FaceParams> = {
+  neutral:    { eyeScale: 1.00, eyeOpen: 1.00, pupilShift: 0.0, browAngle:  0.00, mouthCurve:  0.30, mouthOpen: 0.10, glow: 0.20, redness: 0.0, dizzy: 0, sweat: 0 },
+  happy:      { eyeScale: 1.05, eyeOpen: 0.55, pupilShift: 0.0, browAngle: -0.10, mouthCurve:  1.00, mouthOpen: 0.50, glow: 0.50, redness: 0.1, dizzy: 0, sweat: 0 },
+  excited:    { eyeScale: 1.15, eyeOpen: 1.10, pupilShift: 0.5, browAngle: -0.15, mouthCurve:  1.00, mouthOpen: 0.80, glow: 0.90, redness: 0.1, dizzy: 0, sweat: 0 },
+  determined: { eyeScale: 1.05, eyeOpen: 0.85, pupilShift: 1.5, browAngle:  0.20, mouthCurve: -0.20, mouthOpen: 0.10, glow: 0.40, redness: 0.2, dizzy: 0, sweat: 0 },
+  attack:     { eyeScale: 1.20, eyeOpen: 0.90, pupilShift: 2.5, browAngle:  0.35, mouthCurve: -0.40, mouthOpen: 0.70, glow: 0.80, redness: 0.6, dizzy: 0, sweat: 0 },
+  angry:      { eyeScale: 1.35, eyeOpen: 0.80, pupilShift: 3.0, browAngle:  0.50, mouthCurve: -0.80, mouthOpen: 1.00, glow: 1.00, redness: 1.0, dizzy: 0, sweat: 0.3 },
+  surprised:  { eyeScale: 1.25, eyeOpen: 1.40, pupilShift: 3.5, browAngle: -0.25, mouthCurve:  0.00, mouthOpen: 1.00, glow: 0.70, redness: 0.0, dizzy: 0, sweat: 0.8 },
+  dizzy:      { eyeScale: 1.10, eyeOpen: 1.10, pupilShift: 0.0, browAngle:  0.00, mouthCurve: -0.50, mouthOpen: 0.40, glow: 0.30, redness: 0.2, dizzy: 1, sweat: 1 },
+  sad:        { eyeScale: 0.95, eyeOpen: 0.60, pupilShift: 0.0, browAngle: -0.35, mouthCurve: -1.00, mouthOpen: 0.10, glow: 0.20, redness: 0.0, dizzy: 0, sweat: 0.4 }
+};
+
+const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
+
+/** 五官锚点：每类角色（勇士 / 怪物）面部位置与基础尺寸不同，形状规则共用。 */
+interface FaceAnchor {
+  nearX: number;
+  nearY: number;
+  nearRx: number;
+  nearRy: number;
+  farX: number;
+  farY: number;
+  farRx: number;
+  farRy: number;
+  mouthX: number;
+  mouthY: number;
+  mouthR: number;
+  sweatX: number;
+  sweatY: number;
+  browY: number;
+}
+
+/** 两个十六进制颜色按 t 线性混合，用于瞳孔从墨色渐变为怒气红。 */
+function mixColor(a: string, b: string, t: number): string {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = (sh: number): number => (pa >> sh) & 255;
+  const rh = (sh: number): number => (pb >> sh) & 255;
+  const m = (sh: number): number => Math.round(lerp(ch(sh), rh(sh), Math.max(0, Math.min(1, t))));
+  return `rgb(${m(16)},${m(8)},${m(0)})`;
+}
+
+/** 两组表情参数按进度 k（0→1）插值，缓动用 easeOutCubic 让切换有弹性。 */
+function mixFace(a: FaceParams, b: FaceParams, k: number): FaceParams {
+  const e = 1 - Math.pow(1 - k, 3);
+  return {
+    eyeScale: lerp(a.eyeScale, b.eyeScale, e),
+    eyeOpen: lerp(a.eyeOpen, b.eyeOpen, e),
+    pupilShift: lerp(a.pupilShift, b.pupilShift, e),
+    browAngle: lerp(a.browAngle, b.browAngle, e),
+    mouthCurve: lerp(a.mouthCurve, b.mouthCurve, e),
+    mouthOpen: lerp(a.mouthOpen, b.mouthOpen, e),
+    glow: lerp(a.glow, b.glow, e),
+    redness: lerp(a.redness, b.redness, e),
+    dizzy: lerp(a.dizzy, b.dizzy, e),
+    sweat: lerp(a.sweat, b.sweat, e)
+  };
+}
+
 interface Fighter {
   kind: Side;
   role: Role | null;
@@ -47,6 +156,8 @@ interface Fighter {
   /** 角色贴图；未加载完成或加载失败时为 null，回退到矢量绘制。 */
   img: HTMLImageElement | null;
   imgSrc: string;
+  /** 当前表情状态，支持平滑过渡动画。 */
+  expression: ExpressionState;
 }
 
 const ATTACK_MS = 420;
@@ -100,8 +211,8 @@ export class BattleScene2D {
   private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
   private readonly resizeObserver: ResizeObserver;
-  private readonly hero: Fighter = { kind: 'hero', role: null, monster: null, anim: { kind: 'idle', start: 0 }, blink: 0, img: null, imgSrc: '' };
-  private readonly monster: Fighter = { kind: 'monster', role: null, monster: null, anim: { kind: 'idle', start: 0 }, blink: 0, img: null, imgSrc: '' };
+  private readonly hero: Fighter = { kind: 'hero', role: null, monster: null, anim: { kind: 'idle', start: 0 }, blink: 0, img: null, imgSrc: '', expression: { from: 'neutral', to: 'neutral', start: 0 } };
+  private readonly monster: Fighter = { kind: 'monster', role: null, monster: null, anim: { kind: 'idle', start: 0 }, blink: 0, img: null, imgSrc: '', expression: { from: 'neutral', to: 'neutral', start: 0 } };
   private width = 800;
   private height = 400;
   private dpr = 1;
@@ -113,6 +224,9 @@ export class BattleScene2D {
   private celebration: Celebration | null = null;
   private shakeUntil = 0;
   private shakeAmp = 0;
+  /** 攻击时的屏幕震动效果 */
+  private attackShakeUntil = 0;
+  private attackShakeAmp = 0;
   private lastFrame = 0;
   private fpsSkip = 0;
   private readonly startedAt = performance.now();
@@ -172,23 +286,84 @@ export class BattleScene2D {
     });
   }
 
-  heroAttack(): void {
-    this.hero.anim = { kind: 'attack', start: performance.now() };
+  /**
+   * 设置角色表情（带 150ms 平滑过渡）。一次性表情（attack/surprised/dizzy）
+   * 会在停留 TRANSIENT_HOLD_MS 后自动回落到 determined（勇士）或 neutral（怪物）。
+   */
+  private setExpression(f: Fighter, to: Expression, now: number): void {
+    if (f.expression.to === to && now - f.expression.start < EXPRESSION_TRANSITION_MS) return;
+    // 过渡未完成时，从当前插值表情继续，避免表情跳变
+    f.expression = { from: f.expression.to, to, start: now };
   }
 
-  monsterAttack(): void {
-    this.monster.anim = { kind: 'attack', start: performance.now() };
+  /**
+   * 计算某角色当前帧应显示的表情：
+   * 处于过渡期则做 from → to 的贝塞尔缓动（此处只返回目标，插值在绘制层用 mix 完成），
+   * 过渡完成且是一次性表情且停留超时，则回落到常态表情。
+   */
+  private resolveExpression(f: Fighter, now: number): Expression {
+    const st = f.expression;
+    if (now - st.start >= EXPRESSION_TRANSITION_MS) {
+      // 过渡完成，st.from 可以推进为 st.to
+      if (st.from !== st.to) st.from = st.to;
+      // 一次性表情超时回落
+      if (TRANSIENT_EXPRESSIONS.has(st.to) && now - st.start >= TRANSIENT_HOLD_MS) {
+        const base: Expression = f.kind === 'hero' ? 'determined' : 'neutral';
+        st.to = base;
+        st.start = now;
+        return base;
+      }
+      return st.to;
+    }
+    return st.to;
+  }
+
+  /** 当前表情的过渡进度 0→1（用于绘制层的插值混合）。 */
+  private expressionBlend(f: Fighter, now: number): number {
+    const k = (now - f.expression.start) / EXPRESSION_TRANSITION_MS;
+    return Math.max(0, Math.min(1, k));
+  }
+
+  heroAttack(power: AttackPower = 'normal'): void {
+    const now = performance.now();
+    this.hero.anim = { kind: 'attack', start: now };
+    this.setExpression(this.hero, power === 'crit' ? 'angry' : 'attack', now);
+    // 暴击攻击的蓄力表情切换更快、震屏更猛
+    if (power === 'crit') {
+      this.hero.expression.start = now - EXPRESSION_TRANSITION_MS * 0.5; // 过渡提前完成一半
+      this.attackShakeUntil = now + 220;
+      this.attackShakeAmp = 6.5;
+    } else {
+      this.attackShakeUntil = now + 120;
+      this.attackShakeAmp = 4;
+    }
+  }
+
+  monsterAttack(power: AttackPower = 'normal'): void {
+    const now = performance.now();
+    this.monster.anim = { kind: 'attack', start: now };
+    this.setExpression(this.monster, power === 'crit' ? 'angry' : 'attack', now);
+    if (power === 'crit') {
+      this.monster.expression.start = now - EXPRESSION_TRANSITION_MS * 0.5;
+      this.attackShakeUntil = now + 220;
+      this.attackShakeAmp = 6.5;
+    } else {
+      this.attackShakeUntil = now + 120;
+      this.attackShakeAmp = 4;
+    }
   }
 
   /**
    * 受击反馈。除原有的受击闪白外，额外生成一整套蜡笔风打击特效：
    * 冲击环、碎屑、集中线、伤害数字，并让画面轻微震动。
+   * 表情按强度区分：普通受击 → surprised（惊讶瞪眼），暴击受击 → dizzy（晕头转向）。
    */
   hit(side: Side, opts?: { crit?: boolean; damage?: number }): void {
     const fighter = side === 'hero' ? this.hero : this.monster;
     const now = performance.now();
     fighter.anim = { kind: 'hit', start: now };
     const crit = Boolean(opts?.crit);
+    this.setExpression(fighter, crit ? 'dizzy' : 'surprised', now);
     this.impacts.push({
       side,
       start: now,
@@ -203,8 +378,20 @@ export class BattleScene2D {
 
   /** 胜利庆祝：怪物淡出缩小消失 + 纸屑飘落，勇士小幅跳跃欢呼。 */
   celebrate(): void {
-    this.celebration = { start: performance.now(), seed: (this.impactSeq++ * 2654435761) % 4294967296 };
-    this.hero.anim = { kind: 'attack', start: performance.now() };
+    const now = performance.now();
+    this.celebration = { start: now, seed: (this.impactSeq++ * 2654435761) % 4294967296 };
+    this.hero.anim = { kind: 'attack', start: now };
+    this.setExpression(this.hero, 'excited', now);
+  }
+
+  /** 失败动画：角色低头沮丧，背景变暗，飘落碎屑。 */
+  defeat(): void {
+    const now = performance.now();
+    this.hero.anim = { kind: 'hit', start: now };
+    this.setExpression(this.hero, 'sad', now);
+    this.setExpression(this.monster, 'happy', now);
+    this.shakeUntil = now + 300;
+    this.shakeAmp = 8;
   }
 
   dispose(): void {
@@ -252,6 +439,17 @@ export class BattleScene2D {
       shakeX = Math.sin(now / 18) * amp;
       shakeY = Math.cos(now / 13) * amp * 0.6;
       ctx.translate(shakeX, shakeY);
+    }
+
+    // 攻击震屏：更激进的屏幕震动效果
+    let attackShakeX = 0;
+    let attackShakeY = 0;
+    if (now < this.attackShakeUntil) {
+      const k = (this.attackShakeUntil - now) / 120;
+      const amp = this.attackShakeAmp * Math.sin(Math.PI * k);
+      attackShakeX = Math.sin(now / 10) * amp;
+      attackShakeY = Math.cos(now / 7) * amp * 0.5;
+      ctx.translate(attackShakeX, attackShakeY);
     }
 
     this.drawSky(w, h);
@@ -465,6 +663,12 @@ export class BattleScene2D {
     let lean = 0;
     let flash = 0;
 
+    // 表情状态机：过渡期内做 from→to 参数插值，动画结束后一次性表情自动回落
+    this.resolveExpression(f, now);
+    const st = f.expression;
+    const blend = this.expressionBlend(f, now);
+    const face = mixFace(FACE_TABLE[st.from], FACE_TABLE[st.to], blend);
+
     if (f.anim.kind === 'attack' && elapsed < ATTACK_MS / 1000) {
       const p = elapsed / (ATTACK_MS / 1000);
       const lunge = Math.sin(p * Math.PI);
@@ -478,7 +682,24 @@ export class BattleScene2D {
     }
 
     const bob = Math.sin(t * 2.2 + (f.kind === 'hero' ? 0 : 1.3)) * 2.6 * unit;
-    const scale = 1 + Math.sin(t * 2.2 + (f.kind === 'hero' ? 0 : 1.3)) * 0.012;
+    let dynScale = 1 + Math.sin(t * 2.2 + (f.kind === 'hero' ? 0 : 1.3)) * 0.012;
+
+    // Dynamic scaling for combat states
+    if (f.anim.kind === 'attack' && elapsed < ATTACK_MS / 1000) {
+      const p = elapsed / (ATTACK_MS / 1000);
+      // Character expands during attack charge
+      dynScale = dynScale * (1 + Math.sin(p * Math.PI) * 0.08);
+    } else if (f.anim.kind === 'hit' && elapsed < HIT_MS / 1000) {
+      const p = elapsed / (HIT_MS / 1000);
+      // Character shrinks and pulses during hit
+      dynScale = dynScale * (1 - Math.sin(p * Math.PI) * 0.15);
+    }
+
+    // 晕眩表情带轻微站立摇晃
+    if (face.dizzy > 0.05) {
+      lean += Math.sin(now / 90) * 0.06 * face.dizzy;
+    }
+
     const blink = Math.sin(t * 1.7 + (f.kind === 'hero' ? 0.4 : 2)) > 0.985;
 
     ctx.save();
@@ -486,10 +707,10 @@ export class BattleScene2D {
     ctx.rotate(lean);
     // 矢量角色水平略压缩以形成 3/4 侧身体型透视；贴图本身已有造型，不再压缩
     const squash = f.img ? 1 : 0.9;
-    ctx.scale(facing * unit * scale * squash, unit * scale);
+    ctx.scale(facing * unit * dynScale * squash, unit * dynScale);
 
-    if (f.kind === 'hero' && f.role) this.drawBody(f, t, blink, flash);
-    if (f.kind === 'monster' && f.monster) this.drawBody(f, t, blink, flash);
+    if (f.kind === 'hero' && f.role) this.drawBody(f, face, st, blend, t, blink, flash);
+    if (f.kind === 'monster' && f.monster) this.drawBody(f, face, st, blend, t, blink, flash);
 
     ctx.restore();
 
@@ -502,8 +723,20 @@ export class BattleScene2D {
     }
   }
 
-  /** 优先画角色贴图；贴图缺失或加载失败时回退到矢量绘制。 */
-  private drawBody(f: Fighter, t: number, blink: boolean, flash: number): void {
+  /**
+   * 优先画角色贴图；贴图缺失或加载失败时回退到矢量绘制。
+   * 贴图本身不能变形，所以在贴图上叠画表情符号（怒气十字、汗滴、晕圈），
+   * 叠画强度同样走插值，因此表情切换时符号也是渐显渐隐的。
+   */
+  private drawBody(
+    f: Fighter,
+    face: FaceParams,
+    st: ExpressionState,
+    blend: number,
+    t: number,
+    blink: boolean,
+    flash: number
+  ): void {
     const ctx = this.ctx;
     if (f.img) {
       const box = characterBBox(f.img);
@@ -519,15 +752,113 @@ export class BattleScene2D {
         ctx.fill();
         ctx.globalAlpha = 1;
       }
-      void t;
+      // 贴图模式：用蜡笔风情绪符号表达表情（怒气/汗滴/晕圈/斗志）
+      this.drawMoodMarks(ctx, face, targetH, f.kind, t);
+      void blink;
+      void st;
+      void blend;
       return;
     }
-    if (f.kind === 'hero' && f.role) this.drawHero(f.role, t, blink, flash);
-    if (f.kind === 'monster' && f.monster) this.drawMonster(f.monster, t, blink, flash);
+    if (f.kind === 'hero' && f.role) this.drawHero(f.role, face, t, blink, flash);
+    if (f.kind === 'monster' && f.monster) this.drawMonster(f.monster, face, t, blink, flash);
+  }
+
+  /**
+   * 蜡笔风情绪符号（贴图模式的替代表情）：
+   * 怒气 = 额头十字青筋；惊讶 = 侧边汗滴；晕眩 = 头顶旋转圈；进攻/兴奋 = 眼部斗志火花。
+   * 全部按 face 的数值强度渐显，切换时不会硬跳。
+   */
+  private drawMoodMarks(ctx: CanvasRenderingContext2D, face: FaceParams, targetH: number, kind: Side, t: number): void {
+    const topY = -targetH + 14;
+    const ink = CRAYON_INK;
+
+    // 怒气十字青筋
+    if (face.redness > 0.25) {
+      const a = Math.min(1, (face.redness - 0.25) / 0.75);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = '#c8452f';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      const cx = -18;
+      const cy = topY + 10;
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, cy - 5); ctx.lineTo(cx - 1.5, cy - 1.5);
+      ctx.moveTo(cx + 5, cy - 5); ctx.lineTo(cx + 1.5, cy - 1.5);
+      ctx.moveTo(cx - 5, cy + 5); ctx.lineTo(cx - 1.5, cy + 1.5);
+      ctx.moveTo(cx + 5, cy + 5); ctx.lineTo(cx + 1.5, cy + 1.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 汗滴
+    if (face.sweat > 0.2) {
+      const a = Math.min(1, (face.sweat - 0.2) / 0.8);
+      ctx.save();
+      ctx.globalAlpha = a * 0.9;
+      ctx.fillStyle = '#9ed3f0';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4;
+      const sx = kind === 'hero' ? 26 : -28;
+      const sy = topY + 22 + Math.sin(t * 6) * 1.5;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 7);
+      ctx.quadraticCurveTo(sx + 5, sy, sx, sy + 4);
+      ctx.quadraticCurveTo(sx - 5, sy, sx, sy - 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 晕眩旋转圈
+    if (face.dizzy > 0.2) {
+      const a = Math.min(1, (face.dizzy - 0.2) / 0.8);
+      ctx.save();
+      ctx.globalAlpha = a * 0.85;
+      ctx.strokeStyle = '#7f9cf5';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      const cx = 0;
+      const cy = topY - 2;
+      const spin = t * 4;
+      ctx.beginPath();
+      for (let i = 0; i <= 26; i++) {
+        const th = spin + i * 0.55;
+        const r = 2 + i * 0.62;
+        const px = cx + Math.cos(th) * r;
+        const py = cy + Math.sin(th) * r * 0.45;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 斗志火花（攻击/兴奋）
+    if (face.glow > 0.55) {
+      const a = Math.min(1, (face.glow - 0.55) / 0.45);
+      ctx.save();
+      ctx.globalAlpha = a * 0.85;
+      ctx.strokeStyle = '#ffe9a8';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      const cx = kind === 'hero' ? 30 : -32;
+      const cy = topY + 30;
+      for (let i = 0; i < 3; i++) {
+        const ang = -0.9 + i * 0.55 + Math.sin(t * 7 + i) * 0.08;
+        const r0 = 4 + Math.sin(t * 9 + i * 2) * 1.5;
+        const r1 = r0 + 8;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+        ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   /** 勇士：Q 版卡通造型，3/4 侧身靠五官偏移与单侧高光表现。 */
-  private drawHero(role: Role, t: number, blink: boolean, flash: number): void {
+  private drawHero(role: Role, face: FaceParams, t: number, blink: boolean, flash: number): void {
     const ctx = this.ctx;
     const body = cssColor(role.color);
     const accent = cssColor(role.accent);
@@ -611,23 +942,21 @@ export class BattleScene2D {
     ctx.beginPath();
     ctx.moveTo(22, -111); ctx.lineTo(29, -106); ctx.lineTo(21, -102); ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#26324a';
-    if (blink) {
-      ctx.fillRect(6, -116, 10, 2);
-      ctx.fillRect(-8, -116, 8, 2);
-    } else {
-      ellipse(ctx, 11, -114, 4, 5); ctx.fill();
-      ellipse(ctx, -5, -114, 2.5, 4.2); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ellipse(ctx, 12, -116, 1.4, 1.8); ctx.fill();
-    }
+
+    // 腮红先画，免得盖住嘴
     ctx.fillStyle = '#e79a8a';
     ellipse(ctx, 7, -104, 4, 2.5); ctx.fill();
-    ctx.strokeStyle = '#a85e4e';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(9, -105, 5, 0.25, 1.1); ctx.stroke();
 
-    this.drawHeroHeadgear(role, t);
+    // 参数化面部：眼/嘴/眉/汗滴全部按插值后的 FaceParams 绘制，表情切换即形变
+    this.paintFace(face, {
+      nearX: 11, nearY: -114, nearRx: 4.2, nearRy: 5.2,
+      farX: -5, farY: -114, farRx: 2.8, farRy: 4.4,
+      mouthX: 8, mouthY: -99, mouthR: 6.5,
+      sweatX: 26, sweatY: -128,
+      browY: -121
+    }, blink, t, 'hero');
+
+    this.drawHeroHeadgear(role, face, t);
 
     if (flash > 0) {
       ctx.globalAlpha = flash;
@@ -637,8 +966,161 @@ export class BattleScene2D {
     }
   }
 
+  /**
+   * 参数化五官绘制（勇士与怪物共用）。
+   * 所有形状都由 FaceParams 的连续数值生成，因此表情切换动画表现为平滑形变：
+   * 眼睛大小/睁合、瞳孔位移与红瞳、眉毛倾角、嘴角弧度与张口、汗滴、晕眩蚊香眼。
+   */
+  private paintFace(
+    face: FaceParams,
+    a: FaceAnchor,
+    blink: boolean,
+    t: number,
+    kind: Side
+  ): void {
+    const ctx = this.ctx;
+    const ink = '#26324a';
+    const eyeK = face.eyeScale;
+    const openK = face.eyeOpen;
+    // 局部 +x 在勇士与怪物两侧都指向对手（怪物整体经 facing=-1 镜像），故瞳孔恒向 +x
+    void kind;
+    const dir = 1;
+
+    // 眨眼：闭眼横线，表情过渡期间若正好眨眼则以眨眼为准
+    if (blink && face.dizzy < 0.5) {
+      ctx.fillStyle = ink;
+      ctx.fillRect(a.nearX - a.nearRx, a.nearY, a.nearRx * 2, 2);
+      ctx.fillRect(a.farX - a.farRx, a.farY, a.farRx * 2, 2);
+      return;
+    }
+
+    // 1) 眼白：睁眼程度 >1 瞪大、<1 眯起
+    const nearRy = a.nearRy * eyeK * openK;
+    const farRy = a.farRy * eyeK * openK;
+    const nearRx = a.nearRx * eyeK;
+    const farRx = a.farRx * eyeK;
+
+    // 晕眩：正常眼与蚊香眼按 dizzy 强度叠化
+    ctx.save();
+    ctx.globalAlpha = 1 - face.dizzy * 0.85;
+    ctx.fillStyle = '#fff';
+    ellipse(ctx, a.nearX, a.nearY, nearRx, nearRy); ctx.fill();
+    ellipse(ctx, a.farX, a.farY, farRx, farRy); ctx.fill();
+    ctx.restore();
+
+    // 2) 瞳孔：向对手方向偏移，颜色按 redness 从墨色过渡到红
+    const pupilColor = mixColor(ink, '#d23b28', face.redness);
+    const pupilRy = Math.max(1.2, nearRy * 0.62);
+    ctx.fillStyle = pupilColor;
+    ellipse(ctx, a.nearX + dir * face.pupilShift, a.nearY, Math.max(1.2, nearRx * 0.6), pupilRy); ctx.fill();
+    ellipse(ctx, a.farX + dir * face.pupilShift * 0.7, a.farY, Math.max(1, farRx * 0.6), Math.max(1, farRy * 0.6)); ctx.fill();
+
+    // 3) 眼中高光（斗志/兴奋）
+    if (face.glow > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = face.glow;
+      ctx.fillStyle = '#fff8dc';
+      ellipse(ctx, a.nearX + dir * face.pupilShift + 1.4, a.nearY - nearRy * 0.45, 1.5, 1.9); ctx.fill();
+      ctx.restore();
+    }
+
+    // 4) 眉毛：browAngle 正值为怒目（内侧压低），负值为担忧/沮丧（外侧压低）
+    if (Math.abs(face.browAngle) > 0.04) {
+      ctx.save();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      const half = nearRx * 1.35;
+      const slant = face.browAngle * nearRx * 1.1;
+      // 近眉：朝对手一侧
+      ctx.beginPath();
+      ctx.moveTo(a.nearX - half, a.browY - slant);
+      ctx.lineTo(a.nearX + half, a.browY + slant * 0.35);
+      ctx.stroke();
+      // 远眉
+      ctx.beginPath();
+      ctx.moveTo(a.farX - half * 0.8, a.browY + slant * 0.15);
+      ctx.lineTo(a.farX + half * 0.8, a.browY + slant * 0.6);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5) 嘴：mouthCurve 控制嘴角上下（二次曲线的控制点），mouthOpen 叠加张口
+    ctx.save();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.9;
+    ctx.lineCap = 'round';
+    const mr = a.mouthR;
+    const ctrlY = a.mouthY + face.mouthCurve * mr * 1.15;
+    if (face.mouthOpen > 0.12) {
+      // 张口：先填一个椭圆（惊讶/O 形嘴或怒吼）
+      const oy = a.mouthY + 1 + face.mouthOpen * mr * 0.5;
+      const orx = mr * (0.42 + face.mouthOpen * 0.28);
+      const ory = mr * (0.2 + face.mouthOpen * 0.62);
+      ctx.fillStyle = mixColor('#7c3a2e', '#3a1512', face.redness);
+      ellipse(ctx, a.mouthX, oy, orx, ory); ctx.fill();
+      ctx.stroke();
+      // 张口时嘴角两端仍连上下唇线
+      ctx.beginPath();
+      ctx.moveTo(a.mouthX - orx, oy - 1);
+      ctx.quadraticCurveTo(a.mouthX, ctrlY - ory * 0.6, a.mouthX + orx, oy - 1);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(a.mouthX - mr, a.mouthY);
+      ctx.quadraticCurveTo(a.mouthX, ctrlY, a.mouthX + mr, a.mouthY);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 6) 晕眩蚊香眼（dizzy 强度叠化）
+    if (face.dizzy > 0.04) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, face.dizzy);
+      ctx.strokeStyle = '#5a6b8c';
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = 'round';
+      const spin = t * 5;
+      const eyes: Array<[number, number, number, number]> = [
+        [a.nearX, a.nearY, nearRx, nearRy],
+        [a.farX, a.farY, farRx, farRy]
+      ];
+      for (let idx = 0; idx < eyes.length; idx++) {
+        const [ex, ey, rx, ry] = eyes[idx];
+        ctx.beginPath();
+        for (let i = 0; i <= 18; i++) {
+          const th = spin + idx * Math.PI + i * 0.72;
+          const r = 0.8 + i * (rx / 12);
+          const px = ex + Math.cos(th) * r;
+          const py = ey + Math.sin(th) * r * (ry / rx);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 7) 汗滴：紧张/惊讶强度
+    if (face.sweat > 0.08) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, face.sweat);
+      ctx.fillStyle = '#9ed3f0';
+      ctx.strokeStyle = '#5a6b8c';
+      ctx.lineWidth = 1.2;
+      const wob = Math.sin(t * 7) * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(a.sweatX, a.sweatY - 6 + wob);
+      ctx.quadraticCurveTo(a.sweatX + 4.4, a.sweatY + wob, a.sweatX, a.sweatY + 4 + wob);
+      ctx.quadraticCurveTo(a.sweatX - 4.4, a.sweatY + wob, a.sweatX, a.sweatY - 6 + wob);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   /** 按角色 id 画不同头饰，呼应 3D 版里的 8 个英雄。 */
-  private drawHeroHeadgear(role: Role, t: number): void {
+  private drawHeroHeadgear(role: Role, face: FaceParams, t: number): void {
     const ctx = this.ctx;
     const accent = cssColor(role.accent);
     switch (role.id) {
@@ -724,7 +1206,7 @@ export class BattleScene2D {
   }
 
   /** 怪物：按 shape 画轮廓差异，朝向与勇士相反（面向对手）。 */
-  private drawMonster(m: Monster, t: number, blink: boolean, flash: number): void {
+  private drawMonster(m: Monster, face: FaceParams, t: number, blink: boolean, flash: number): void {
     const ctx = this.ctx;
     const body = cssColor(m.color);
     const accent = cssColor(m.accent);
@@ -797,24 +1279,28 @@ export class BattleScene2D {
     ctx.fillStyle = shade(accent, 0.12);
     ellipse(ctx, 0, -62, w * 0.58, 30); ctx.fill();
 
-    // 眼睛：局部 +x 是朝向勇士的一侧，近眼大、远眼小
-    ctx.fillStyle = '#fff';
-    if (blink) {
-      ctx.fillRect(-10, -94, 10, 3);
-      ctx.fillRect(10, -94, 10, 3);
-    } else {
-      ellipse(ctx, -5, -94, 7, 9); ctx.fill();
-      ellipse(ctx, 16, -94, 9, 11); ctx.fill();
-      ctx.fillStyle = '#20263a';
-      ellipse(ctx, -7, -93, 3, 4.5); ctx.fill();
-      ellipse(ctx, 19, -93, 4, 5); ctx.fill();
-    }
+    // 参数化面部：怪物与勇士共用同一套插值五官（局部 +x 即朝向对手的一侧）
+    const eyeTop = m.shape === 'tall' ? -104 : -94;
+    this.paintFace(face, {
+      nearX: 16, nearY: eyeTop, nearRx: 9, nearRy: 11,
+      farX: -5, farY: eyeTop, farRx: 7, farRy: 9,
+      mouthX: 5, mouthY: -76, mouthR: 9,
+      sweatX: -28, sweatY: eyeTop - 22,
+      browY: eyeTop - 12
+    }, blink, t, 'monster');
 
-    // 嘴 / 牙（偏向朝向侧）
-    ctx.strokeStyle = '#20263a'; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.arc(5, -76, 9, 0.15, 1.15); ctx.stroke();
+    // 獠牙：受嘴部张开程度影响，张口越大露得越多
+    const fangShow = 0.5 + face.mouthOpen * 0.5;
     ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.moveTo(-2, -76); ctx.lineTo(3, -68); ctx.lineTo(6, -76); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#20263a';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-2, -76);
+    ctx.lineTo(3, -68 - fangShow * 3);
+    ctx.lineTo(6, -76);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
 
     ctx.restore();
 
