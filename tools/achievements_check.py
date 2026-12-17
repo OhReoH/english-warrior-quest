@@ -10,6 +10,7 @@
 import json
 import os
 import sys
+from datetime import date
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4177"
 os.environ.setdefault("NO_PROXY", "127.0.0.1,localhost")  # 沙箱代理会劫持 127.0.0.1
@@ -37,6 +38,7 @@ SEEDED = {
     "unlocked": ["hint"],
     "inventory": {"hint": 2, "shield": 0, "double": 0, "heal": 0, "translate": 0},
     "readArticles": ["hint"],
+    "itemDay": date.today().isoformat(),
     "runs": [],
     "review": [],
     "daily": {},

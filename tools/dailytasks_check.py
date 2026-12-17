@@ -61,6 +61,7 @@ def seed(page, daily, daily_tasks=None, inventory=None):
             unlocked: ['hint'],
             inventory: payload.inventory,
             readArticles: ['hint'], runs: [], review: [],
+            itemDay: key,
             daily: { [key]: payload.daily },
             achievements: [],
             dailyTasks: payload.dailyTasks

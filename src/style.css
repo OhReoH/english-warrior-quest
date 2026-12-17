@@ -755,3 +755,22 @@ p { margin: 0 0 10px; line-height: 1.65; }
 }
 .font-scale-btn.active { border-color: var(--primary); background: #eef5ff; color: var(--primary-dark); font-weight: 700; }
 .font-scale-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* 百宝箱：词汇测试 / 单位对照 / 数字表 / 动词表 / 口语短句 / 俚语词典 */
+.toolbox-card { cursor: pointer; }
+.toolbox-table { width: 100%; border-collapse: collapse; font-size: calc(0.875 * var(--fs-base)); }
+.toolbox-table th, .toolbox-table td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+.toolbox-table th { color: var(--muted); font-weight: 600; }
+.toolbox-table tr:last-child td { border-bottom: none; }
+.number-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.number-chip {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 6px 10px; border-radius: 10px; background: #f4f8ff;
+  font-size: calc(0.875 * var(--fs-base));
+}
+.number-chip strong { color: var(--primary-dark); }
+.tip-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: calc(0.875 * var(--fs-base)); line-height: 1.6; }
+.phrase-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.phrase-card { display: grid; gap: 4px; text-align: left; }
+.phrase-card strong { font-size: calc(1 * var(--fs-base)); color: var(--primary-dark); }
+.phrase-card span { font-size: calc(0.875 * var(--fs-base)); }

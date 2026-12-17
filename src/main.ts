@@ -13,7 +13,12 @@ import {
 import { icon, ITEM_ICON, type IconName } from './icons';
 import { addPlaytime, getPlaytimeStatus } from './core/playtime';
 import readingsData from './core/readings.json';
-import type { Question } from './core/questions';
+import {
+  buildLevelQuestions, estimateVocab, IRREGULAR_VERBS, NUMBER_TABLE, NUMBER_TIPS,
+  ORAL_PHRASES, UNIT_GROUPS, VOCAB_LEVELS, VOCAB_PASS_MIN,
+  type VocabQuestion
+} from './core/toolbox';
+import { BANK, type Question } from './core/questions';
 import {
   loadProgress, loadUser, recordRun, resetProgress, saveProgress, unlockItem, updateUser,
   buildScoreBoard, browserStorage,
@@ -257,6 +262,13 @@ function renderHome(): void {
                   : `<span class="daily-progress">${task.value}/${task.def.goal}</span>`}
             </div>`).join('')}
         </div>
+      </section>
+      <section class="card info-card">
+        <div>
+          <h2>${icon('cube', 22, 'h-ic')}百宝箱</h2>
+          <p class="muted">词汇量测试 · 单位对照 · 数字读法 · 动词表 · 常用口语</p>
+        </div>
+        <button class="btn small" data-nav="toolbox">${icon('cube', 16, 'btn-ic')}打开百宝箱</button>
       </section>
       <section class="card info-card">
         <div>
@@ -533,6 +545,206 @@ function renderSettings(): void {
       toast('档案已删除');
     });
   });
+}
+
+/** 百宝箱：主页入口的实用工具集合（词汇量测试 / 单位对照 / 数字表 / 动词表 / 常用口语 / 俚语词典）。 */
+const TOOLBOX_ENTRIES: Array<{ id: string; name: string; desc: string; icon: IconName }> = [
+  { id: 'vocab', name: '词汇量测试', desc: '分级抽样测一测你的词汇量', icon: 'magnifier' },
+  { id: 'units', name: '单位中英文对照', desc: '英尺、加仑、英里…和公制换算', icon: 'cube' },
+  { id: 'numbers', name: '数字读法表', desc: '1–100 万英文怎么写、怎么读', icon: 'chart' },
+  { id: 'verbs', name: '不规则动词表', desc: '原形、过去式、过去分词一表看清', icon: 'bolt' },
+  { id: 'phrases', name: '常用口语短句', desc: '老外每天挂嘴边的 20 句', icon: 'bubble' },
+  { id: 'slangdict', name: '俚语小词典', desc: '闯关里学过的俚语随时查', icon: 'book' }
+];
+
+function renderToolbox(): void {
+  app.innerHTML = shell(`
+    <main class="screen">
+      <div class="page-head">
+        <h1>${icon('cube', 24, 'h-ic')}百宝箱</h1>
+        <button class="btn small back-btn" data-nav="home">${icon('back', 15, 'btn-ic')}返回</button>
+      </div>
+      <p class="muted">闯关之外的实用小工具，边玩边查。</p>
+      <div class="item-grid">
+        ${TOOLBOX_ENTRIES.map((entry) => `
+          <button class="card item-card toolbox-card" data-toolbox="${entry.id}">
+            <span class="item-emblem">${icon(entry.icon, 30)}</span>
+            <strong>${escapeHtml(entry.name)}</strong>
+            <span class="muted">${escapeHtml(entry.desc)}</span>
+          </button>`).join('')}
+      </div>
+    </main>`, 'home');
+  bindNav();
+  app.querySelectorAll<HTMLButtonElement>('[data-toolbox]').forEach((button) => {
+    button.addEventListener('click', () => renderToolboxEntry(button.dataset.toolbox ?? ''));
+  });
+}
+
+function toolboxShell(title: string, body: string): void {
+  app.innerHTML = shell(`
+    <main class="screen">
+      <div class="page-head">
+        <h1>${escapeHtml(title)}</h1>
+        <button class="btn small back-btn" data-nav="toolbox">${icon('back', 15, 'btn-ic')}百宝箱</button>
+      </div>
+      ${body}
+    </main>`, 'home');
+  bindNav();
+}
+
+function renderToolboxEntry(id: string): void {
+  if (id === 'vocab') startVocabTest();
+  else if (id === 'units') renderUnitsTool();
+  else if (id === 'numbers') renderNumbersTool();
+  else if (id === 'verbs') renderVerbsTool();
+  else if (id === 'phrases') renderPhrasesTool();
+  else if (id === 'slangdict') renderSlangDict();
+  else renderToolbox();
+}
+
+/** 词汇量测试：逐级抽样，答对 4/5 进下一级；中途可在任意一步结束拿到估算值。 */
+function startVocabTest(): void {
+  let levelIndex = 0;
+  let questions: VocabQuestion[] = [];
+  let index = 0;
+  let correct = 0;
+  let answered = 0;
+
+  const renderQuestion = (): void => {
+    if (index >= questions.length) {
+      const passed = correct >= VOCAB_PASS_MIN;
+      if (passed && levelIndex + 1 < VOCAB_LEVELS.length) {
+        levelIndex += 1;
+        questions = buildLevelQuestions(levelIndex);
+        index = 0;
+        correct = 0;
+        toolboxShell('词汇量测试', `
+          <div class="result-banner">「${escapeHtml(VOCAB_LEVELS[levelIndex - 1].name)}」通过！进入「${escapeHtml(VOCAB_LEVELS[levelIndex].name)}」</div>
+          <div id="vocab-body"></div>`);
+        renderQuestion();
+        return;
+      }
+      const estimate = estimateVocab(passed ? levelIndex + 1 : levelIndex, passed ? 0 : correct);
+      const totalAnswered = answered;
+      toolboxShell('词汇量测试 · 结果', `
+        <div class="result-banner"><strong>${escapeHtml(estimate.verdict)}</strong><br>
+          估算词汇量约 <strong>${estimate.estimate}</strong> 词（测试 ${totalAnswered} 题，走到「${escapeHtml(VOCAB_LEVELS[levelIndex].name)}」）<br>
+          <span class="muted">估算仅供参考，不是证书；词汇量 = 认识 + 会用，闯关答题本身也在涨。</span></div>
+        <div class="actions">
+          <button class="btn primary" id="vocab-retry">${icon('magnifier', 20, 'btn-ic')}再测一次</button>
+          <button class="btn" data-nav="toolbox">回百宝箱</button>
+        </div>`);
+      bindNav();
+      document.querySelector('#vocab-retry')?.addEventListener('click', startVocabTest);
+      return;
+    }
+    const q = questions[index];
+    const body = document.querySelector<HTMLElement>('#vocab-body');
+    if (!body) return;
+    body.innerHTML = `
+      <p class="muted">第 ${levelIndex + 1} 级「${escapeHtml(VOCAB_LEVELS[levelIndex].name)}」 · 第 ${index + 1}/${questions.length} 题 · 已答对 ${correct}</p>
+      <p class="question-label"><strong>${escapeHtml(q.word)}</strong> 是什么意思？</p>
+      <div class="options">
+        ${q.options.map((option, i) => `<button class="option" data-vocab-answer="${i}">${escapeHtml(option)}</button>`).join('')}
+      </div>
+      <div class="actions"><button class="btn small" id="vocab-stop">结束测试</button></div>`;
+    body.querySelectorAll<HTMLButtonElement>('[data-vocab-answer]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (Number(button.dataset.vocabAnswer) === q.answer) correct += 1;
+        answered += 1;
+        index += 1;
+        renderQuestion();
+      });
+    });
+    document.querySelector('#vocab-stop')?.addEventListener('click', () => {
+      const estimate = estimateVocab(levelIndex, correct);
+      toolboxShell('词汇量测试 · 结果', `
+        <div class="result-banner">测试提前结束。<br>
+          估算词汇量约 <strong>${estimate.estimate}</strong> 词（测试 ${answered} 题，停在「${escapeHtml(VOCAB_LEVELS[levelIndex].name)}」）<br>
+          <span class="muted">${escapeHtml(estimate.verdict)}</span></div>
+        <div class="actions">
+          <button class="btn primary" id="vocab-retry">${icon('magnifier', 20, 'btn-ic')}再测一次</button>
+          <button class="btn" data-nav="toolbox">回百宝箱</button>
+        </div>`);
+      bindNav();
+      document.querySelector('#vocab-retry')?.addEventListener('click', startVocabTest);
+    });
+  };
+
+  questions = buildLevelQuestions(0);
+  toolboxShell('词汇量测试', `
+    <p class="muted">共 ${VOCAB_LEVELS.length} 级，每级 5 题：${VOCAB_LEVELS.map((lv) => lv.name).join(' → ')}。每级答对 ${VOCAB_PASS_MIN} 题就进入下一级。</p>
+    <div id="vocab-body"></div>`);
+  renderQuestion();
+}
+
+function renderUnitsTool(): void {
+  toolboxShell('单位中英文对照', `
+    <p class="muted">美国、英国日常用的单位和中国公制单位的对照与换算。</p>
+    ${UNIT_GROUPS.map((group) => `
+      <section class="card">
+        <h2>${escapeHtml(group.group)}</h2>
+        <table class="toolbox-table">
+          <thead><tr><th>英文</th><th>中文</th><th>换算 / 说明</th></tr></thead>
+          <tbody>
+            ${group.rows.map((row) => `<tr><td><strong>${escapeHtml(row[0])}</strong></td><td>${escapeHtml(row[1])}</td><td>${escapeHtml(row[2])}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </section>`).join('')}`);
+}
+
+function renderNumbersTool(): void {
+  toolboxShell('数字读法表', `
+    <section class="card">
+      <div class="number-grid">
+        ${NUMBER_TABLE.map((row) => `<span class="number-chip"><strong>${escapeHtml(row[0])}</strong> ${escapeHtml(row[1])}</span>`).join('')}
+      </div>
+    </section>
+    <section class="card">
+      <h2>读数小窍门</h2>
+      <ul class="tip-list">${NUMBER_TIPS.map((tip) => `<li>${escapeHtml(tip)}</li>`).join('')}</ul>
+    </section>`);
+}
+
+function renderVerbsTool(): void {
+  toolboxShell('不规则动词表', `
+    <p class="muted">一般过去时与现在完成时都要用到的动词三态表。</p>
+    <section class="card">
+      <table class="toolbox-table">
+        <thead><tr><th>原形</th><th>过去式</th><th>过去分词</th><th>意思</th></tr></thead>
+        <tbody>
+          ${IRREGULAR_VERBS.map((row) => `<tr><td><strong>${escapeHtml(row[0])}</strong></td><td>${escapeHtml(row[1])}</td><td>${escapeHtml(row[2])}</td><td>${escapeHtml(row[3])}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </section>`);
+}
+
+function renderPhrasesTool(): void {
+  toolboxShell('常用口语短句', `
+    <p class="muted">母语者日常高频说法，学会立刻能用。</p>
+    <div class="phrase-list">
+      ${ORAL_PHRASES.map((row) => `
+        <section class="card phrase-card">
+          <strong>${escapeHtml(row[0])}</strong>
+          <span>${escapeHtml(row[1])}</span>
+          <span class="muted">${escapeHtml(row[2])}</span>
+        </section>`).join('')}
+    </div>`);
+}
+
+/** 俚语词典：直接读题库里的 slang 题，按学习顺序列原文 + 中文 + 提示。 */
+function renderSlangDict(): void {
+  const slang = BANK.slang ?? [];
+  toolboxShell('俚语小词典', `
+    <p class="muted">闯关「俚语小达人」和综合关卡出现过的俚语都在这里，共 ${slang.length} 条。</p>
+    <div class="phrase-list">
+      ${slang.map((q) => `
+        <section class="card phrase-card">
+          <strong>${escapeHtml(q.prompt.replace(' 是什么意思？', ''))}</strong>
+          <span>${escapeHtml(q.options[q.answer])}</span>
+          <span class="muted">${escapeHtml(q.hint)}</span>
+        </section>`).join('')}
+    </div>`);
 }
 
 function renderShop(): void {
@@ -1743,6 +1955,7 @@ function bindNav(): void {
       else if (target === 'report') renderReport();
       else if (target === 'review') renderReview();
       else if (target === 'speaking') renderSpeaking();
+      else if (target === 'toolbox') renderToolbox();
       else goHome();
     });
   });

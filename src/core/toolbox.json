@@ -1,0 +1,130 @@
+{
+  "vocabLevels": [
+    {
+      "name": "入门",
+      "words": [
+        ["apple", "苹果"], ["book", "书"], ["cat", "猫"], ["dog", "狗"], ["egg", "鸡蛋"],
+        ["fish", "鱼"], ["girl", "女孩"], ["house", "房子"], ["ice", "冰"], ["juice", "果汁"],
+        ["kite", "风筝"], ["lake", "湖"], ["milk", "牛奶"], ["nose", "鼻子"], ["orange", "橙子"],
+        ["park", "公园"], ["queen", "女王"], ["rain", "雨"], ["sun", "太阳"], ["tree", "树"]
+      ]
+    },
+    {
+      "name": "基础",
+      "words": [
+        ["bridge", "桥"], ["cloud", "云"], ["door", "门"], ["engine", "发动机"], ["forest", "森林"],
+        ["garden", "花园"], ["hammer", "锤子"], ["island", "岛屿"], ["jacket", "夹克"], ["kettle", "水壶"],
+        ["lantern", "灯笼"], ["market", "市场"], ["needle", "针"], ["orchard", "果园"], ["pillow", "枕头"],
+        ["quilt", "被子"], ["river", "河流"], ["station", "车站"], ["ticket", "票"], ["window", "窗户"]
+      ]
+    },
+    {
+      "name": "进阶",
+      "words": [
+        ["ancient", "古代的"], ["balance", "平衡"], ["curious", "好奇的"], ["dangerous", "危险的"], ["exciting", "令人兴奋的"],
+        ["furniture", "家具"], ["gentle", "温柔的"], ["horizon", "地平线"], ["innocent", "天真无邪的"], ["journey", "旅程"],
+        ["knowledge", "知识"], ["librarian", "图书馆管理员"], ["mountain", "高山"], ["necessary", "必要的"], ["ordinary", "普通的"],
+        ["passenger", "乘客"], ["question", "问题"], ["research", "研究"], ["society", "社会"], ["treasure", "宝藏"]
+      ]
+    },
+    {
+      "name": "高阶",
+      "words": [
+        ["abandon", "放弃"], ["brilliant", "才华出众的"], ["circumstance", "情况、境遇"], ["determine", "决定、确定"],         ["enthusiasm", "热情"],
+        ["frequently", "频繁地"], ["gratitude", "感激"], ["hesitate", "犹豫"], ["inevitable", "不可避免的"], ["justice", "公正"],
+        ["magnificent", "壮丽的"], ["negotiate", "谈判、协商"], ["opportunity", "机会"], ["peculiar", "古怪的"], ["reluctant", "不情愿的"],
+        ["significant", "重要的"], ["temporary", "暂时的"], ["unique", "独一无二的"], ["vocabulary", "词汇"], ["widespread", "广泛的"]
+      ]
+    },
+    {
+      "name": "挑战",
+      "words": [
+        ["ambiguous", "模棱两可的"], ["benevolent", "仁慈的"], ["coincidence", "巧合"], ["dilemma", "进退两难"], ["eloquent", "雄辩的"],
+        ["frugal", "节俭的"], ["gregarious", "爱交际的"], ["hypothesis", "假设"], ["intriguing", "引人入胜的"], ["meticulous", "一丝不苟的"],
+        ["notorious", "臭名昭著的"], ["obstacle", "障碍"], ["pragmatic", "务实的"], ["resilient", "坚韧的"], ["skeptical", "怀疑的"],
+        ["tenacious", "不屈不挠的"], ["versatile", "多才多艺的"], ["wholesome", "有益身心健康的"], ["zealous", "热心的"], ["linger", "逗留、徘徊"]
+      ]
+    }
+  ],
+  "units": [
+    { "group": "长度", "rows": [
+      ["inch", "英寸", "2.54 厘米"], ["foot / feet", "英尺", "30.48 厘米"], ["yard", "码", "0.9144 米"],
+      ["mile", "英里", "1.609 公里"], ["millimeter", "毫米", "毫米"], ["centimeter", "厘米", "厘米"]
+    ]},
+    { "group": "重量", "rows": [
+      ["ounce", "盎司", "28.35 克"], ["pound", "磅", "0.4536 公斤"], ["ton (US)", "短吨", "907 公斤"],
+      ["gram", "克", "克"], ["kilogram", "千克", "公斤"]
+    ]},
+    { "group": "容积", "rows": [
+      ["teaspoon", "茶匙", "约 5 毫升"], ["tablespoon", "汤匙", "约 15 毫升"],
+      ["cup", "杯", "约 240 毫升"], ["pint", "品脱", "约 473 毫升"],
+      ["quart", "夸脱", "约 0.95 升"], ["gallon", "加仑", "约 3.79 升"], ["liter", "升", "升"]
+    ]},
+    { "group": "温度", "rows": [
+      ["°F", "华氏度", "℃ = (℉ − 32) × 5/9"], ["°C", "摄氏度", "℉ = ℃ × 9/5 + 32"],
+      ["boiling", "沸点", "水在 212°F 沸腾"], ["freezing", "冰点", "水在 32°F 结冰"]
+    ]},
+    { "group": "面积与速度", "rows": [
+      ["square meter", "平方米", "面积单位"], ["acre", "英亩", "约 4047 平方米"],
+      ["mph", "英里/小时", "车速常用，1 mph ≈ 1.61 km/h"], ["knot", "节", "航海航空速度，1 节 ≈ 1.85 km/h"]
+    ]},
+    { "group": "货币与生活", "rows": [
+      ["dollar", "美元", "$，美国、加拿大等通用"], ["cent", "美分", "1 美元 = 100 美分"],
+      ["euro", "欧元", "€"], ["pound sterling", "英镑", "£"],
+      ["dozen", "一打", "12 个"], ["pair", "一双/一对", "2 个"]
+    ]}
+  ],
+  "numbers": [
+    ["1", "one"], ["2", "two"], ["3", "three"], ["4", "four"], ["5", "five"],
+    ["6", "six"], ["7", "seven"], ["8", "eight"], ["9", "nine"], ["10", "ten"],
+    ["11", "eleven"], ["12", "twelve"], ["13", "thirteen"], ["14", "fourteen"], ["15", "fifteen"],
+    ["16", "sixteen"], ["17", "seventeen"], ["18", "eighteen"], ["19", "nineteen"], ["20", "twenty"],
+    ["30", "thirty"], ["40", "forty"], ["50", "fifty"], ["60", "sixty"], ["70", "seventy"],
+    ["80", "eighty"], ["90", "ninety"], ["100", "one hundred"], ["1,000", "one thousand"],
+    ["1,000,000", "one million"]
+  ],
+  "numberTips": [
+    "几十加几用连字符：35 = thirty-five，101 = one hundred and one。",
+    "读年份：1998 读 nineteen ninety-eight；2005 读 two thousand and five。",
+    "读时间：7:30 可说 seven thirty 或 half past seven；8:15 可说 eight fifteen 或 a quarter past eight。",
+    "分数：1/2 = a half，1/4 = a quarter，3/4 = three quarters。",
+    "价格：$4.50 读 four dollars (and) fifty cents。",
+    "电话号码一位一位读，007 读 double-oh seven 或 zero zero seven。"
+  ],
+  "verbs": [
+    ["be", "was / were", "been", "是"], ["do", "did", "done", "做"], ["go", "went", "gone", "去"],
+    ["come", "came", "come", "来"], ["see", "saw", "seen", "看见"], ["take", "took", "taken", "拿"],
+    ["make", "made", "made", "制作"], ["get", "got", "got", "得到"], ["give", "gave", "given", "给"],
+    ["eat", "ate", "eaten", "吃"], ["drink", "drank", "drunk", "喝"], ["run", "ran", "run", "跑"],
+    ["walk", "walked", "walked", "走（规则）"], ["write", "wrote", "written", "写"], ["read", "read", "read", "读（读音变化）"],
+    ["speak", "spoke", "spoken", "说"], ["sing", "sang", "sung", "唱"], ["swim", "swam", "swum", "游泳"],
+    ["buy", "bought", "bought", "买"], ["bring", "brought", "brought", "带来"], ["think", "thought", "thought", "想"],
+    ["know", "knew", "known", "知道"], ["draw", "drew", "drawn", "画"], ["drive", "drove", "driven", "开车"],
+    ["ride", "rode", "ridden", "骑"], ["break", "broke", "broken", "打碎"], ["choose", "chose", "chosen", "选择"],
+    ["feel", "felt", "felt", "感觉"], ["find", "found", "found", "找到"], ["tell", "told", "told", "告诉"],
+    ["say", "said", "said", "说"], ["have", "had", "had", "有"], ["put", "put", "put", "放（不变）"],
+    ["let", "let", "let", "让（不变）"], ["cut", "cut", "cut", "切（不变）"]
+  ],
+  "phrases": [
+    ["How's it going?", "最近怎么样？", "比 How are you 更口语"],
+    ["I'm good.", "我挺好的", "回答问候的常用说法"],
+    ["No worries.", "没关系、别在意", "澳洲英语尤其常用"],
+    ["My pleasure.", "不客气", "帮了忙之后的礼貌回答"],
+    ["I'm hanging out with friends.", "我在和朋友闲聚", "hang out = 闲逛、小聚"],
+    ["Let's grab a coffee.", "我们去喝杯咖啡吧", "grab = 快速来一份"],
+    ["I'm swamped.", "我忙得不可开交", "swamped 像被 swamp 淹没"],
+    ["It slipped my mind.", "我给忘了", " slipped 溜走＝忘了"],
+    ["I'll ping you.", "我回头联系你", "ping = 发个消息"],
+    ["That sounds awesome!", "听起来太棒了！", "awesome = 极好"],
+    ["I'm beat.", "我累垮了", "比 tired 更口语"],
+    ["What's up?", "怎么了？/ 有什么事？", "朋友间打招呼"],
+    ["Take it easy.", "放轻松 / 再见", "既能安慰也能道别"],
+    ["You got it.", "明白了 / 没问题", "爽快答应"],
+    ["Fingers crossed!", "希望好运！", "手指交叉祈愿好运"],
+    ["I'm all set.", "我准备好了 / 我够了", "点餐、出发前都能用"],
+    ["Long story short...", "长话短说……", "讲故事前的常用引子"],
+    ["No big deal.", "没什么大不了的", "轻描淡写"],
+    ["I messed up.", "我搞砸了", "mess up = 弄糟"],
+    ["Keep me posted.", "有进展随时告诉我", "post = 更新消息"]
+  ]
+}

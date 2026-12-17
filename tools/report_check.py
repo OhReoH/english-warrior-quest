@@ -62,6 +62,7 @@ with sync_playwright() as p:
           const data = {
             level: 7, bestLevel: 9, totalCorrect: 106, totalWrong: 34,
             unlocked: ['hint','heal'], inventory: {hint:2, shield:1, double:0, heal:3, translate:0},
+            itemDay: day,
             readArticles: [readId], runs: [],
             review: [
               {id: vowelId, stage:0, wrongCount:2, correctCount:0, lastWrongAt:now, dueAt:now},

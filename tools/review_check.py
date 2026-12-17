@@ -55,6 +55,7 @@ def main() -> int:
         "unlocked": ["hint"],
         "inventory": {"hint": 3, "shield": 0, "double": 0, "heal": 0, "translate": 0},
         "readArticles": ["r-hint"],
+        "itemDay": day_key(0),  # 道具当天有效：存档标记为今天，避免加载时库存被清零
         "runs": [],
         "review": [
             {"id": due0, "stage": 0, "wrongCount": 2, "correctCount": 0,
