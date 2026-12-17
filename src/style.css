@@ -321,8 +321,8 @@ p { margin: 0 0 10px; line-height: 1.65; }
   background: #f7f9fc; text-align: center;
   opacity: 0.72;
 }
-.badge .badge-ic .ic { filter: grayscale(0.85); }
-.badge.unlocked .badge-ic .ic { filter: none; }
+.badge .medal-ic .ic { filter: grayscale(0.85); }
+.badge.unlocked .medal-ic .ic { filter: none; }
 .badge strong { font-size: calc(0.8125 * var(--fs-base)); }
 .badge .badge-progress { font-size: calc(0.75 * var(--fs-base)); color: var(--muted); }
 .badge.unlocked {
@@ -330,6 +330,36 @@ p { margin: 0 0 10px; line-height: 1.65; }
   background: #fffaf0; box-shadow: 0 0 0 2px rgba(242, 207, 131, 0.25);
 }
 .badge.unlocked strong { color: var(--primary-dark); }
+
+/* 圆形奖牌：蜡笔双色圆牌 + 虚线内圈 + 底部缎带。未解锁为灰牌，解锁后上蜡笔黄。 */
+.badge { padding-bottom: 22px; --medal-color: #cfd8e3; }
+.badge.unlocked { --medal-color: var(--ic-mustard); }
+.medal {
+  position: relative; width: 62px; height: 62px; margin-top: 2px;
+  /* 手画的圆不正：四角半径略有差异 */
+  border-radius: 50% 48% 52% 50% / 49% 51% 49% 52%;
+  border: 3px solid var(--medal-color);
+  background: radial-gradient(circle at 38% 34%, #fffdf6 0 24%, transparent 60%), var(--medal-color);
+  box-shadow: inset 0 0 0 1px rgba(79, 76, 46, 0.18);
+  display: flex; align-items: center; justify-content: center;
+}
+.medal .medal-ring {
+  position: absolute; inset: 6px;
+  border-radius: 52% 48% 50% 50% / 50% 49% 52% 49%;
+  border: 2px dashed rgba(79, 76, 46, 0.35);
+}
+.medal .medal-ic { position: relative; z-index: 1; display: flex; }
+.medal .medal-ribbon {
+  position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%);
+  width: 46px; height: 13px; opacity: 0.85;
+  background:
+    linear-gradient(105deg, transparent 0 40%, var(--medal-color) 40% 54%, transparent 54%),
+    linear-gradient(-105deg, transparent 0 40%, var(--medal-color) 40% 54%, transparent 54%);
+}
+
+/* 两行折叠：截断隐藏 + 展开按钮 */
+.collapsed-hidden { display: none !important; }
+.collapse-toggle { justify-self: center; }
 
 /* 今日任务 */
 .daily-card { display: grid; gap: 10px; }

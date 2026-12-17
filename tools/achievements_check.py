@@ -9,6 +9,7 @@
 """
 import json
 import os
+import re
 import sys
 from datetime import date
 
@@ -85,14 +86,24 @@ with sync_playwright() as p:
     page.wait_for_selector(".badge-grid", timeout=8000)
     badges = page.locator(".badge")
     count = badges.count()
-    check("badge_grid_rendered", count >= 10, f"{count} 个徽章位")
+    check("badge_grid_rendered", count >= 20, f"{count} 个徽章位")
+    # 两行折叠：超出两行的徽章被 collapsed-hidden，展开按钮应可见
+    hidden = page.evaluate("[...document.querySelectorAll('.badge.collapsed-hidden')].length")
+    check("badge_collapse_hidden", hidden > 0, f"hidden={hidden}")
+    page.locator("#badges-collapse").click()
+    page.wait_for_timeout(400)
+    hidden_after = page.evaluate("[...document.querySelectorAll('.badge.collapsed-hidden')].length")
+    check("badge_collapse_expand", hidden_after == 0, f"after={hidden_after}")
     texts = [badges.nth(i).inner_text().replace("\n", " ") for i in range(count)]
     stage5 = next((t for t in texts if "闯关达人" in t), "")
     answer100 = next((t for t in texts if "百题斩" in t), "")
+    slang = next((t for t in texts if "俚语大师" in t), "")
     check("badge_stage5_shown", bool(stage5), stage5)
     check("badge_answer100_progress", "99/100" in answer100, answer100)
-    check("badge_count_header", "1/11" in page.locator(".badge-count").inner_text(),
-          page.locator(".badge-count").inner_text())
+    check("badge_new_slang_shown", bool(slang), slang)
+    import re as _re
+    header = page.locator("h2 .badge-count").last.inner_text()
+    check("badge_count_header", bool(_re.search(r"1/\d{2}", header)), header)
 
     # 已解锁 vs 未解锁的样式差异（.unlocked 类 + 图标不是挂锁）
     stage5_cls = page.evaluate(
@@ -150,8 +161,8 @@ with sync_playwright() as p:
         # 二次进入用户信息页：计数与状态应更新
         nav(page, "roles")
         page.wait_for_selector(".badge-grid", timeout=8000)
-        check("badge_count_after_unlock", "2/11" in page.locator(".badge-count").inner_text(),
-              page.locator(".badge-count").inner_text())
+        header2 = page.locator("h2 .badge-count").last.inner_text()
+        check("badge_count_after_unlock", bool(_re.search(r"2/\d{2}", header2)), header2)
         cls2 = page.evaluate(
             """() => [...document.querySelectorAll('.badge')].find(b => b.textContent.includes('百题斩'))?.className ?? ''"""
         )

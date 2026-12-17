@@ -114,6 +114,86 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: 'shield',
     goal: ROLES.length,
     value: (p) => clamp(ROLES.filter((r) => p.bestLevel >= r.unlockLevel).length, ROLES.length)
+  },
+  {
+    id: 'slangMaster',
+    name: '俚语大师',
+    desc: '闯过俚语关，抵达第 23 关',
+    icon: 'bubble',
+    goal: 23,
+    value: (p) => clamp(p.bestLevel, 23)
+  },
+  {
+    id: 'perfectRun',
+    name: '零失误通关',
+    desc: '一局答对 5 题以上且一道都不答错',
+    icon: 'shield',
+    goal: 1,
+    value: (p) => (p.runs.some((run) => run.wrong === 0 && run.correct >= 5) ? 1 : 0)
+  },
+  {
+    id: 'combo20',
+    name: '连击宗师',
+    desc: '单局连对 20 题',
+    icon: 'bolt',
+    goal: 20,
+    value: (p) => clamp(p.runs.reduce((max, run) => Math.max(max, run.maxCombo || 0), 0), 20)
+  },
+  {
+    id: 'correct500',
+    name: '五百斩',
+    desc: '累计答对 500 道题',
+    icon: 'sword',
+    goal: 500,
+    value: (p) => clamp(p.totalCorrect, 500)
+  },
+  {
+    id: 'read20',
+    name: '小小书迷',
+    desc: '读完 20 篇短文',
+    icon: 'magnifier',
+    goal: 20,
+    value: (p) => clamp(countReadArticles(p), 20)
+  },
+  {
+    id: 'review50',
+    name: '错题克星',
+    desc: '错题本里 50 道题完全掌握',
+    icon: 'check',
+    goal: 50,
+    value: (p) => clamp(reviewMastered(p).length, 50)
+  },
+  {
+    id: 'streak14',
+    name: '两周之火',
+    desc: '连续打卡学习 14 天',
+    icon: 'flame',
+    goal: 14,
+    value: (p, now) => clamp(streakDays(p, now), 14)
+  },
+  {
+    id: 'dailySlam',
+    name: '每日大满贯',
+    desc: '同一天领完全部 3 个每日任务奖励',
+    icon: 'star',
+    goal: 1,
+    value: (p) => (Object.values(p.dailyTasks ?? {}).some((claimed) => claimed.length >= 3) ? 1 : 0)
+  },
+  {
+    id: 'challengeAce',
+    name: '挑战读者',
+    desc: '完成 5 次关卡阅读挑战',
+    icon: 'book',
+    goal: 5,
+    value: (p) => clamp(p.challengesDone ?? 0, 5)
+  },
+  {
+    id: 'vocabChamp',
+    name: '词汇新星',
+    desc: '在百宝箱完成一次词汇量测试',
+    icon: 'cube',
+    goal: 1,
+    value: (p) => (p.vocabDone ? 1 : 0)
   }
 ];
 

@@ -102,4 +102,36 @@ describe('成就徽章', () => {
     expect(fresh.map((a) => a.id)).toEqual(['stage5', 'stage10']);
     expect((legacy as Progress).achievements).toEqual(['stage5', 'stage10']);
   });
+
+  it('新增徽章按派生数据解锁：俚语大师 / 零失误 / 大满贯 / 挑战读者 / 词汇新星', () => {
+    expect(ACHIEVEMENTS.length).toBeGreaterThanOrEqual(20);
+    const p: Progress = {
+      ...defaultProgress(),
+      bestLevel: 23,
+      runs: [{ level: 22, correct: 6, wrong: 0, maxCombo: 6, seconds: 40, date: T0 }],
+      dailyTasks: { [dayKey(T0)]: ['answer8', 'review5', 'read1'] },
+      challengesDone: 5,
+      vocabDone: true
+    };
+    const map = new Map(achievementStates(p, T0).map((s) => [s.def.id, s]));
+    expect(map.get('slangMaster')?.unlocked).toBe(true);
+    expect(map.get('perfectRun')?.unlocked).toBe(true);
+    expect(map.get('dailySlam')?.unlocked).toBe(true);
+    expect(map.get('challengeAce')?.unlocked).toBe(true);
+    expect(map.get('vocabChamp')?.unlocked).toBe(true);
+
+    // 反例：wrong>0 的 run 不算零失误；只领 2 个任务不算大满贯
+    const notP: Progress = {
+      ...defaultProgress(),
+      runs: [{ level: 3, correct: 8, wrong: 1, maxCombo: 8, seconds: 40, date: T0 }],
+      dailyTasks: { [dayKey(T0)]: ['answer8', 'review5'] },
+      challengesDone: 4,
+      vocabDone: false
+    };
+    const nmap = new Map(achievementStates(notP, T0).map((s) => [s.def.id, s]));
+    expect(nmap.get('perfectRun')?.unlocked).toBe(false);
+    expect(nmap.get('dailySlam')?.unlocked).toBe(false);
+    expect(nmap.get('challengeAce')?.value).toBe(4);
+    expect(nmap.get('vocabChamp')?.unlocked).toBe(false);
+  });
 });

@@ -6,6 +6,7 @@
 """
 import json
 import os
+import re
 import sys
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4177"
@@ -19,6 +20,9 @@ with open(os.path.join(HERE, "..", "src", "core", "questions.json"), encoding="u
     BANK = json.load(fh)
 with open(os.path.join(HERE, "..", "src", "core", "readings.json"), encoding="utf-8") as fh:
     READINGS = json.load(fh)
+# 徽章总数从源码动态解析，避免硬编码（徽章扩充后自动跟随）
+with open(os.path.join(HERE, "..", "src", "core", "achievements.ts"), encoding="utf-8") as fh:
+    BADGE_TOTAL = len(re.findall(r"id:\s*'", fh.read()))
 
 PROGRESS_KEY = "english_warrior_progress_v1"
 VOWEL_ID = BANK["vowel"][0]["id"]
@@ -138,7 +142,7 @@ with sync_playwright() as p:
         }))"""
     )
     check("report_growth_rows", len(growth) == 2 and growth[0]["count"] == "1/40"
-          and growth[1]["count"] == "2/11", json.dumps(growth, ensure_ascii=False))
+          and growth[1]["count"] == f"2/{BADGE_TOTAL}", json.dumps(growth, ensure_ascii=False))
 
     # —— 成绩页加入口，且可来回跳转 ——
     nav(page, "scores")

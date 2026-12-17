@@ -15,7 +15,7 @@ import { addPlaytime, getPlaytimeStatus } from './core/playtime';
 import readingsData from './core/readings.json';
 import {
   buildLevelQuestions, estimateVocab, IRREGULAR_VERBS, NUMBER_TABLE, NUMBER_TIPS,
-  ORAL_PHRASES, UNIT_GROUPS, VOCAB_LEVELS, VOCAB_PASS_MIN,
+  ORAL_PHRASES, UNIT_GROUPS, VOCAB_LEVELS, VOCAB_PASS_MIN, VOCAB_QUESTIONS_PER_LEVEL,
   type VocabQuestion
 } from './core/toolbox';
 import { BANK, type Question } from './core/questions';
@@ -331,8 +331,49 @@ function renderHome(): void {
   });
 }
 
+/** 两行折叠（渲染截断方案）：网格默认只保留前两行，其余卡片隐藏；
+ *  按当前实际列数计算容量，不足两行时按钮不出现。角色页与徽章页共用。 */
+let collapseResizeHandler: (() => void) | null = null;
+
+function applyTwoRowCollapse(grid: HTMLElement, button: HTMLButtonElement | null): void {
+  const measure = (): void => {
+    const tracks = (window.getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length) || 1;
+    const capacity = tracks * 2;
+    const cards = Array.from(grid.children) as HTMLElement[];
+    const overflow = cards.length - capacity;
+    if (overflow <= 0) {
+      cards.forEach((card) => card.classList.remove('collapsed-hidden'));
+      if (button) button.hidden = true;
+      grid.dataset.collapsed = 'fit';
+      return;
+    }
+    const open = grid.dataset.collapsed === 'open';
+    cards.forEach((card, i) => card.classList.toggle('collapsed-hidden', !open && i >= capacity));
+    if (button) {
+      button.hidden = false;
+      button.textContent = open ? '收起' : `展开全部（还有 ${overflow} 个）`;
+    }
+    if (grid.dataset.collapsed !== 'open') grid.dataset.collapsed = 'yes';
+  };
+  measure();
+  button?.addEventListener('click', () => {
+    grid.dataset.collapsed = grid.dataset.collapsed === 'open' ? 'yes' : 'open';
+    measure();
+  });
+  // 窗口变化时折叠态要按新列数重算；已展开的保持展开。旧监听先摘掉，避免页面切换累积。
+  if (collapseResizeHandler) window.removeEventListener('resize', collapseResizeHandler);
+  collapseResizeHandler = () => {
+    if (grid.dataset.collapsed !== 'open') measure();
+  };
+  window.addEventListener('resize', collapseResizeHandler);
+}
+
 function renderRoles(): void {
-  const roles = getRolesWithUnlock(progress.bestLevel);
+  const roles = getRolesWithUnlock(progress.bestLevel).slice().sort((a, b) => {
+    // 使用中排第一，已解锁其次，未解锁最后——保证折叠时常用的都在前两行
+    const rank = (r: typeof a): number => (user.role === r.id ? 0 : r.unlocked ? 1 : 2);
+    return rank(a) - rank(b);
+  });
   const currentRole = getRole(user.role);
   const total = progress.totalCorrect + progress.totalWrong;
   const accuracy = total > 0 ? Math.round(progress.totalCorrect / total * 100) : 0;
@@ -360,8 +401,8 @@ function renderRoles(): void {
         </div>
       </section>
       <section class="card">
-        <h2>选择角色形象</h2>
-        <div class="role-grid">
+        <h2>选择角色形象 <span class="badge-count">${roles.filter((r) => r.unlocked).length}/${roles.length} 已解锁</span></h2>
+        <div class="role-grid" data-collapse="roles">
           ${roles.map((role) => `
             <button class="role-card card ${role.unlocked ? '' : 'locked'} ${user.role === role.id ? 'current' : ''}" data-role="${role.id}" ${role.unlocked ? '' : 'disabled'}>
               <span class="role-thumb" style="background:${cssColor(role.accent)}33;border-color:${cssColor(role.accent)}">
@@ -375,20 +416,34 @@ function renderRoles(): void {
               }</span>
             </button>`).join('')}
         </div>
+        <div class="actions"><button class="btn small collapse-toggle" id="roles-collapse" hidden>展开全部</button></div>
       </section>
       <section class="card">
         <h2>${icon('star', 20, 'h-ic')}成就徽章 <span class="badge-count">${unlockedCount}/${achievements.length}</span></h2>
         <div class="badge-grid">
           ${achievements.map((state) => `
             <div class="badge ${state.unlocked ? 'unlocked' : ''}" title="${escapeHtml(state.def.desc)}">
-              <span class="badge-ic">${icon(state.unlocked ? state.def.icon : 'lock', 24)}</span>
+              <span class="medal">
+                <span class="medal-ring"></span>
+                <span class="medal-ic">${icon(state.unlocked ? state.def.icon : 'lock', 24)}</span>
+                <span class="medal-ribbon"></span>
+              </span>
               <strong>${escapeHtml(state.def.name)}</strong>
               <span class="badge-progress">${state.value}/${state.def.goal}</span>
             </div>`).join('')}
         </div>
+        <div class="actions"><button class="btn small collapse-toggle" id="badges-collapse" hidden>展开全部</button></div>
       </section>
     </main>`, 'profile');
   bindNav();
+  applyTwoRowCollapse(
+    app.querySelector<HTMLElement>('.role-grid')!,
+    app.querySelector<HTMLButtonElement>('#roles-collapse')
+  );
+  applyTwoRowCollapse(
+    app.querySelector<HTMLElement>('.badge-grid')!,
+    app.querySelector<HTMLButtonElement>('#badges-collapse')
+  );
   app.querySelector<HTMLInputElement>('#nick-input')?.addEventListener('change', (event) => {
     const value = (event.target as HTMLInputElement).value.trim();
     if (!value || value === user.nickName) return;
@@ -641,6 +696,10 @@ function startVocabTest(): void {
       }
       const estimate = estimateVocab(passed ? levelIndex + 1 : levelIndex, passed ? 0 : correct);
       const totalAnswered = answered;
+      // 走完测试阶梯即记录「词汇新星」成就候选
+      progress.vocabDone = true;
+      saveProgress(progress);
+      syncAchievements();
       toolboxShell('词汇量测试 · 结果', `
         <div class="result-banner"><strong>${escapeHtml(estimate.verdict)}</strong><br>
           估算词汇量约 <strong>${estimate.estimate}</strong> 词（测试 ${totalAnswered} 题，走到「${escapeHtml(VOCAB_LEVELS[levelIndex].name)}」）<br>
@@ -673,6 +732,12 @@ function startVocabTest(): void {
     });
     document.querySelector('#vocab-stop')?.addEventListener('click', () => {
       const estimate = estimateVocab(levelIndex, correct);
+      // 提前结束：至少完整答完一级（5 题）才算完成过一次测试
+      if (answered >= VOCAB_QUESTIONS_PER_LEVEL) {
+        progress.vocabDone = true;
+        saveProgress(progress);
+        syncAchievements();
+      }
       toolboxShell('词汇量测试 · 结果', `
         <div class="result-banner">测试提前结束。<br>
           估算词汇量约 <strong>${estimate.estimate}</strong> 词（测试 ${answered} 题，停在「${escapeHtml(VOCAB_LEVELS[levelIndex].name)}」）<br>
@@ -1498,6 +1563,7 @@ function renderReadingDetail(article: Reading): void {
           progress.challengePending = undefined;
           progress.level = next;
           progress.bestLevel = Math.max(progress.bestLevel, next);
+          progress.challengesDone = (progress.challengesDone ?? 0) + 1;
           challengeCleared = `挑战完成，第 ${next} 关已解锁！`;
         }
         saveProgress(progress);

@@ -63,6 +63,10 @@ export interface Progress {
   dailyTasks: Record<string, string[]>;
   /** 待完成的关卡阅读挑战：值为刚通过的关卡号，完成对应短文后清除（见 main.ts CHALLENGE_EVERY） */
   challengePending?: number;
+  /** 已完成的关卡阅读挑战次数（徽章「挑战读者」用） */
+  challengesDone?: number;
+  /** 是否在百宝箱完成过一次词汇量测试（徽章「词汇新星」用） */
+  vocabDone?: boolean;
 }
 
 export type FontScale = 'normal' | 'large' | 'xlarge';
