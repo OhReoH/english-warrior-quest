@@ -110,6 +110,9 @@ describe('题库数据校验', () => {
     const available = new Set(
       Object.keys(import.meta.glob('../../public/audios/*.m4a')).map((p) => p.slice(p.indexOf('/audios/'))),
     );
+    // 仓库不提交二进制素材（见 ASSETS.md）：CI 环境 public/audios 为空，
+    // 此时无法逐项核验，跳过；本地开发有素材时照常全量校验。
+    if (available.size === 0) return;
     const missing: string[] = [];
     for (const [key, list] of Object.entries(BANK)) {
       for (const q of list) {
