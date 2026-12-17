@@ -15149,5 +15149,1279 @@
       ],
       "answer": 3
     }
+  ],
+  "slang": [
+    {
+      "id": "sl001",
+      "prompt": "It's raining cats and dogs. 是什么意思？",
+      "hint": "字面是猫和狗，其实说的是天气",
+      "options": [
+        "雨下得非常大",
+        "极少发生",
+        "说脏话该受罚",
+        "没问题／你说对了"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl002",
+      "prompt": "It's a piece of cake. 是什么意思？",
+      "hint": "蛋糕一小块，事情轻松",
+      "options": [
+        "这东西非常贵",
+        "这件事很容易",
+        "低调保密，别到处说",
+        "决定起来非常容易"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl003",
+      "prompt": "Break a leg! 是什么意思？",
+      "hint": "演出前常说，不是真的让你摔",
+      "options": [
+        "我心情低落",
+        "不小心说出秘密",
+        "祝你好运",
+        "到时候见机行事"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl004",
+      "prompt": "I hit the sack. 是什么意思？",
+      "hint": "sack 指睡袋／床",
+      "options": [
+        "让我考虑一晚再答复",
+        "雪上加霜",
+        "时间过得真快",
+        "我要去睡觉了"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl005",
+      "prompt": "He has cold feet. 是什么意思？",
+      "hint": "脚变冷，胆子没了",
+      "options": [
+        "他吓得不敢做了",
+        "归根到底",
+        "别绕弯子，直说",
+        "他在拍我马屁"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl006",
+      "prompt": "I'm feeling under the weather. 是什么意思？",
+      "hint": "待在天气下面＝状态不佳",
+      "options": [
+        "好久不见",
+        "我身体不舒服",
+        "这不是我喜欢的东西",
+        "现在轮到你做决定了"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl007",
+      "prompt": "It's a blessing in disguise. 是什么意思？",
+      "hint": "好运 disguise 伪装成坏事",
+      "options": [
+        "把秘密说出来",
+        "一个人干两份活",
+        "坏事其实是好事",
+        "老好人往往最后才成功"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl008",
+      "prompt": "Once in a blue moon. 是什么意思？",
+      "hint": "蓝月亮非常罕见",
+      "options": [
+        "我坐立不安",
+        "我脑子一片空白",
+        "一举两得",
+        "极少发生"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl009",
+      "prompt": "It costs an arm and a leg. 是什么意思？",
+      "hint": "要赔上胳膊和腿",
+      "options": [
+        "这东西非常贵",
+        "今天就到这里吧",
+        "坚持住，别放弃",
+        "他扫大家的兴"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl010",
+      "prompt": "Let the cat out of the bag. 是什么意思？",
+      "hint": "把袋子里的猫放出来",
+      "options": [
+        "我马上就到",
+        "不小心说出秘密",
+        "意外获胜的对手",
+        "掌握诀窍"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl011",
+      "prompt": "Add insult to injury. 是什么意思？",
+      "hint": "受伤之后又被侮辱",
+      "options": [
+        "破冰，让气氛不再尴尬",
+        "不付出就没有收获",
+        "雪上加霜",
+        "和……差得远"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl012",
+      "prompt": "After all is said and done. 是什么意思？",
+      "hint": "话说完、事做完之后",
+      "options": [
+        "越盼的事情越感觉慢",
+        "让我抓狂",
+        "我全神贯注地听",
+        "归根到底"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl013",
+      "prompt": "Long time no see. 是什么意思？",
+      "hint": "老朋友见面时打招呼",
+      "options": [
+        "好久不见",
+        "她是老大／最重要的人",
+        "别逗我了（我在开玩笑）",
+        "我一会儿就到"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl014",
+      "prompt": "A single parent must do double duty. 是什么意思？",
+      "hint": "double duty 双重任务",
+      "options": [
+        "他是个整天躺着看电视的人",
+        "一个人干两份活",
+        "棘手又麻烦的问题",
+        "振作起来，别灰心"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl015",
+      "prompt": "My mind went blank. 是什么意思？",
+      "hint": "blank 是空白的",
+      "options": [
+        "他是夜猫子",
+        "我被解雇了",
+        "我脑子一片空白",
+        "让我再想想这件事"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl016",
+      "prompt": "Let's call it a day. 是什么意思？",
+      "hint": "call it a day 收工",
+      "options": [
+        "我开心极了",
+        "这个决定很难做",
+        "她起得很早",
+        "今天就到这里吧"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl017",
+      "prompt": "I'm on my way. 是什么意思？",
+      "hint": "在路上",
+      "options": [
+        "我马上就到",
+        "说脏话该受罚",
+        "我过度劳累，早晩都在拼命干",
+        "他为小事大做文章"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl018",
+      "prompt": "No pain, no gain. 是什么意思？",
+      "hint": "健身时常见的激励语",
+      "options": [
+        "低调保密，别到处说",
+        "不付出就没有收获",
+        "这已经是我能忍耐的极限",
+        "硬着头皮承担后果"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl019",
+      "prompt": "It drives me crazy. 是什么意思？",
+      "hint": "drive crazy 把人逼疯",
+      "options": [
+        "没问题／你说对了",
+        "我心情低落",
+        "让我抓狂",
+        "秘密已经传开了"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl020",
+      "prompt": "She is the top banana. 是什么意思？",
+      "hint": "top banana 一把手",
+      "options": [
+        "别高兴得太早",
+        "时间过得真快",
+        "决定起来非常容易",
+        "她是老大／最重要的人"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl021",
+      "prompt": "He is a couch potato. 是什么意思？",
+      "hint": "couch 沙发 + potato 土豆",
+      "options": [
+        "他是个整天躺着看电视的人",
+        "别绕弯子，直说",
+        "到时候见机行事",
+        "困境中总有希望"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl022",
+      "prompt": "I got the sack. 是什么意思？",
+      "hint": "got the sack 卷铺盖走人",
+      "options": [
+        "这不是我喜欢的东西",
+        "我被解雇了",
+        "让我考虑一晚再答复",
+        "我的处境和你一样难"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl023",
+      "prompt": "That's a tough call. 是什么意思？",
+      "hint": "tough call 难做的判断",
+      "options": [
+        "他在拍我马屁",
+        "把秘密说出来",
+        "这个决定很难做",
+        "那是非常棒的新发明"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl024",
+      "prompt": "Wash your mouth out with soap! 是什么意思？",
+      "hint": "大人罚小孩清洗嘴",
+      "options": [
+        "我惊讶得目瞪口呆",
+        "一举两得",
+        "现在轮到你做决定了",
+        "说脏话该受罚"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl025",
+      "prompt": "Keep it on the down-low. 是什么意思？",
+      "hint": "down-low 秘密状态",
+      "options": [
+        "低调保密，别到处说",
+        "坚持住，别放弃",
+        "老好人往往最后才成功",
+        "我一点也不在乎"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl026",
+      "prompt": "I'm feeling blue. 是什么意思？",
+      "hint": "blue 表示忧伤",
+      "options": [
+        "意外获胜的对手",
+        "我心情低落",
+        "我坐立不安",
+        "她满怀憧憬"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl027",
+      "prompt": "Time flies. 是什么意思？",
+      "hint": "flies 像飞一样",
+      "options": [
+        "他扫大家的兴",
+        "破冰，让气氛不再尴尬",
+        "时间过得真快",
+        "完全是两回事，没有可比性"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl028",
+      "prompt": "Don't beat around the bush. 是什么意思？",
+      "hint": "bush 灌木丛，绕着打不外露",
+      "options": [
+        "他笨手笨脚",
+        "我全神贯注地听",
+        "掌握诀窍",
+        "别绕弯子，直说"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl029",
+      "prompt": "It's not my cup of tea. 是什么意思？",
+      "hint": "cup of tea 喜好",
+      "options": [
+        "这不是我喜欢的东西",
+        "别逗我了（我在开玩笑）",
+        "和……差得远",
+        "稳妥行事，不冒险"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl030",
+      "prompt": "Spill the beans. 是什么意思？",
+      "hint": "豆子洒出来＝秘密泄露",
+      "options": [
+        "棘手又麻烦的问题",
+        "把秘密说出来",
+        "越盼的事情越感觉慢",
+        "我开始重新考虑"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl031",
+      "prompt": "Kill two birds with one stone. 是什么意思？",
+      "hint": "一块石头打死两只鸟",
+      "options": [
+        "我一会儿就到",
+        "他是夜猫子",
+        "一举两得",
+        "说曹操曹操到"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl032",
+      "prompt": "Hang in there. 是什么意思？",
+      "hint": "hang 挂住不掉",
+      "options": [
+        "别全信，要有保留",
+        "她起得很早",
+        "振作起来，别灰心",
+        "坚持住，别放弃"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl033",
+      "prompt": "It's a dark horse situation. 是什么意思？",
+      "hint": "dark horse 黑马",
+      "options": [
+        "意外获胜的对手",
+        "我过度劳累，早晩都在拼命干",
+        "让我再想想这件事",
+        "该你出招了"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl034",
+      "prompt": "Break the ice. 是什么意思？",
+      "hint": "初见时先说句话",
+      "options": [
+        "这已经是我能忍耐的极限",
+        "破冰，让气氛不再尴尬",
+        "我开心极了",
+        "我在节食"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl035",
+      "prompt": "I'm all ears. 是什么意思？",
+      "hint": "两只耳朵都竖起来",
+      "options": [
+        "他为小事大做文章",
+        "没问题／你说对了",
+        "我全神贯注地听",
+        "由你决定"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl036",
+      "prompt": "Pull my finger! 是什么意思？",
+      "hint": "经典恶作剧：拉手指",
+      "options": [
+        "这顿免费，店家请客",
+        "决定起来非常容易",
+        "硬着头皮承担后果",
+        "别逗我了（我在开玩笑）"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl037",
+      "prompt": "It's a hot potato. 是什么意思？",
+      "hint": "热土豆烫手不敢拿",
+      "options": [
+        "棘手又麻烦的问题",
+        "到时候见机行事",
+        "秘密已经传开了",
+        "我们随便吃点东西"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl038",
+      "prompt": "He is a night owl. 是什么意思？",
+      "hint": "owl 猫头鹰，夜里活动",
+      "options": [
+        "让我考虑一晚再答复",
+        "他是夜猫子",
+        "别高兴得太早",
+        "我快饿死了"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl039",
+      "prompt": "She is an early bird. 是什么意思？",
+      "hint": "early bird 早起鸟",
+      "options": [
+        "困境中总有希望",
+        "他在拍我马屁",
+        "她起得很早",
+        "帮忙看一下行李"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl040",
+      "prompt": "I'm burning the candle at both ends. 是什么意思？",
+      "hint": "蜡烛两头烧",
+      "options": [
+        "对我宽容一点",
+        "现在轮到你做决定了",
+        "我的处境和你一样难",
+        "我过度劳累，早晩都在拼命干"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl041",
+      "prompt": "It's the last straw. 是什么意思？",
+      "hint": "最后一根稻草",
+      "options": [
+        "这已经是我能忍耐的极限",
+        "老好人往往最后才成功",
+        "那是非常棒的新发明",
+        "她很机灵、办事很利索"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl042",
+      "prompt": "You got it! 是什么意思？",
+      "hint": "爽快同意或确认",
+      "options": [
+        "我坐立不安",
+        "没问题／你说对了",
+        "我惊讶得目瞪口呆",
+        "我错得很离谱"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl043",
+      "prompt": "That's a no-brainer. 是什么意思？",
+      "hint": "不用动脑",
+      "options": [
+        "我一点也不在乎",
+        "他扫大家的兴",
+        "决定起来非常容易",
+        "好险，差点就失败了"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl044",
+      "prompt": "Let's play it by ear. 是什么意思？",
+      "hint": "by ear 临场决定",
+      "options": [
+        "是我的错",
+        "掌握诀窍",
+        "她满怀憧憬",
+        "到时候见机行事"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl045",
+      "prompt": "I'll sleep on it. 是什么意思？",
+      "hint": "睡一觉再决定",
+      "options": [
+        "让我考虑一晚再答复",
+        "和……差得远",
+        "完全是两回事，没有可比性",
+        "我的失误，我来处理"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl046",
+      "prompt": "He is buttering me up. 是什么意思？",
+      "hint": "butter 抹黄油讨好",
+      "options": [
+        "越盼的事情越感觉慢",
+        "他在拍我马屁",
+        "他笨手笨脚",
+        "我们出发吧"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl047",
+      "prompt": "The ball is in your court. 是什么意思？",
+      "hint": "球在你这边的球场",
+      "options": [
+        "稳妥行事，不冒险",
+        "我一会儿就到",
+        "现在轮到你做决定了",
+        "别急，耐心等一等"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl048",
+      "prompt": "Nice guys finish last. 是什么意思？",
+      "hint": "常用来提醒别太软弱",
+      "options": [
+        "他气得快冒烟了",
+        "振作起来，别灰心",
+        "我开始重新考虑",
+        "老好人往往最后才成功"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl049",
+      "prompt": "I have ants in my pants. 是什么意思？",
+      "hint": "裤子里有蚂蚁",
+      "options": [
+        "我坐立不安",
+        "让我再想想这件事",
+        "说曹操曹操到",
+        "我不太喜欢恐怖片"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl050",
+      "prompt": "He is a wet blanket. 是什么意思？",
+      "hint": "湿毯子灭掉热闹",
+      "options": [
+        "我开心极了",
+        "他扫大家的兴",
+        "别全信，要有保留",
+        "那电影票价太坑了"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl051",
+      "prompt": "Get the hang of it. 是什么意思？",
+      "hint": "hang 是门道",
+      "options": [
+        "该你出招了",
+        "他为小事大做文章",
+        "掌握诀窍",
+        "她受到了不公平待遇"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl052",
+      "prompt": "It's a far cry from... 是什么意思？",
+      "hint": "far cry 差距很大",
+      "options": [
+        "这价格便宜得像白捡",
+        "硬着头皮承担后果",
+        "我在节食",
+        "和……差得远"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl053",
+      "prompt": "A watched pot never boils. 是什么意思？",
+      "hint": "盯着看的锅不开",
+      "options": [
+        "越盼的事情越感觉慢",
+        "秘密已经传开了",
+        "由你决定",
+        "有钱就有话语权"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl054",
+      "prompt": "I'll be there in a jiffy. 是什么意思？",
+      "hint": "in a jiffy 极短时间",
+      "options": [
+        "别高兴得太早",
+        "我一会儿就到",
+        "这顿免费，店家请客",
+        "做真实的自己，别装"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl055",
+      "prompt": "Keep your chin up. 是什么意思？",
+      "hint": "抬起下巴",
+      "options": [
+        "我们随便吃点东西",
+        "困境中总有希望",
+        "振作起来，别灰心",
+        "冷静一点，放松"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl056",
+      "prompt": "Let me sleep on the matter. 是什么意思？",
+      "hint": "同 sleep on it",
+      "options": [
+        "我累坏了",
+        "我的处境和你一样难",
+        "我快饿死了",
+        "让我再想想这件事"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl057",
+      "prompt": "I'm on cloud nine. 是什么意思？",
+      "hint": "云端第九层",
+      "options": [
+        "我开心极了",
+        "那是非常棒的新发明",
+        "帮忙看一下行李",
+        "这事儿没那么难理解"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl058",
+      "prompt": "He made a big deal out of nothing. 是什么意思？",
+      "hint": "big deal 大事",
+      "options": [
+        "我惊讶得目瞪口呆",
+        "他为小事大做文章",
+        "对我宽容一点",
+        "那件事彻底改变了局面"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl059",
+      "prompt": "Face the music. 是什么意思？",
+      "hint": "face the music 面对音乐",
+      "options": [
+        "她很机灵、办事很利索",
+        "我一点也不在乎",
+        "硬着头皮承担后果",
+        "我们即兴来做，不作准备"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl060",
+      "prompt": "The cat is out of the bag. 是什么意思？",
+      "hint": "猫已经出袋，瞒不住了",
+      "options": [
+        "他凭直觉脱口而出",
+        "她满怀憧憬",
+        "我错得很离谱",
+        "秘密已经传开了"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl061",
+      "prompt": "Don't count your chickens before they hatch. 是什么意思？",
+      "hint": "小鸡还没出壳",
+      "options": [
+        "别高兴得太早",
+        "完全是两回事，没有可比性",
+        "好险，差点就失败了",
+        "我生疏了，手生了"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl062",
+      "prompt": "Every cloud has a silver lining. 是什么意思？",
+      "hint": "每朵云都有银边",
+      "options": [
+        "他笨手笨脚",
+        "困境中总有希望",
+        "是我的错",
+        "你在开玩笑逗我"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl063",
+      "prompt": "I'm in the same boat. 是什么意思？",
+      "hint": "同一条船上",
+      "options": [
+        "我的失误，我来处理",
+        "稳妥行事，不冒险",
+        "我的处境和你一样难",
+        "这是无伤大雅的善意谎言"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl064",
+      "prompt": "That's the best thing since sliced bread. 是什么意思？",
+      "hint": "极高的夸奖",
+      "options": [
+        "她特别爱吃甜食",
+        "我开始重新考虑",
+        "我们出发吧",
+        "那是非常棒的新发明"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl065",
+      "prompt": "My jaw dropped. 是什么意思？",
+      "hint": "下巴掉下来了",
+      "options": [
+        "我惊讶得目瞪口呆",
+        "说曹操曹操到",
+        "别急，耐心等一等",
+        "他日夜不停地工作"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl066",
+      "prompt": "I don't give a fig. 是什么意思？",
+      "hint": "fig 无花果，表示毫无价值",
+      "options": [
+        "别全信，要有保留",
+        "我一点也不在乎",
+        "他气得快冒烟了",
+        "雨下得非常大"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl067",
+      "prompt": "She has stars in her eyes. 是什么意思？",
+      "hint": "眼里有星星",
+      "options": [
+        "我不太喜欢恐怖片",
+        "该你出招了",
+        "她满怀憧憬",
+        "这件事很容易"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl068",
+      "prompt": "It's apples and pears. 是什么意思？",
+      "hint": "苹果和梨不同类",
+      "options": [
+        "祝你好运",
+        "我在节食",
+        "那电影票价太坑了",
+        "完全是两回事，没有可比性"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl069",
+      "prompt": "He is all thumbs. 是什么意思？",
+      "hint": "全是拇指没法做事",
+      "options": [
+        "他笨手笨脚",
+        "由你决定",
+        "她受到了不公平待遇",
+        "我要去睡觉了"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl070",
+      "prompt": "Play it safe. 是什么意思？",
+      "hint": "safe 安全",
+      "options": [
+        "这顿免费，店家请客",
+        "稳妥行事，不冒险",
+        "这价格便宜得像白捡",
+        "他吓得不敢做了"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl071",
+      "prompt": "I'm having second thoughts. 是什么意思？",
+      "hint": "second thoughts 再次想法",
+      "options": [
+        "有钱就有话语权",
+        "我们随便吃点东西",
+        "我开始重新考虑",
+        "我身体不舒服"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl072",
+      "prompt": "Speak of the devil! 是什么意思？",
+      "hint": "刚提到他他就来了",
+      "options": [
+        "坏事其实是好事",
+        "我快饿死了",
+        "做真实的自己，别装",
+        "说曹操曹操到"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl073",
+      "prompt": "Take with a grain of salt. 是什么意思？",
+      "hint": "grain of salt 一小撮盐",
+      "options": [
+        "别全信，要有保留",
+        "帮忙看一下行李",
+        "冷静一点，放松",
+        "极少发生"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl074",
+      "prompt": "The ball is in your court now. 是什么意思？",
+      "hint": "同 ball in your court",
+      "options": [
+        "对我宽容一点",
+        "该你出招了",
+        "我累坏了",
+        "这东西非常贵"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl075",
+      "prompt": "I'm on a diet. 是什么意思？",
+      "hint": "diet 节食",
+      "options": [
+        "这事儿没那么难理解",
+        "她很机灵、办事很利索",
+        "我在节食",
+        "不小心说出秘密"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl076",
+      "prompt": "It's up to you. 是什么意思？",
+      "hint": "up to you 取决于你",
+      "options": [
+        "雪上加霜",
+        "我错得很离谱",
+        "那件事彻底改变了局面",
+        "由你决定"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl077",
+      "prompt": "That's on the house! 是什么意思？",
+      "hint": "on the house 店里买单",
+      "options": [
+        "这顿免费，店家请客",
+        "好险，差点就失败了",
+        "我们即兴来做，不作准备",
+        "归根到底"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl078",
+      "prompt": "Let's grab a bite. 是什么意思？",
+      "hint": "grab a bite 快餐式吃一点",
+      "options": [
+        "是我的错",
+        "我们随便吃点东西",
+        "他凭直觉脱口而出",
+        "好久不见"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl079",
+      "prompt": "I'm starving! 是什么意思？",
+      "hint": "starving 极饿",
+      "options": [
+        "我生疏了，手生了",
+        "我的失误，我来处理",
+        "我快饿死了",
+        "一个人干两份活"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl080",
+      "prompt": "Keep an eye on the bags. 是什么意思？",
+      "hint": "keep an eye 照看",
+      "options": [
+        "我脑子一片空白",
+        "我们出发吧",
+        "你在开玩笑逗我",
+        "帮忙看一下行李"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl081",
+      "prompt": "Cut me some slack. 是什么意思？",
+      "hint": "slack 松弛的空间",
+      "options": [
+        "对我宽容一点",
+        "别急，耐心等一等",
+        "这是无伤大雅的善意谎言",
+        "今天就到这里吧"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl082",
+      "prompt": "She is on the ball. 是什么意思？",
+      "hint": "on the ball 反应快",
+      "options": [
+        "他气得快冒烟了",
+        "她很机灵、办事很利索",
+        "她特别爱吃甜食",
+        "我马上就到"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl083",
+      "prompt": "I got it wrong by a mile. 是什么意思？",
+      "hint": "by a mile 差得远",
+      "options": [
+        "他日夜不停地工作",
+        "我不太喜欢恐怖片",
+        "我错得很离谱",
+        "不付出就没有收获"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl084",
+      "prompt": "That's a close call. 是什么意思？",
+      "hint": "close call 险胜",
+      "options": [
+        "让我抓狂",
+        "那电影票价太坑了",
+        "雨下得非常大",
+        "好险，差点就失败了"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl085",
+      "prompt": "It's my bad. 是什么意思？",
+      "hint": "口语道歉",
+      "options": [
+        "是我的错",
+        "她受到了不公平待遇",
+        "这件事很容易",
+        "她是老大／最重要的人"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl086",
+      "prompt": "My bad — I'll fix it. 是什么意思？",
+      "hint": "同 my bad，更负责的说法",
+      "options": [
+        "这价格便宜得像白捡",
+        "我的失误，我来处理",
+        "祝你好运",
+        "他是个整天躺着看电视的人"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl087",
+      "prompt": "Let's hit the road. 是什么意思？",
+      "hint": "hit the road 上路",
+      "options": [
+        "我要去睡觉了",
+        "有钱就有话语权",
+        "我们出发吧",
+        "我被解雇了"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl088",
+      "prompt": "Slow down, hold your horses. 是什么意思？",
+      "hint": "hold your horses 拉住马",
+      "options": [
+        "这个决定很难做",
+        "做真实的自己，别装",
+        "他吓得不敢做了",
+        "别急，耐心等一等"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl089",
+      "prompt": "He is just fuming. 是什么意思？",
+      "hint": "fume 冒出怒气",
+      "options": [
+        "他气得快冒烟了",
+        "冷静一点，放松",
+        "我身体不舒服",
+        "说脏话该受罚"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl090",
+      "prompt": "I'm not a big fan of horror films. 是什么意思？",
+      "hint": "not a big fan 不太喜欢",
+      "options": [
+        "我累坏了",
+        "我不太喜欢恐怖片",
+        "坏事其实是好事",
+        "低调保密，别到处说"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl091",
+      "prompt": "That movie was a rip-off. 是什么意思？",
+      "hint": "rip-off 坑钱",
+      "options": [
+        "极少发生",
+        "这事儿没那么难理解",
+        "那电影票价太坑了",
+        "我心情低落"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl092",
+      "prompt": "She got a raw deal. 是什么意思？",
+      "hint": "raw deal 不公平",
+      "options": [
+        "时间过得真快",
+        "那件事彻底改变了局面",
+        "这东西非常贵",
+        "她受到了不公平待遇"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl093",
+      "prompt": "It's a steal! 是什么意思？",
+      "hint": "steal 偷，指超值",
+      "options": [
+        "这价格便宜得像白捡",
+        "我们即兴来做，不作准备",
+        "不小心说出秘密",
+        "别绕弯子，直说"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl094",
+      "prompt": "Money talks. 是什么意思？",
+      "hint": "talks 会说话",
+      "options": [
+        "他凭直觉脱口而出",
+        "有钱就有话语权",
+        "雪上加霜",
+        "这不是我喜欢的东西"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl095",
+      "prompt": "Keep it real. 是什么意思？",
+      "hint": "keep real 真诚",
+      "options": [
+        "归根到底",
+        "我生疏了，手生了",
+        "做真实的自己，别装",
+        "把秘密说出来"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl096",
+      "prompt": "Chill out! 是什么意思？",
+      "hint": "chill 冷静",
+      "options": [
+        "一举两得",
+        "你在开玩笑逗我",
+        "好久不见",
+        "冷静一点，放松"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl097",
+      "prompt": "I'm beat. 是什么意思？",
+      "hint": "beat 被打败＝疲惫",
+      "options": [
+        "我累坏了",
+        "这是无伤大雅的善意谎言",
+        "一个人干两份活",
+        "坚持住，别放弃"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl098",
+      "prompt": "It's not rocket science. 是什么意思？",
+      "hint": "not rocket science 不是高深学问",
+      "options": [
+        "她特别爱吃甜食",
+        "这事儿没那么难理解",
+        "我脑子一片空白",
+        "意外获胜的对手"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl099",
+      "prompt": "That's a game changer. 是什么意思？",
+      "hint": "game changer 改变规则的事物",
+      "options": [
+        "今天就到这里吧",
+        "他日夜不停地工作",
+        "那件事彻底改变了局面",
+        "破冰，让气氛不再尴尬"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl100",
+      "prompt": "Let's wing it. 是什么意思？",
+      "hint": "wing it 临场发挥",
+      "options": [
+        "我全神贯注地听",
+        "雨下得非常大",
+        "我马上就到",
+        "我们即兴来做，不作准备"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl101",
+      "prompt": "He shot from the hip. 是什么意思？",
+      "hint": "shot from the hip 不假思索",
+      "options": [
+        "他凭直觉脱口而出",
+        "这件事很容易",
+        "不付出就没有收获",
+        "别逗我了（我在开玩笑）"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl102",
+      "prompt": "I'm out of practice. 是什么意思？",
+      "hint": "out of practice 生疏",
+      "options": [
+        "祝你好运",
+        "我生疏了，手生了",
+        "让我抓狂",
+        "棘手又麻烦的问题"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sl103",
+      "prompt": "You're pulling my leg. 是什么意思？",
+      "hint": "pull my leg 逗人",
+      "options": [
+        "她是老大／最重要的人",
+        "我要去睡觉了",
+        "你在开玩笑逗我",
+        "他是夜猫子"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sl104",
+      "prompt": "It's a white lie. 是什么意思？",
+      "hint": "white lie 白色谎言",
+      "options": [
+        "她起得很早",
+        "他吓得不敢做了",
+        "他是个整天躺着看电视的人",
+        "这是无伤大雅的善意谎言"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sl105",
+      "prompt": "She has a sweet tooth. 是什么意思？",
+      "hint": "sweet tooth 甜牙",
+      "options": [
+        "她特别爱吃甜食",
+        "我身体不舒服",
+        "我被解雇了",
+        "我过度劳累，早晩都在拼命干"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sl106",
+      "prompt": "He works around the clock. 是什么意思？",
+      "hint": "around the clock 昼夜",
+      "options": [
+        "坏事其实是好事",
+        "他日夜不停地工作",
+        "这个决定很难做",
+        "这已经是我能忍耐的极限"
+      ],
+      "answer": 1
+    }
   ]
 }

@@ -9,6 +9,7 @@ export type StageKey =
   | 'antonym'
   | 'category'
   | 'math'
+  | 'slang'
   | 'mixed';
 
 export interface Stage {
@@ -29,13 +30,14 @@ export const STAGES: Record<StageKey, Stage> = {
   antonym: { key: 'antonym', name: '反义词挑战', range: '第 15–16 关', desc: '选出意思相反的那个词' },
   category: { key: 'category', name: '单词归类', range: '第 17–18 关', desc: '找出不属于同一类的那个词' },
   math: { key: 'math', name: '英文数字', range: '第 19–20 关', desc: '用英文做加减，说出得数' },
-  mixed: { key: 'mixed', name: '综合挑战', range: '第 21 关起', desc: '所有题型随机混合' }
+  slang: { key: 'slang', name: '俚语小达人', range: '第 21–22 关', desc: '看懂英语俚语，选出正确的中文意思' },
+  mixed: { key: 'mixed', name: '综合挑战', range: '第 23 关起', desc: '所有题型随机混合' }
 };
 
 export const STAGE_ORDER: StageKey[] = [
   'vowel', 'listenLetter', 'spelling', 'listenWord',
   'translate', 'sentence', 'listenSentence',
-  'antonym', 'category', 'math', 'mixed'
+  'antonym', 'category', 'math', 'slang', 'mixed'
 ];
 
 const STAGE_RANGES: Array<{ max: number; key: StageKey }> = [
@@ -48,7 +50,8 @@ const STAGE_RANGES: Array<{ max: number; key: StageKey }> = [
   { max: 14, key: 'listenSentence' },
   { max: 16, key: 'antonym' },
   { max: 18, key: 'category' },
-  { max: 20, key: 'math' }
+  { max: 20, key: 'math' },
+  { max: 22, key: 'slang' }
 ];
 
 export function getStageKey(level: number): StageKey {

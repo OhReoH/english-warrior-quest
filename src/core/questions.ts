@@ -16,7 +16,7 @@ export const BANK = bankData as unknown as Record<string, Question[]>;
 export const MIXED_KEYS: StageKey[] = [
   'vowel', 'listenLetter', 'spelling', 'listenWord',
   'translate', 'sentence', 'listenSentence',
-  'antonym', 'category', 'math'
+  'antonym', 'category', 'math', 'slang'
 ];
 
 export function shuffle<T>(list: readonly T[]): T[] {

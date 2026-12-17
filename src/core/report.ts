@@ -77,7 +77,8 @@ const TYPE_NAMES: Record<string, string> = {
   listenSentence: '句子听力',
   antonym: '反义词',
   category: '分类归纳',
-  math: '趣味数学'
+  math: '趣味数学',
+  slang: '英语俚语'
 };
 
 /** 错题本按题型统计（只统计当前题库里还存在的题），按数量降序。 */
