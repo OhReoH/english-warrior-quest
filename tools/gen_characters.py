@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""儿童蜡笔风角色生成器 —— 生成 public/characters/*.png（32 张透明贴图）。
+"""儿童蜡笔风角色生成器 —— 生成 public/characters/*.png（76 张透明贴图：28 勇士 + 36 怪物 + 12 生肖）。
 
 风格规则与图标同源：直接复用 tools/gen_icons.py 的抖动/不对称/出头/蜡笔痕工具，
 规则解释与调参见 tools/ICON_STYLE.md（七条规则同样适用于角色）。
@@ -2532,6 +2532,380 @@ def hedgehog_monster(rng):
     return f
 
 
+# ---------------------------------------------------------------- 十二生肖勇士 12 个
+def zodiac_rat(rng):
+    fur = "#8b95a5"
+    pink = "#ffd1e5"
+    gold = "#f7c948"
+    f = []
+    # 大圆耳朵
+    f += frag_fill(egg(118, 86, 26, 25, 7), pink, rng, hatch=1)
+    f += frag_ink(egg(118, 86, 26, 25, 7), rng, close=True)
+    f += frag_fill(egg(224, 84, 26, 25, 7), pink, rng, hatch=1)
+    f += frag_ink(egg(224, 84, 26, 25, 7), rng, close=True)
+    # 头与尖鼻
+    f += frag_fill(egg(170, 136, 50, 46, 7), fur, rng, hatch=2)
+    f += frag_ink(egg(170, 136, 50, 46, 7), rng, close=True)
+    f += frag_fill([(150, 150), (192, 148), (172, 176)], "#e8ecf2", rng, hatch=0)
+    f += frag_ink([(150, 150), (192, 148), (172, 176)], rng, close=True, width=3.2)
+    f += frag_dot(153, 126, 4, rng)
+    f += frag_dot(189, 124, 4, rng)
+    f += frag_dot(172, 158, 4.2, rng, color=INK)
+    # 王冠（鼠王）
+    f += frag_fill([(144, 80), (150, 50), (164, 68), (176, 44), (190, 68), (202, 48), (204, 82)], gold, rng, hatch=1)
+    f += frag_ink([(144, 80), (150, 50), (164, 68), (176, 44), (190, 68), (202, 48), (204, 82)], rng, close=True, width=3.4)
+    # 身体 + 元音字母 A 的笔划
+    f += frag_fill([(128, 190), (214, 188), (228, 340), (114, 344)], fur, rng, hatch=3)
+    f += frag_ink([(128, 190), (214, 188), (228, 340), (114, 344)], rng, close=True)
+    f += frag_line([(152, 290), (172, 244), (194, 290)], rng, width=4, color=gold)
+    f += frag_line([(160, 272), (186, 270)], rng, width=3.4, color=gold)
+    # 长尾巴
+    f += frag_line([(226, 320), (266, 296), (280, 326), (268, 358)], rng, width=4.2)
+    f += legs2(rng, top=344, bottom=411)
+    return f
+
+
+def zodiac_ox(rng):
+    hide = "#a86a3d"
+    cream = "#f2e6c8"
+    gold = "#f7c948"
+    f = []
+    # 牛角 + 耳朵
+    f += frag_fill([(124, 98), (100, 56), (146, 80)], cream, rng, hatch=1)
+    f += frag_ink([(124, 98), (100, 56), (146, 80)], rng, close=True)
+    f += frag_fill([(218, 96), (242, 54), (196, 78)], cream, rng, hatch=1)
+    f += frag_ink([(218, 96), (242, 54), (196, 78)], rng, close=True)
+    f += frag_fill(egg(120, 112, 16, 13, 6), hide, rng, hatch=0)
+    f += frag_fill(egg(222, 110, 16, 13, 6), hide, rng, hatch=0)
+    # 头与口鼻
+    f += frag_fill(egg(170, 140, 52, 48, 7), hide, rng, hatch=2)
+    f += frag_ink(egg(170, 140, 52, 48, 7), rng, close=True)
+    f += frag_fill(egg(170, 166, 32, 22, 7), cream, rng, hatch=1)
+    f += frag_ink(egg(170, 166, 32, 22, 7), rng, close=True, width=3.2)
+    f += frag_dot(158, 164, 3.6, rng)
+    f += frag_dot(184, 162, 3.6, rng)
+    f += frag_dot(148, 130, 4, rng)
+    f += frag_dot(192, 128, 4, rng)
+    # 鼻环
+    f += frag_ink(egg(171, 182, 9, 8, 6), rng, close=True, width=3, soft=True)
+    # 身体 + 闯关旗
+    f += frag_fill([(126, 192), (216, 190), (230, 340), (114, 344)], hide, rng, hatch=3)
+    f += frag_ink([(126, 192), (216, 190), (230, 340), (114, 344)], rng, close=True)
+    f += frag_line([(244, 158), (244, 322)], rng, width=4)
+    f += frag_fill([(246, 160), (300, 172), (246, 196)], gold, rng, hatch=1)
+    f += frag_ink([(246, 160), (300, 172), (246, 196)], rng, close=True, width=3.2)
+    f += legs2(rng, top=344, bottom=411)
+    return f
+
+
+def zodiac_tiger(rng):
+    fur = "#f28f2b"
+    dark = "#4a2e14"
+    cream = "#fff0cc"
+    f = []
+    f += frag_fill([(122, 104), (108, 62), (152, 92)], fur, rng, hatch=1)
+    f += frag_fill([(218, 102), (234, 60), (190, 90)], fur, rng, hatch=1)
+    f += frag_ink([(122, 104), (108, 62), (152, 92)], rng, close=True)
+    f += frag_ink([(218, 102), (234, 60), (190, 90)], rng, close=True)
+    f += frag_fill(egg(170, 132, 51, 47, 7), fur, rng, hatch=3)
+    f += frag_ink(egg(170, 132, 51, 47, 7), rng, close=True)
+    # 王字纹 + 虎须
+    f += frag_line([(162, 96), (178, 96)], rng, width=3, color=dark)
+    f += frag_line([(170, 88), (170, 106)], rng, width=3, color=dark)
+    f += frag_fill(egg(170, 152, 26, 18, 6), cream, rng, hatch=1)
+    f += frag_dot(152, 128, 4, rng)
+    f += frag_dot(190, 126, 4, rng)
+    f += frag_line([(148, 154), (116, 150)], rng, width=2.6, color=INK_SOFT)
+    f += frag_line([(192, 152), (224, 148)], rng, width=2.6, color=INK_SOFT)
+    f += frag_fill([(128, 186), (214, 184), (228, 340), (114, 344)], fur, rng, hatch=3)
+    f += frag_ink([(128, 186), (214, 184), (228, 340), (114, 344)], rng, close=True)
+    for sy in (222, 252, 284):
+        f += frag_line([(136, sy), (158, sy - 4)], rng, width=3, color=dark)
+        f += frag_line([(184, sy - 4), (208, sy)], rng, width=3, color=dark)
+    # 单词书
+    f += frag_fill([(214, 268), (276, 264), (278, 316), (216, 320)], "#5b8ff9", rng, hatch=1)
+    f += frag_ink([(214, 268), (260, 264), (258, 318), (216, 320)], rng, close=True, width=3.2)
+    f += frag_line([(260, 264), (262, 318)], rng, width=2.6, color="#fdf8e9")
+    f += frag_line([(226, 282), (252, 280)], rng, width=2.4, color="#fdf8e9")
+    f += frag_line([(226, 294), (250, 292)], rng, width=2.4, color="#fdf8e9")
+    f += legs2(rng, top=344, bottom=411)
+    return f
+
+
+def zodiac_rabbit(rng):
+    white = "#f8f9fa"
+    pink = "#ffd1e5"
+    gold = "#f7c948"
+    f = []
+    # 长耳朵
+    f += frag_fill([(142, 120), (126, 24), (162, 26), (166, 118)], white, rng, hatch=1)
+    f += frag_ink([(142, 120), (126, 24), (162, 26), (166, 118)], rng, close=True)
+    f += frag_fill([(188, 118), (188, 28), (224, 30), (210, 122)], white, rng, hatch=1)
+    f += frag_ink([(188, 118), (188, 28), (224, 30), (210, 122)], rng, close=True)
+    f += frag_fill([(144, 108), (136, 52), (154, 52), (152, 110)], pink, rng, hatch=0)
+    f += frag_fill([(196, 106), (196, 52), (214, 54), (208, 108)], pink, rng, hatch=0)
+    # 头
+    f += frag_fill(egg(170, 144, 50, 44, 7), white, rng, hatch=1)
+    f += frag_ink(egg(170, 144, 50, 46, 7), rng, close=True)
+    f += frag_dot(154, 142, 4, rng)
+    f += frag_dot(188, 140, 4, rng)
+    f += frag_fill(egg(170, 162, 7, 6, 6), pink, rng, hatch=0)
+    f += frag_line([(164, 174), (170, 178), (177, 172)], rng, width=2.6, color=INK_SOFT)
+    # 身体 + 音符（韵律）
+    f += frag_fill([(128, 194), (214, 192), (228, 340), (114, 344)], white, rng, hatch=3)
+    f += frag_ink([(128, 194), (214, 192), (228, 340), (114, 344)], rng, close=True)
+    f += frag_fill(egg(140, 264, 11, 9, 6), gold, rng, hatch=0)
+    f += frag_line([(150, 262), (150, 220)], rng, width=3.4, color=gold)
+    f += frag_fill(egg(152, 216, 11, 8, 6), gold, rng, hatch=0)
+    # 尾巴
+    f += frag_fill(egg(228, 322, 13, 12, 6), white, rng, hatch=0)
+    f += legs2(rng, top=344, bottom=411)
+    return f
+
+
+def zodiac_dragon(rng):
+    green = "#56b97a"
+    gold = "#ffd166"
+    cream = "#f2e6c8"
+    f = []
+    # 龙角 + 须
+    f += frag_fill([(132, 98), (112, 48), (148, 78)], gold, rng, hatch=1)
+    f += frag_ink([(132, 98), (112, 48), (148, 78)], rng, close=True)
+    f += frag_fill([(210, 96), (232, 46), (196, 76)], gold, rng, hatch=1)
+    f += frag_ink([(210, 96), (232, 46), (196, 76)], rng, close=True)
+    # 头
+    f += frag_fill(egg(170, 136, 50, 46, 7), green, rng, hatch=2)
+    f += frag_ink(egg(170, 136, 50, 46, 7), rng, close=True)
+    f += frag_fill([(136, 150), (204, 148), (176, 180)], cream, rng, hatch=1)
+    f += frag_dot(148, 128, 4.2, rng)
+    f += frag_dot(192, 126, 4.2, rng)
+    f += frag_line([(146, 158), (112, 170)], rng, width=2.6, color=INK_SOFT)
+    f += frag_line([(194, 156), (228, 168)], rng, width=2.6, color=INK_SOFT)
+    # 小翅膀
+    f += frag_fill([(120, 204), (60, 168), (92, 250)], green, rng, hatch=2)
+    f += frag_ink([(120, 204), (60, 168), (92, 250)], rng, close=True)
+    f += frag_fill([(220, 204), (280, 168), (248, 250)], green, rng, hatch=2)
+    f += frag_ink([(220, 204), (280, 168), (248, 250)], rng, close=True)
+    # 身体 + 肚皮鳞纹
+    f += frag_fill([(126, 188), (216, 186), (230, 340), (114, 344)], green, rng, hatch=3)
+    f += frag_ink([(126, 188), (216, 186), (230, 340), (114, 344)], rng, close=True)
+    for sy in (236, 272, 308):
+        f += frag_line([(148, sy), (192, sy - 3)], rng, width=3, color=gold)
+    f += legs2(rng, top=344, bottom=411)
+    return f
+
+
+def zodiac_snake(rng):
+    teal = "#4fb3a1"
+    pale = "#eef4fb"
+    f = []
+    # 盘起来的身体（无腿）
+    f += frag_fill(egg(170, 344, 92, 58, 9), teal, rng, hatch=4)
+    f += frag_ink(egg(170, 344, 92, 58, 9), rng, close=True)
+    f += frag_fill(egg(170, 300, 66, 40, 8), teal, rng, hatch=2)
+    f += frag_ink(egg(170, 300, 66, 40, 8), rng, close=True)
+    f += frag_line([(112, 344), (228, 340)], rng, width=3, color=pale)
+    f += frag_line([(124, 368), (216, 364)], rng, width=3, color=pale)
+    # 头 + 眼镜（学者）
+    f += frag_fill(egg(170, 170, 52, 46, 7), teal, rng, hatch=2)
+    f += frag_ink(egg(170, 170, 52, 46, 7), rng, close=True)
+    f += frag_ink(egg(148, 168, 17, 15, 6), rng, close=True, width=3.4, soft=True)
+    f += frag_ink(egg(194, 166, 17, 15, 6), rng, close=True, width=3.4, soft=True)
+    f += frag_line([(165, 166), (177, 166)], rng, width=3, color=pale)
+    f += frag_dot(148, 168, 3, rng)
+    f += frag_dot(194, 166, 3, rng)
+    f += frag_line([(162, 196), (170, 200), (180, 194)], rng, width=2.6, color=INK_SOFT)
+    # 信子
+    f += frag_line([(170, 206), (172, 226)], rng, width=2.6, color="#f55f5f")
+    f += frag_line([(172, 226), (164, 236)], rng, width=2, color="#f55f5f")
+    f += frag_line([(172, 226), (182, 234)], rng, width=2, color="#f55f5f")
+    return f
+
+
+def zodiac_horse(rng):
+    coat = "#b57a4a"
+    mane = "#6b4a2c"
+    steel = "#9fb3c8"
+    f = []
+    # 长脸 + 耳朵
+    f += frag_fill([(150, 106), (144, 58), (166, 88)], coat, rng, hatch=0)
+    f += frag_ink([(150, 106), (144, 58), (166, 88)], rng, close=True)
+    f += frag_fill([(190, 104), (196, 56), (174, 86)], coat, rng, hatch=0)
+    f += frag_ink([(190, 104), (196, 56), (174, 86)], rng, close=True)
+    f += frag_fill([(138, 96), (172, 84), (206, 98), (208, 196), (132, 198)], coat, rng, hatch=3)
+    f += frag_ink([(138, 96), (172, 84), (206, 98), (208, 196), (132, 198)], rng, close=True)
+    # 鬃毛
+    f += frag_fill([(208, 96), (238, 112), (222, 136), (248, 152), (216, 174)], mane, rng, hatch=2)
+    f += frag_ink([(208, 96), (238, 112), (222, 136), (248, 152), (216, 174)], rng, close=True)
+    f += frag_dot(156, 132, 4, rng)
+    f += frag_dot(188, 130, 4, rng)
+    # 骑士头盔 + 身体
+    f += frag_fill(egg(170, 110, 54, 26, 7), steel, rng, hatch=2)
+    f += frag_ink(egg(170, 110, 54, 26, 7), rng, close=True)
+    f += frag_fill([(126, 204), (216, 202), (230, 342), (114, 346)], coat, rng, hatch=3)
+    f += frag_ink([(126, 204), (216, 202), (230, 342), (114, 346)], rng, close=True)
+    f += frag_line([(152, 246), (190, 244)], rng, width=3.4, color=steel)
+    f += frag_line([(152, 246), (152, 300)], rng, width=3, color=steel)
+    f += frag_line([(190, 244), (190, 300)], rng, width=3, color=steel)
+    # 马尾
+    f += frag_fill([(122, 220), (80, 270), (108, 320), (136, 276)], mane, rng, hatch=2)
+    f += frag_ink([(122, 220), (80, 270), (108, 320), (136, 276)], rng, close=True)
+    f += legs2(rng, top=346, bottom=412)
+    return f
+
+
+def zodiac_goat(rng):
+    wool = "#f2e6c8"
+    horn = "#9c6b3f"
+    gold = "#f7c948"
+    f = []
+    # 卷角
+    f += frag_line([(128, 104), (102, 80), (116, 52), (142, 62), (134, 84)], rng, width=5.5, color=horn)
+    f += frag_line([(214, 102), (240, 78), (226, 50), (200, 60), (208, 82)], rng, width=5.5, color=horn)
+    # 蓬松羊毛头
+    f += frag_fill(egg(170, 142, 54, 48, 9), wool, rng, hatch=3)
+    f += frag_ink(egg(170, 142, 54, 48, 9), rng, close=True)
+    for hx, hy in [(130, 112), (170, 94), (210, 112), (144, 178), (198, 178)]:
+        f += frag_ink(egg(hx, hy, 11, 10, 6), rng, close=True, width=2.8, soft=True)
+    f += frag_dot(152, 140, 4, rng)
+    f += frag_dot(190, 138, 4, rng)
+    f += frag_line([(160, 160), (170, 164), (181, 158)], rng, width=2.6, color=INK_SOFT)
+    # 身体 + 学士卷轴
+    f += frag_fill([(126, 196), (216, 194), (230, 342), (114, 346)], wool, rng, hatch=4)
+    f += frag_ink([(126, 196), (216, 194), (230, 342), (114, 346)], rng, close=True)
+    f += frag_fill([(206, 260), (274, 256), (276, 302), (208, 306)], "#fdf8e9", rng, hatch=1)
+    f += frag_ink([(206, 260), (274, 256), (276, 302), (208, 306)], rng, close=True, width=3.2)
+    f += frag_line([(218, 274), (262, 272)], rng, width=2.6, color=gold)
+    f += frag_line([(218, 288), (256, 286)], rng, width=2.6, color=gold)
+    f += legs2(rng, top=346, bottom=411)
+    return f
+
+
+def zodiac_monkey(rng):
+    fur = "#a86a3d"
+    face = "#e6c091"
+    blue = "#5b8ff9"
+    f = []
+    # 大耳朵
+    f += frag_fill(egg(116, 128, 22, 21, 7), fur, rng, hatch=1)
+    f += frag_ink(egg(116, 128, 22, 21, 7), rng, close=True)
+    f += frag_fill(egg(226, 126, 22, 21, 7), fur, rng, hatch=1)
+    f += frag_ink(egg(226, 126, 22, 21, 7), rng, close=True)
+    # 桃心脸
+    f += frag_fill(egg(170, 132, 50, 47, 7), fur, rng, hatch=2)
+    f += frag_ink(egg(170, 132, 50, 47, 7), rng, close=True)
+    f += frag_fill(egg(170, 152, 34, 28, 7), face, rng, hatch=1)
+    f += frag_ink(egg(170, 152, 34, 28, 7), rng, close=True, width=3)
+    f += frag_dot(156, 128, 4, rng)
+    f += frag_dot(186, 126, 4, rng)
+    f += frag_line([(160, 162), (170, 168), (181, 160)], rng, width=2.6, color=INK_SOFT)
+    # 身体 + 翻译词典
+    f += frag_fill([(128, 190), (214, 188), (228, 340), (114, 344)], fur, rng, hatch=3)
+    f += frag_ink([(128, 190), (214, 188), (228, 340), (114, 344)], rng, close=True)
+    f += frag_fill([(208, 258), (274, 254), (276, 316), (210, 320)], blue, rng, hatch=1)
+    f += frag_ink([(208, 258), (274, 254), (276, 316), (210, 320)], rng, close=True, width=3.2)
+    f += frag_line([(242, 258), (242, 318)], rng, width=2.6, color="#fdf8e9")
+    f += frag_line([(218, 278), (234, 276)], rng, width=2.4, color="#fdf8e9")
+    f += frag_line([(250, 276), (266, 274)], rng, width=2.4, color="#fdf8e9")
+    # 卷尾
+    f += frag_line([(120, 320), (78, 300), (68, 332), (92, 348)], rng, width=4.2)
+    f += legs2(rng, top=344, bottom=411)
+    return f
+
+
+def zodiac_rooster(rng):
+    red = "#e8590c"
+    gold = "#f7c948"
+    cream = "#f2e6c8"
+    f = []
+    # 鸡冠
+    f += frag_fill([(148, 94), (144, 60), (166, 78), (176, 48), (192, 78), (204, 58), (202, 96)], red, rng, hatch=1)
+    f += frag_ink([(148, 94), (144, 60), (166, 78), (176, 48), (192, 78), (204, 58), (202, 96)], rng, close=True, width=3.2)
+    # 头 + 尖喙 + 肉垂
+    f += frag_fill(egg(170, 138, 46, 42, 7), cream, rng, hatch=2)
+    f += frag_ink(egg(170, 138, 46, 42, 7), rng, close=True)
+    f += frag_fill([(202, 142), (250, 154), (202, 166)], gold, rng, hatch=0)
+    f += frag_ink([(202, 142), (250, 154), (202, 166)], rng, close=True, width=3.2)
+    f += frag_fill(egg(196, 174, 9, 12, 6), red, rng, hatch=0)
+    f += frag_dot(158, 132, 4, rng)
+    f += frag_dot(186, 130, 4, rng)
+    # 身体 + 翅膀
+    f += frag_fill([(126, 190), (216, 188), (228, 340), (114, 344)], red, rng, hatch=3)
+    f += frag_ink([(126, 190), (216, 188), (228, 340), (114, 344)], rng, close=True)
+    f += frag_fill(egg(152, 258, 30, 38, 8), gold, rng, hatch=2)
+    f += frag_ink(egg(152, 258, 30, 38, 8), rng, close=True, width=3.2)
+    # 尾羽
+    f += frag_fill([(216, 238), (282, 190), (292, 250), (236, 286)], gold, rng, hatch=2)
+    f += frag_ink([(216, 238), (282, 190), (292, 250), (236, 286)], rng, close=True)
+    # 唱将麦克风
+    f += frag_line([(108, 250), (86, 202)], rng, width=4)
+    f += frag_fill(egg(82, 190, 12, 14, 6), "#8b95a5", rng, hatch=1)
+    f += legs2(rng, top=344, bottom=411)
+    return f
+
+
+def zodiac_dog(rng):
+    fur = "#c99a5b"
+    cream = "#f2e6c8"
+    blue = "#5b8ff9"
+    f = []
+    # 垂耳
+    f += frag_fill([(120, 104), (86, 112), (96, 186), (136, 152)], fur, rng, hatch=2)
+    f += frag_ink([(120, 104), (86, 112), (96, 186), (136, 152)], rng, close=True)
+    f += frag_fill([(220, 102), (254, 110), (244, 184), (204, 150)], fur, rng, hatch=2)
+    f += frag_ink([(220, 102), (254, 110), (244, 184), (204, 150)], rng, close=True)
+    # 头 + 口鼻
+    f += frag_fill(egg(170, 138, 48, 44, 7), fur, rng, hatch=2)
+    f += frag_ink(egg(170, 138, 48, 44, 7), rng, close=True)
+    f += frag_fill(egg(170, 162, 28, 20, 7), cream, rng, hatch=1)
+    f += frag_dot(170, 156, 4.6, rng)
+    f += frag_dot(152, 130, 4, rng)
+    f += frag_dot(190, 128, 4, rng)
+    f += frag_line([(158, 174), (170, 180), (182, 172)], rng, width=2.6, color=INK_SOFT)
+    # 身体 + 守护盾牌
+    f += frag_fill([(128, 190), (214, 188), (228, 340), (114, 344)], fur, rng, hatch=3)
+    f += frag_ink([(128, 190), (214, 188), (228, 340), (114, 344)], rng, close=True)
+    f += frag_fill([(146, 250), (196, 248), (198, 306), (171, 322), (144, 306)], blue, rng, hatch=2)
+    f += frag_ink([(146, 250), (196, 248), (198, 306), (171, 322), (144, 306)], rng, close=True)
+    f += frag_line([(146, 278), (196, 276)], rng, width=2.8, color="#fdf8e9")
+    f += legs2(rng, top=344, bottom=411)
+    return f
+
+
+def zodiac_pig(rng):
+    pink = "#f8a5c2"
+    gold = "#f7c948"
+    pale = "#ffd1e5"
+    f = []
+    # 大耳朵
+    f += frag_fill([(126, 108), (104, 66), (156, 94)], pale, rng, hatch=1)
+    f += frag_ink([(126, 108), (104, 66), (156, 94)], rng, close=True)
+    f += frag_fill([(214, 106), (236, 64), (184, 92)], pale, rng, hatch=1)
+    f += frag_ink([(214, 106), (236, 64), (184, 92)], rng, close=True)
+    # 头 + 猪鼻
+    f += frag_fill(egg(170, 138, 50, 46, 7), pink, rng, hatch=2)
+    f += frag_ink(egg(170, 138, 50, 46, 7), rng, close=True)
+    f += frag_fill(egg(170, 160, 28, 20, 7), pale, rng, hatch=1)
+    f += frag_ink(egg(170, 160, 28, 20, 7), rng, close=True, width=3.2)
+    f += frag_dot(162, 158, 3.4, rng)
+    f += frag_dot(180, 156, 3.4, rng)
+    f += frag_dot(150, 126, 4, rng)
+    f += frag_dot(192, 124, 4, rng)
+    # 博士帽
+    f += frag_fill([(118, 82), (222, 78), (222, 94), (118, 98)], "#37415c", rng, hatch=1)
+    f += frag_fill([(140, 52), (200, 50), (226, 78), (114, 82)], "#37415c", rng, hatch=1)
+    f += frag_ink([(140, 52), (200, 50), (226, 78), (114, 82)], rng, close=True)
+    f += frag_line([(210, 80), (216, 118)], rng, width=3, color=gold)
+    # 身体 + 金奖章
+    f += frag_fill([(126, 190), (216, 188), (228, 340), (114, 344)], pink, rng, hatch=3)
+    f += frag_ink([(126, 190), (216, 188), (228, 340), (114, 344)], rng, close=True)
+    f += frag_fill(egg(170, 266, 22, 22, 7), gold, rng, hatch=1)
+    f += frag_ink(egg(170, 266, 22, 22, 7), rng, close=True, width=3.2)
+    f += frag_fill([(164, 258), (172, 258), (174, 276), (162, 276)], pink, rng, hatch=0)
+    f += legs2(rng, top=344, bottom=411)
+    return f
+
+
 CHARS = {
     "hero-wizard": wizard,
     "hero-hero": superhero,
@@ -2597,6 +2971,18 @@ CHARS = {
     "monster-moth": moth_monster,
     "monster-walrus": walrus_monster,
     "monster-hedgehog": hedgehog_monster,
+    "hero-zodiac-rat": zodiac_rat,
+    "hero-zodiac-ox": zodiac_ox,
+    "hero-zodiac-tiger": zodiac_tiger,
+    "hero-zodiac-rabbit": zodiac_rabbit,
+    "hero-zodiac-dragon": zodiac_dragon,
+    "hero-zodiac-snake": zodiac_snake,
+    "hero-zodiac-horse": zodiac_horse,
+    "hero-zodiac-goat": zodiac_goat,
+    "hero-zodiac-monkey": zodiac_monkey,
+    "hero-zodiac-rooster": zodiac_rooster,
+    "hero-zodiac-dog": zodiac_dog,
+    "hero-zodiac-pig": zodiac_pig,
 }
 
 

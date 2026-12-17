@@ -9,7 +9,7 @@
 | 目录 | 内容 | 重建脚本 |
 | --- | --- | --- |
 | `public/audios/` | 听力题发音（字母 / 单词 / 句子，约 207 个 m4a） | `tools/tts_edge.py` + `tools/trim_audio.py` |
-| `public/characters/` | 32 张透明底蜡笔风角色贴图（16 勇士 + 16 怪兽） | `tools/gen_characters.py` + `tools/gen_characters_png.py` |
+| `public/characters/` | 76 张透明底蜡笔风角色贴图（40 勇士含 12 生肖 + 36 怪兽） | `tools/gen_characters.py` + `tools/gen_characters_png.py` |
 | `public/backgrounds/` | 场景背景图 | `tools/` 下的生成脚本 |
 | `public/models/` | 16 个 Draco 压缩 GLB（仅完整版需要） | `tools/` 下的 Blender 管线脚本 |
 | `public/draco/` | Draco 解码器（WASM，仅完整版需要） | 随 `@gltf-transform` / three.js 提供 |

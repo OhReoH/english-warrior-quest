@@ -183,7 +183,20 @@ export const ROLES: Role[] = [
   { id: 'builder', name: '砌词建筑师', unlockLevel: 48, color: 0xf7c948, accent: 0xf28f2b, hasModel: false },
   { id: 'skater', name: '轮滑小队', unlockLevel: 50, color: 0xe8590c, accent: 0x4dabf7, hasModel: false },
   { id: 'diver', name: '深海潜水员', unlockLevel: 52, color: 0x3f7f8c, accent: 0xffd166, hasModel: false },
-  { id: 'explorer', name: '探险队长', unlockLevel: 54, color: 0xb5924f, accent: 0x7a5c3e, hasModel: false }
+  { id: 'explorer', name: '探险队长', unlockLevel: 54, color: 0xb5924f, accent: 0x7a5c3e, hasModel: false },
+  // 十二生肖勇士：穿插在低关卡解锁，让孩子在闯关途中陆续集齐一整套
+  { id: 'zodiac-rat', name: '元音鼠王', unlockLevel: 2, color: 0x8b95a5, accent: 0xffd1e5, hasModel: false },
+  { id: 'zodiac-ox', name: '闯关小牛', unlockLevel: 4, color: 0xa86a3d, accent: 0xf2e6c8, hasModel: false },
+  { id: 'zodiac-tiger', name: '单词猛虎', unlockLevel: 6, color: 0xf28f2b, accent: 0xf7c948, hasModel: false },
+  { id: 'zodiac-rabbit', name: '韵律兔', unlockLevel: 8, color: 0xf8f9fa, accent: 0xffd1e5, hasModel: false },
+  { id: 'zodiac-dragon', name: '龙族勇士', unlockLevel: 10, color: 0x56b97a, accent: 0xffd166, hasModel: false },
+  { id: 'zodiac-snake', name: '灵蛇学者', unlockLevel: 12, color: 0x4fb3a1, accent: 0xeef4fb, hasModel: false },
+  { id: 'zodiac-horse', name: '骏马骑士', unlockLevel: 14, color: 0xb57a4a, accent: 0x6b4a2c, hasModel: false },
+  { id: 'zodiac-goat', name: '羊角学士', unlockLevel: 17, color: 0xf2e6c8, accent: 0x9c6b3f, hasModel: false },
+  { id: 'zodiac-monkey', name: '猴精译员', unlockLevel: 19, color: 0xa86a3d, accent: 0xe6c091, hasModel: false },
+  { id: 'zodiac-rooster', name: '公鸡唱将', unlockLevel: 21, color: 0xe8590c, accent: 0xf7c948, hasModel: false },
+  { id: 'zodiac-dog', name: '忠诚犬卫', unlockLevel: 23, color: 0xc99a5b, accent: 0x5b8ff9, hasModel: false },
+  { id: 'zodiac-pig', name: '金猪博士', unlockLevel: 25, color: 0xf8a5c2, accent: 0xf7c948, hasModel: false }
 ];
 
 export function getRole(id: string): Role {
