@@ -59,7 +59,7 @@ python3 tools/gen_characters_png.py    # SVG → 透明底 PNG（按内容裁切
 
 ## 4. 训练数据（已随仓库提供）
 
-- `src/core/questions.json` — 1000 道题，纯文本，已入库。
+- `src/core/questions.json` — 1426 道题（11 类各 120 + 俚语 106），纯文本，已入库；其中时态题 120 道由 `tools/add_tense.py` 生成，第 25 关起穿插。
 - `src/core/readings.json` — 40 篇短文，纯文本，已入库。
 
 题库与阅读是项目最有价值的贡献入口。新增题目 / 短文请遵循 `CONTRIBUTING.md` 的格式与约束（同 prompt 下选项集合不重复、答案位置均衡、正文词数区间等）。

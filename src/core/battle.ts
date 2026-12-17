@@ -6,7 +6,7 @@ import {
   reviewDue,
   reviewInjectionChance
 } from './review';
-import { getQuestion, type Question } from './questions';
+import { getQuestion, stageKeyForPick, type Question } from './questions';
 import { consumeItem, type Progress } from './store';
 
 export const PLAYER_MAX_HP = 100;
@@ -77,7 +77,10 @@ export class Battle {
     const review = dueCount > 0 && Math.random() < reviewInjectionChance(dueCount)
       ? pickReviewQuestion(this.progress, undefined, this.lastQuestionId)
       : null;
-    const question = review ?? getQuestion(this.stageKey, this.lastQuestionId);
+    const question = review ?? getQuestion(
+      stageKeyForPick(this.stageKey, this.level),
+      this.lastQuestionId
+    );
     this.currentIsReview = review !== null;
     this.lastQuestionId = question.id;
     this.question = question;

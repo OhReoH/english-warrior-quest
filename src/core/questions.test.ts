@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BANK, MIXED_KEYS, getQuestion, questionCount } from './questions';
+import { BANK, MIXED_KEYS, TENSE_START_LEVEL, getQuestion, questionCount, stageKeyForPick } from './questions';
 
 /**
  * 题库结构校验。
@@ -144,6 +144,38 @@ describe('题库数据校验', () => {
       expect(q.answer).toBeGreaterThanOrEqual(0);
       expect(q.answer).toBeLessThan(q.options.length);
     }
+  });
+
+  it('时态题覆盖五种时态，题干含时态标记且选项为动词形式', () => {
+    const tense = BANK.tense;
+    expect(tense?.length).toBe(120);
+    const markers = ['now', 'yesterday', 'will', 'every day', 'already'];
+    for (const marker of markers) {
+      expect(tense.some((q) => q.prompt.includes(marker)), `缺少 ${marker} 时态题`).toBe(true);
+    }
+    for (const q of tense) {
+      expect(q.hint).toMatch(/现在进行时|一般过去时|一般将来时|一般现在时|现在完成时/);
+      expect(q.options.every((o) => /^[a-z]+$/.test(o))).toBe(true);
+    }
+  });
+
+  it('时态题只在第 25 关起穿插，且概率合理', () => {
+    expect(TENSE_START_LEVEL).toBe(25);
+    // 第 24 关及更早：综合池永不返回 tense
+    for (const level of [1, 22, 23, 24]) {
+      for (let i = 0; i < 100; i++) {
+        expect(stageKeyForPick('mixed', level)).toBe('mixed');
+      }
+    }
+    // 第 25 关：约 20% 命中，抽样应在 5%–40% 之间（避免 0 或全量）
+    let hits = 0;
+    for (let i = 0; i < 1000; i++) {
+      if (stageKeyForPick('mixed', 25) === 'tense') hits += 1;
+    }
+    expect(hits).toBeGreaterThan(50);
+    expect(hits).toBeLessThan(400);
+    // 非综合阶段不受影响
+    expect(stageKeyForPick('vowel', 30)).toBe('vowel');
   });
 
   it('题目总数与逐题型统计一致', () => {

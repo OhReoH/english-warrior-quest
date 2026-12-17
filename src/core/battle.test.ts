@@ -14,6 +14,18 @@ describe('题库', () => {
 });
 
 describe('战斗规则', () => {
+  it('第 25 关起能在战斗中抽到时态题', () => {
+    const seen = new Set<string>();
+    const battle = new Battle(25, defaultProgress());
+    for (let i = 0; i < 120; i++) {
+      battle.nextQuestion();
+      if (battle.question && BANK.tense.some((q) => q.id === battle.question!.id)) {
+        seen.add(battle.question.id);
+      }
+    }
+    expect(seen.size).toBeGreaterThan(3);
+  });
+
   it('连对三题触发暴击并清零连击', () => {
     const progress = defaultProgress();
     const battle = new Battle(5, progress);

@@ -16423,5 +16423,1447 @@
       ],
       "answer": 1
     }
+  ],
+  "tense": [
+    {
+      "id": "te001",
+      "prompt": "He is ___ (去) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "going",
+        "go",
+        "goes",
+        "went"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te002",
+      "prompt": "She is ___ (玩) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "play",
+        "playing",
+        "plays",
+        "played"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te003",
+      "prompt": "It is ___ (吃) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "eats",
+        "eat",
+        "eating",
+        "ate"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te004",
+      "prompt": "Tom is ___ (看见) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "saw",
+        "see",
+        "sees",
+        "seeing"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te005",
+      "prompt": "My sister is ___ (跑) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "running",
+        "run",
+        "runs",
+        "ran"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te006",
+      "prompt": "The boy is ___ (写) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "write",
+        "writing",
+        "writes",
+        "wrote"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te007",
+      "prompt": "He is ___ (看) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "watches",
+        "watch",
+        "watching",
+        "watched"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te008",
+      "prompt": "She is ___ (拜访) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "visited",
+        "visit",
+        "visits",
+        "visiting"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te009",
+      "prompt": "It is ___ (打扫) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "cleaning",
+        "clean",
+        "cleans",
+        "cleaned"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te010",
+      "prompt": "Tom is ___ (打开) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "open",
+        "opening",
+        "opens",
+        "opened"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te011",
+      "prompt": "My sister is ___ (帮助) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "helps",
+        "help",
+        "helping",
+        "helped"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te012",
+      "prompt": "The boy is ___ (喜欢) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "liked",
+        "like",
+        "likes",
+        "liking"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te013",
+      "prompt": "He is ___ (制作) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "making",
+        "make",
+        "makes",
+        "made"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te014",
+      "prompt": "She is ___ (拿) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "take",
+        "taking",
+        "takes",
+        "took"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te015",
+      "prompt": "It is ___ (睡觉) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "sleeps",
+        "sleep",
+        "sleeping",
+        "slept"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te016",
+      "prompt": "Tom is ___ (喝) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "drank",
+        "drink",
+        "drinks",
+        "drinking"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te017",
+      "prompt": "My sister is ___ (唱歌) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "singing",
+        "sing",
+        "sings",
+        "sang"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te018",
+      "prompt": "The boy is ___ (走路) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "walk",
+        "walking",
+        "walks",
+        "walked"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te019",
+      "prompt": "He is ___ (学习) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "studies",
+        "study",
+        "studying",
+        "studied"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te020",
+      "prompt": "She is ___ (做饭) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "cooked",
+        "cook",
+        "cooks",
+        "cooking"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te021",
+      "prompt": "It is ___ (打电话) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "calling",
+        "call",
+        "calls",
+        "called"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te022",
+      "prompt": "Tom is ___ (洗) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "wash",
+        "washing",
+        "washes",
+        "washed"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te023",
+      "prompt": "My sister is ___ (跳) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "jumps",
+        "jump",
+        "jumping",
+        "jumped"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te024",
+      "prompt": "The boy is ___ (听) now.",
+      "hint": "现在进行时：now 表示此刻正在做，be 动词后用 ing 形式",
+      "options": [
+        "listened",
+        "listen",
+        "listens",
+        "listening"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te025",
+      "prompt": "I ___ yesterday (去).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "went",
+        "go",
+        "goes",
+        "gone"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te026",
+      "prompt": "We ___ yesterday (玩).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "play",
+        "played",
+        "plays",
+        "playing"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te027",
+      "prompt": "They ___ yesterday (吃).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "eats",
+        "eat",
+        "ate",
+        "eaten"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te028",
+      "prompt": "You ___ yesterday (看见).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "seen",
+        "see",
+        "sees",
+        "saw"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te029",
+      "prompt": "My friends ___ yesterday (跑).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "ran",
+        "run",
+        "runs",
+        "running"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te030",
+      "prompt": "The children ___ yesterday (写).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "write",
+        "wrote",
+        "writes",
+        "written"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te031",
+      "prompt": "I ___ yesterday (看).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "watches",
+        "watch",
+        "watched",
+        "watching"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te032",
+      "prompt": "We ___ yesterday (拜访).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "visiting",
+        "visit",
+        "visits",
+        "visited"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te033",
+      "prompt": "They ___ yesterday (打扫).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "cleaned",
+        "clean",
+        "cleans",
+        "cleaning"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te034",
+      "prompt": "You ___ yesterday (打开).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "open",
+        "opened",
+        "opens",
+        "opening"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te035",
+      "prompt": "My friends ___ yesterday (帮助).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "helps",
+        "help",
+        "helped",
+        "helping"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te036",
+      "prompt": "The children ___ yesterday (喜欢).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "liking",
+        "like",
+        "likes",
+        "liked"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te037",
+      "prompt": "I ___ yesterday (制作).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "made",
+        "make",
+        "makes",
+        "making"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te038",
+      "prompt": "We ___ yesterday (拿).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "take",
+        "took",
+        "takes",
+        "taken"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te039",
+      "prompt": "They ___ yesterday (睡觉).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "sleeps",
+        "sleep",
+        "slept",
+        "sleeping"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te040",
+      "prompt": "You ___ yesterday (喝).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "drunk",
+        "drink",
+        "drinks",
+        "drank"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te041",
+      "prompt": "My friends ___ yesterday (唱歌).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "sang",
+        "sing",
+        "sings",
+        "sung"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te042",
+      "prompt": "The children ___ yesterday (走路).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "walk",
+        "walked",
+        "walks",
+        "walking"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te043",
+      "prompt": "I ___ yesterday (学习).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "studies",
+        "study",
+        "studied",
+        "studying"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te044",
+      "prompt": "We ___ yesterday (做饭).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "cooking",
+        "cook",
+        "cooks",
+        "cooked"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te045",
+      "prompt": "They ___ yesterday (打电话).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "called",
+        "call",
+        "calls",
+        "calling"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te046",
+      "prompt": "You ___ yesterday (洗).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "wash",
+        "washed",
+        "washes",
+        "washing"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te047",
+      "prompt": "My friends ___ yesterday (跳).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "jumps",
+        "jump",
+        "jumped",
+        "jumping"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te048",
+      "prompt": "The children ___ yesterday (听).",
+      "hint": "一般过去时：yesterday 表示昨天，动词用过去式",
+      "options": [
+        "listening",
+        "listen",
+        "listens",
+        "listened"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te049",
+      "prompt": "I will ___ tomorrow (去).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "go",
+        "goes",
+        "went",
+        "gone"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te050",
+      "prompt": "We will ___ tomorrow (玩).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "plays",
+        "play",
+        "played",
+        "playing"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te051",
+      "prompt": "They will ___ tomorrow (吃).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "ate",
+        "eats",
+        "eat",
+        "eaten"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te052",
+      "prompt": "You will ___ tomorrow (看见).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "seen",
+        "sees",
+        "saw",
+        "see"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te053",
+      "prompt": "My friends will ___ tomorrow (跑).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "run",
+        "runs",
+        "ran",
+        "running"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te054",
+      "prompt": "The children will ___ tomorrow (写).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "writes",
+        "write",
+        "wrote",
+        "written"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te055",
+      "prompt": "I will ___ tomorrow (看).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "watched",
+        "watches",
+        "watch",
+        "watching"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te056",
+      "prompt": "We will ___ tomorrow (拜访).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "visiting",
+        "visits",
+        "visited",
+        "visit"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te057",
+      "prompt": "They will ___ tomorrow (打扫).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "clean",
+        "cleans",
+        "cleaned",
+        "cleaning"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te058",
+      "prompt": "You will ___ tomorrow (打开).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "opens",
+        "open",
+        "opened",
+        "opening"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te059",
+      "prompt": "My friends will ___ tomorrow (帮助).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "helped",
+        "helps",
+        "help",
+        "helping"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te060",
+      "prompt": "The children will ___ tomorrow (喜欢).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "liking",
+        "likes",
+        "liked",
+        "like"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te061",
+      "prompt": "I will ___ tomorrow (制作).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "make",
+        "makes",
+        "made",
+        "making"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te062",
+      "prompt": "We will ___ tomorrow (拿).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "takes",
+        "take",
+        "took",
+        "taken"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te063",
+      "prompt": "They will ___ tomorrow (睡觉).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "slept",
+        "sleeps",
+        "sleep",
+        "sleeping"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te064",
+      "prompt": "You will ___ tomorrow (喝).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "drunk",
+        "drinks",
+        "drank",
+        "drink"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te065",
+      "prompt": "My friends will ___ tomorrow (唱歌).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "sing",
+        "sings",
+        "sang",
+        "sung"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te066",
+      "prompt": "The children will ___ tomorrow (走路).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "walks",
+        "walk",
+        "walked",
+        "walking"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te067",
+      "prompt": "I will ___ tomorrow (学习).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "studied",
+        "studies",
+        "study",
+        "studying"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te068",
+      "prompt": "We will ___ tomorrow (做饭).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "cooking",
+        "cooks",
+        "cooked",
+        "cook"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te069",
+      "prompt": "They will ___ tomorrow (打电话).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "call",
+        "calls",
+        "called",
+        "calling"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te070",
+      "prompt": "You will ___ tomorrow (洗).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "washes",
+        "wash",
+        "washed",
+        "washing"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te071",
+      "prompt": "My friends will ___ tomorrow (跳).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "jumped",
+        "jumps",
+        "jump",
+        "jumping"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te072",
+      "prompt": "The children will ___ tomorrow (听).",
+      "hint": "一般将来时：tomorrow 表示明天，will 后用动词原形",
+      "options": [
+        "listening",
+        "listens",
+        "listened",
+        "listen"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te073",
+      "prompt": "He ___ (去) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "goes",
+        "go",
+        "went",
+        "gone"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te074",
+      "prompt": "She ___ (玩) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "play",
+        "plays",
+        "played",
+        "playing"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te075",
+      "prompt": "It ___ (吃) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "ate",
+        "eat",
+        "eats",
+        "eaten"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te076",
+      "prompt": "Tom ___ (看见) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "seen",
+        "see",
+        "saw",
+        "sees"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te077",
+      "prompt": "My sister ___ (跑) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "runs",
+        "run",
+        "ran",
+        "running"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te078",
+      "prompt": "The boy ___ (写) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "write",
+        "writes",
+        "wrote",
+        "written"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te079",
+      "prompt": "He ___ (看) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "watched",
+        "watch",
+        "watches",
+        "watching"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te080",
+      "prompt": "She ___ (拜访) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "visiting",
+        "visit",
+        "visited",
+        "visits"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te081",
+      "prompt": "It ___ (打扫) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "cleans",
+        "clean",
+        "cleaned",
+        "cleaning"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te082",
+      "prompt": "Tom ___ (打开) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "open",
+        "opens",
+        "opened",
+        "opening"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te083",
+      "prompt": "My sister ___ (帮助) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "helped",
+        "help",
+        "helps",
+        "helping"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te084",
+      "prompt": "The boy ___ (喜欢) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "liking",
+        "like",
+        "liked",
+        "likes"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te085",
+      "prompt": "He ___ (制作) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "makes",
+        "make",
+        "made",
+        "making"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te086",
+      "prompt": "She ___ (拿) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "take",
+        "takes",
+        "took",
+        "taken"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te087",
+      "prompt": "It ___ (睡觉) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "slept",
+        "sleep",
+        "sleeps",
+        "sleeping"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te088",
+      "prompt": "Tom ___ (喝) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "drunk",
+        "drink",
+        "drank",
+        "drinks"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te089",
+      "prompt": "My sister ___ (唱歌) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "sings",
+        "sing",
+        "sang",
+        "sung"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te090",
+      "prompt": "The boy ___ (走路) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "walk",
+        "walks",
+        "walked",
+        "walking"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te091",
+      "prompt": "He ___ (学习) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "studied",
+        "study",
+        "studies",
+        "studying"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te092",
+      "prompt": "She ___ (做饭) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "cooking",
+        "cook",
+        "cooked",
+        "cooks"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te093",
+      "prompt": "It ___ (打电话) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "calls",
+        "call",
+        "called",
+        "calling"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te094",
+      "prompt": "Tom ___ (洗) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "wash",
+        "washes",
+        "washed",
+        "washing"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te095",
+      "prompt": "My sister ___ (跳) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "jumped",
+        "jump",
+        "jumps",
+        "jumping"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te096",
+      "prompt": "The boy ___ (听) every day.",
+      "hint": "一般现在时：every day 表示经常，第三人称单数动词加 s",
+      "options": [
+        "listening",
+        "listen",
+        "listened",
+        "listens"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te097",
+      "prompt": "He has ___ (去) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "gone",
+        "go",
+        "goes",
+        "went"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te098",
+      "prompt": "She has ___ (玩) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "play",
+        "played",
+        "plays",
+        "playing"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te099",
+      "prompt": "It has ___ (吃) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "eats",
+        "eat",
+        "eaten",
+        "ate"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te100",
+      "prompt": "Tom has ___ (看见) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "saw",
+        "see",
+        "sees",
+        "seen"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te101",
+      "prompt": "My sister has ___ (跑) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "run",
+        "runs",
+        "ran",
+        "running"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te102",
+      "prompt": "The boy has ___ (写) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "write",
+        "written",
+        "writes",
+        "wrote"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te103",
+      "prompt": "He has ___ (看) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "watches",
+        "watch",
+        "watched",
+        "watching"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te104",
+      "prompt": "She has ___ (拜访) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "visiting",
+        "visit",
+        "visits",
+        "visited"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te105",
+      "prompt": "It has ___ (打扫) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "cleaned",
+        "clean",
+        "cleans",
+        "cleaning"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te106",
+      "prompt": "Tom has ___ (打开) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "open",
+        "opened",
+        "opens",
+        "opening"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te107",
+      "prompt": "My sister has ___ (帮助) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "helps",
+        "help",
+        "helped",
+        "helping"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te108",
+      "prompt": "The boy has ___ (喜欢) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "liking",
+        "like",
+        "likes",
+        "liked"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te109",
+      "prompt": "He has ___ (制作) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "made",
+        "make",
+        "makes",
+        "making"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te110",
+      "prompt": "She has ___ (拿) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "take",
+        "taken",
+        "takes",
+        "took"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te111",
+      "prompt": "It has ___ (睡觉) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "sleeps",
+        "sleep",
+        "slept",
+        "sleeping"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te112",
+      "prompt": "Tom has ___ (喝) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "drank",
+        "drink",
+        "drinks",
+        "drunk"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te113",
+      "prompt": "My sister has ___ (唱歌) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "sung",
+        "sing",
+        "sings",
+        "sang"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te114",
+      "prompt": "The boy has ___ (走路) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "walk",
+        "walked",
+        "walks",
+        "walking"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te115",
+      "prompt": "He has ___ (学习) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "studies",
+        "study",
+        "studied",
+        "studying"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te116",
+      "prompt": "She has ___ (做饭) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "cooking",
+        "cook",
+        "cooks",
+        "cooked"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "te117",
+      "prompt": "It has ___ (打电话) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "called",
+        "call",
+        "calls",
+        "calling"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "te118",
+      "prompt": "Tom has ___ (洗) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "wash",
+        "washed",
+        "washes",
+        "washing"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "te119",
+      "prompt": "My sister has ___ (跳) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "jumps",
+        "jump",
+        "jumped",
+        "jumping"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "te120",
+      "prompt": "The boy has ___ (听) already.",
+      "hint": "现在完成时：already 表示已经，have/has 后用过去分词",
+      "options": [
+        "listening",
+        "listen",
+        "listens",
+        "listened"
+      ],
+      "answer": 3
+    }
   ]
 }
