@@ -125,6 +125,27 @@ SENTENCES = {
     "ls98": "He swims in the pool every Sunday.",
     "ls99": "Be careful, the water is hot.",
     "ls100": "Where did you put my blue pen?",
+    # ---- 2026-12 扩容批次（ls101–ls120，与 expand_bank.py 保持一致）----
+    "ls101": "The children are riding their bikes.",
+    "ls102": "My grandma lives in a small village.",
+    "ls103": "We are reading books in the library.",
+    "ls104": "The train leaves at six in the morning.",
+    "ls105": "He is feeding the ducks by the river.",
+    "ls106": "Bees make honey for us.",
+    "ls107": "Stars shine in the dark sky.",
+    "ls108": "I am learning to cook dinner.",
+    "ls109": "Our dog runs very fast in the park.",
+    "ls110": "The bus takes us to school every day.",
+    "ls111": "She keeps a small notebook in her bag.",
+    "ls112": "Rain falls on the green leaves.",
+    "ls113": "My uncle fixes cars in his garage.",
+    "ls114": "The kite flies high above the trees.",
+    "ls115": "I brush my teeth twice a day.",
+    "ls116": "The farmer plants rice in spring.",
+    "ls117": "Birds build nests in that tall tree.",
+    "ls118": "My sister draws pictures of flowers.",
+    "ls119": "The shop opens at nine o'clock.",
+    "ls120": "We play football after school.",
 }
 
 

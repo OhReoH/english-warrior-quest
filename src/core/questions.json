@@ -1199,6 +1199,246 @@
         "zoo"
       ],
       "answer": 3
+    },
+    {
+      "id": "v101",
+      "prompt": "Which letter is a vowel?",
+      "hint": "元音字母：a e i o u",
+      "options": [
+        "U",
+        "K",
+        "T",
+        "P"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "v102",
+      "prompt": "Which letter is a consonant?",
+      "hint": "除 a e i o u 外都是辅音",
+      "options": [
+        "R",
+        "A",
+        "E",
+        "O"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "v103",
+      "prompt": "Which one is a vowel?",
+      "hint": "元音字母：a e i o u",
+      "options": [
+        "Y",
+        "I",
+        "M",
+        "S"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "v104",
+      "prompt": "Which one is a consonant?",
+      "hint": "a e i o u 是元音",
+      "options": [
+        "A",
+        "E",
+        "B",
+        "U"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "v105",
+      "prompt": "Which word starts with a vowel?",
+      "hint": "umbrella 以 u 开头",
+      "options": [
+        "umbrella",
+        "chair",
+        "table",
+        "door"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "v106",
+      "prompt": "Which word starts with a consonant?",
+      "hint": "lion 以 l 开头",
+      "options": [
+        "egg",
+        "ice",
+        "owl",
+        "lion"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "v107",
+      "prompt": "Which group has only vowels?",
+      "hint": "元音字母：a e i o u",
+      "options": [
+        "A, E, I",
+        "B, C, D",
+        "F, G, H",
+        "J, K, L"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "v108",
+      "prompt": "Which group has only vowels?",
+      "hint": "逐个检查每个字母",
+      "options": [
+        "M, N, P",
+        "O, U, A",
+        "E, R, T",
+        "S, I, O"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "v109",
+      "prompt": "How many vowels are in the word \"tomato\"?",
+      "hint": "t-o-m-a-t-o 里 o、a、o 是元音",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "v110",
+      "prompt": "How many vowels are in the word \"potato\"?",
+      "hint": "p-o-t-a-t-o 里 o、a、o 是元音",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "1"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "v111",
+      "prompt": "How many vowels are in the word \"weather\"?",
+      "hint": "w-e-a-t-h-e-r 里 e、a、e 是元音",
+      "options": [
+        "2",
+        "4",
+        "3",
+        "5"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "v112",
+      "prompt": "How many vowels are in the word \"breakfast\"?",
+      "hint": "b-r-e-a-k-f-a-s-t 里 e、a、a 是元音",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "5"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "v113",
+      "prompt": "How many consonants are in the word \"river\"?",
+      "hint": "r-i-v-e-r 里 r、v、r 是辅音",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "v114",
+      "prompt": "How many consonants are in the word \"cloud\"?",
+      "hint": "c-l-o-u-d 里 c、l、d 是辅音",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "1"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "v115",
+      "prompt": "Which letter is a vowel in \"mountain\"?",
+      "hint": "mountain 里的元音是 o、u、a、i",
+      "options": [
+        "n",
+        "o",
+        "t",
+        "m"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "v116",
+      "prompt": "Which letter is a consonant in \"apple\"?",
+      "hint": "apple 里 p、l 是辅音，单选 p",
+      "options": [
+        "a",
+        "e",
+        "p",
+        "o"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "v117",
+      "prompt": "Find the vowel.",
+      "hint": "元音字母：a e i o u",
+      "options": [
+        "G",
+        "W",
+        "H",
+        "E"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "v118",
+      "prompt": "Find the consonant.",
+      "hint": "除 a e i o u 外都是辅音",
+      "options": [
+        "Q",
+        "I",
+        "O",
+        "A"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "v119",
+      "prompt": "Which word starts with a vowel?",
+      "hint": "orange 以 o 开头",
+      "options": [
+        "orange",
+        "banana",
+        "grape",
+        "pear"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "v120",
+      "prompt": "How many vowels are in the word \"elephant\"?",
+      "hint": "e-l-e-p-h-a-n-t 里 e、e、a 是元音",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 1
     }
   ],
   "listenLetter": [
@@ -2601,6 +2841,286 @@
         "T"
       ],
       "answer": 3
+    },
+    {
+      "id": "ll101",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "B 的发音",
+      "audio": "/audios/l_b.m4a",
+      "options": [
+        "B",
+        "D",
+        "P",
+        "A"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ll102",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "D 的发音",
+      "audio": "/audios/l_d.m4a",
+      "options": [
+        "B",
+        "D",
+        "P",
+        "Q"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ll103",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "F 的发音",
+      "audio": "/audios/l_f.m4a",
+      "options": [
+        "S",
+        "T",
+        "F",
+        "X"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ll104",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "G 的发音",
+      "audio": "/audios/l_g.m4a",
+      "options": [
+        "K",
+        "J",
+        "Q",
+        "G"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ll105",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "H 的发音",
+      "audio": "/audios/l_h.m4a",
+      "options": [
+        "H",
+        "K",
+        "M",
+        "N"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ll106",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "J 的发音",
+      "audio": "/audios/l_j.m4a",
+      "options": [
+        "G",
+        "J",
+        "Q",
+        "Y"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ll107",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "K 的发音",
+      "audio": "/audios/l_k.m4a",
+      "options": [
+        "Q",
+        "G",
+        "K",
+        "B"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ll108",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "M 的发音",
+      "audio": "/audios/l_m.m4a",
+      "options": [
+        "A",
+        "N",
+        "W",
+        "M"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ll109",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "N 的发音",
+      "audio": "/audios/l_n.m4a",
+      "options": [
+        "N",
+        "M",
+        "H",
+        "A"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ll110",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "P 的发音",
+      "audio": "/audios/l_p.m4a",
+      "options": [
+        "B",
+        "P",
+        "D",
+        "C"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ll111",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "Q 的发音",
+      "audio": "/audios/l_q.m4a",
+      "options": [
+        "K",
+        "G",
+        "Q",
+        "O"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ll112",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "R 的发音",
+      "audio": "/audios/l_r.m4a",
+      "options": [
+        "A",
+        "L",
+        "W",
+        "R"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ll113",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "S 的发音",
+      "audio": "/audios/l_s.m4a",
+      "options": [
+        "S",
+        "Z",
+        "C",
+        "B"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ll114",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "T 的发音",
+      "audio": "/audios/l_t.m4a",
+      "options": [
+        "F",
+        "T",
+        "D",
+        "P"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ll115",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "V 的发音",
+      "audio": "/audios/l_v.m4a",
+      "options": [
+        "F",
+        "B",
+        "V",
+        "C"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ll116",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "W 的发音",
+      "audio": "/audios/l_w.m4a",
+      "options": [
+        "B",
+        "V",
+        "U",
+        "W"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ll117",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "X 的发音",
+      "audio": "/audios/l_x.m4a",
+      "options": [
+        "X",
+        "S",
+        "K",
+        "Z"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ll118",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "Y 的发音",
+      "audio": "/audios/l_y.m4a",
+      "options": [
+        "J",
+        "Y",
+        "W",
+        "U"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ll119",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "Z 的发音",
+      "audio": "/audios/l_z.m4a",
+      "options": [
+        "C",
+        "S",
+        "Z",
+        "D"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ll120",
+      "type": "audio",
+      "prompt": "🔊 听发音，选出你听到的字母",
+      "hint": "C 的发音",
+      "audio": "/audios/l_c.m4a",
+      "options": [
+        "S",
+        "K",
+        "Q",
+        "C"
+      ],
+      "answer": 3
     }
   ],
   "spelling": [
@@ -3801,6 +4321,246 @@
         "oa",
         "ai",
         "ac"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sp101",
+      "prompt": "s _ cks （袜子）",
+      "hint": "socks",
+      "options": [
+        "a",
+        "e",
+        "o",
+        "u"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sp102",
+      "prompt": "s _ oes （鞋子）",
+      "hint": "shoes",
+      "options": [
+        "o",
+        "u",
+        "a",
+        "i"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sp103",
+      "prompt": "d _ um （鼓）",
+      "hint": "drum",
+      "options": [
+        "a",
+        "o",
+        "e",
+        "u"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sp104",
+      "prompt": "p _ ano （钢琴）",
+      "hint": "piano",
+      "options": [
+        "a",
+        "o",
+        "i",
+        "u"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sp105",
+      "prompt": "g _ itar （吉他）",
+      "hint": "guitar",
+      "options": [
+        "u",
+        "i",
+        "a",
+        "o"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sp106",
+      "prompt": " _ rain （火车）",
+      "hint": "train",
+      "options": [
+        "r",
+        "l",
+        "w",
+        "n"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sp107",
+      "prompt": "b _ at （小船）",
+      "hint": "boat",
+      "options": [
+        "i",
+        "o",
+        "a",
+        "e"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sp108",
+      "prompt": "b _ s （公交车）",
+      "hint": "bus",
+      "options": [
+        "a",
+        "e",
+        "i",
+        "u"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sp109",
+      "prompt": "b _ ke （自行车）",
+      "hint": "bike",
+      "options": [
+        "i",
+        "a",
+        "o",
+        "e"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sp110",
+      "prompt": "p _ ane （飞机）",
+      "hint": "plane",
+      "options": [
+        "e",
+        "i",
+        "o",
+        "a"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sp111",
+      "prompt": "w _ eel （轮子）",
+      "hint": "wheel",
+      "options": [
+        "a",
+        "i",
+        "o",
+        "e"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sp112",
+      "prompt": "b _ idge （桥）",
+      "hint": "bridge",
+      "options": [
+        "o",
+        "u",
+        "i",
+        "a"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sp113",
+      "prompt": "f _ rest （森林）",
+      "hint": "forest",
+      "options": [
+        "a",
+        "e",
+        "u",
+        "o"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sp114",
+      "prompt": "r _ ver （河）",
+      "hint": "river",
+      "options": [
+        "u",
+        "o",
+        "i",
+        "e"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sp115",
+      "prompt": "m _ untain （山）",
+      "hint": "mountain",
+      "options": [
+        "u",
+        "o",
+        "e",
+        "a"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sp116",
+      "prompt": "b _ ach （海滩）",
+      "hint": "beach",
+      "options": [
+        "e",
+        "a",
+        "i",
+        "o"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sp117",
+      "prompt": "s _ one （石头）",
+      "hint": "stone",
+      "options": [
+        "a",
+        "i",
+        "u",
+        "o"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sp118",
+      "prompt": "l _ af （叶子）",
+      "hint": "leaf",
+      "options": [
+        "o",
+        "u",
+        "i",
+        "e"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sp119",
+      "prompt": "g _ ass （草）",
+      "hint": "grass",
+      "options": [
+        "a",
+        "o",
+        "i",
+        "u"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sp120",
+      "prompt": "f _ ather （羽毛）",
+      "hint": "feather",
+      "options": [
+        "i",
+        "a",
+        "o",
+        "e"
       ],
       "answer": 3
     }
@@ -5204,6 +5964,286 @@
         "风筝"
       ],
       "answer": 3
+    },
+    {
+      "id": "lw_socks",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出对应的中文意思",
+      "hint": "socks = 袜子",
+      "audio": "/audios/w_socks.m4a",
+      "options": [
+        "socks",
+        "shoes",
+        "locks",
+        "soxs"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "lw_train",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出你听到的单词",
+      "hint": "train = 火车",
+      "audio": "/audios/w_train.m4a",
+      "options": [
+        "brain",
+        "train",
+        "grain",
+        "drain"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "lw_boat",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出对应的中文意思",
+      "hint": "boat = 小船",
+      "audio": "/audios/w_boat.m4a",
+      "options": [
+        "小船",
+        "自行车",
+        "公交车",
+        "飞机"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "lw_bus",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出你听到的单词",
+      "hint": "bus = 公交车",
+      "audio": "/audios/w_bus.m4a",
+      "options": [
+        "bug",
+        "bus",
+        "but",
+        "buss"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "lw_bike",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出对应的中文意思",
+      "hint": "bike = 自行车",
+      "audio": "/audios/w_bike.m4a",
+      "options": [
+        "风筝",
+        "自行车",
+        "小船",
+        "鼓"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "lw_plane",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出你听到的单词",
+      "hint": "plane = 飞机",
+      "audio": "/audios/w_plane.m4a",
+      "options": [
+        "plan",
+        "play",
+        "plane",
+        "plate"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "lw_wheel",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出对应的中文意思",
+      "hint": "wheel = 轮子",
+      "audio": "/audios/w_wheel.m4a",
+      "options": [
+        "石桥",
+        "森林",
+        "河流",
+        "轮子"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "lw_drum",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出对应的中文意思",
+      "hint": "drum = 鼓",
+      "audio": "/audios/w_drum.m4a",
+      "options": [
+        "鼓",
+        "吉他",
+        "钢琴",
+        "勺子"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "lw_piano",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出你听到的单词",
+      "hint": "piano = 钢琴",
+      "audio": "/audios/w_piano.m4a",
+      "options": [
+        "picnic",
+        "piano",
+        "potato",
+        "pillar"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "lw_guitar",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出对应的中文意思",
+      "hint": "guitar = 吉他",
+      "audio": "/audios/w_guitar.m4a",
+      "options": [
+        "钢琴",
+        "小提琴",
+        "吉他",
+        "鼓"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "lw_forest",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出对应的中文意思",
+      "hint": "forest = 森林",
+      "audio": "/audios/w_forest.m4a",
+      "options": [
+        "河流",
+        "高山",
+        "海滩",
+        "森林"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "lw_river",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出你听到的单词",
+      "hint": "river = 河",
+      "audio": "/audios/w_river.m4a",
+      "options": [
+        "liver",
+        "river",
+        "silver",
+        "driver"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "lw_mountain",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出对应的中文意思",
+      "hint": "mountain = 山",
+      "audio": "/audios/w_mountain.m4a",
+      "options": [
+        "山",
+        "海滩",
+        "森林",
+        "石桥"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "lw_beach",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出对应的中文意思",
+      "hint": "beach = 海滩",
+      "audio": "/audios/w_beach.m4a",
+      "options": [
+        "草地",
+        "海滩",
+        "石头",
+        "树叶"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "lw_stone",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出你听到的单词",
+      "hint": "stone = 石头",
+      "audio": "/audios/w_stone.m4a",
+      "options": [
+        "bone",
+        "stone",
+        "alone",
+        "stove"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "lw_leaf",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出对应的中文意思",
+      "hint": "leaf = 叶子",
+      "audio": "/audios/w_leaf.m4a",
+      "options": [
+        "石头",
+        "羽毛",
+        "树枝",
+        "叶子"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "lw_grass",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出你听到的单词",
+      "hint": "grass = 草",
+      "audio": "/audios/w_grass.m4a",
+      "options": [
+        "glass",
+        "grass",
+        "class",
+        "guess"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "lw_feather",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出对应的中文意思",
+      "hint": "feather = 羽毛",
+      "audio": "/audios/w_feather.m4a",
+      "options": [
+        "树叶",
+        "石头",
+        "草地",
+        "羽毛"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "lw_bridge",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出对应的中文意思",
+      "hint": "bridge = 桥",
+      "audio": "/audios/w_bridge.m4a",
+      "options": [
+        "森林",
+        "小桥",
+        "轮子",
+        "公交车"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "lw_shoes",
+      "type": "audio",
+      "prompt": "🔊 听单词，选出你听到的单词",
+      "hint": "shoes = 鞋子",
+      "audio": "/audios/w_shoes.m4a",
+      "options": [
+        "shows",
+        "shoes",
+        "holes",
+        "shops"
+      ],
+      "answer": 1
     }
   ],
   "translate": [
@@ -6398,6 +7438,246 @@
         "nest"
       ],
       "answer": 3
+    },
+    {
+      "id": "tr101",
+      "prompt": "\"火车\" 的英文是？",
+      "hint": "t-r-a-i-n",
+      "options": [
+        "train",
+        "rain",
+        "brain",
+        "grain"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "tr102",
+      "prompt": "\"小船\" 的英文是？",
+      "hint": "b-o-a-t",
+      "options": [
+        "boat",
+        "coat",
+        "goat",
+        "boot"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "tr103",
+      "prompt": "\"公交车\" 的英文是？",
+      "hint": "b-u-s",
+      "options": [
+        "box",
+        "bus",
+        "bug",
+        "but"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "tr104",
+      "prompt": "\"自行车\" 的英文是？",
+      "hint": "b-i-k-e",
+      "options": [
+        "bite",
+        "bike",
+        "like",
+        "bake"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "tr105",
+      "prompt": "\"飞机\" 的英文是？",
+      "hint": "p-l-a-n-e",
+      "options": [
+        "plane",
+        "plan",
+        "plate",
+        "place"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "tr106",
+      "prompt": "\"桥\" 的英文是？",
+      "hint": "b-r-i-d-g-e",
+      "options": [
+        "ridge",
+        "bridge",
+        "bride",
+        "badge"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "tr107",
+      "prompt": "\"森林\" 的英文是？",
+      "hint": "f-o-r-e-s-t",
+      "options": [
+        "forest",
+        "forget",
+        "foreign",
+        "flower"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "tr108",
+      "prompt": "\"河\" 的英文是？",
+      "hint": "r-i-v-e-r",
+      "options": [
+        "liver",
+        "river",
+        "silver",
+        "driver"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "tr109",
+      "prompt": "\"山\" 的英文是？",
+      "hint": "m-o-u-n-t-a-i-n",
+      "options": [
+        "mountain",
+        "fountain",
+        "mount",
+        "counting"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "tr110",
+      "prompt": "\"海滩\" 的英文是？",
+      "hint": "b-e-a-c-h",
+      "options": [
+        "beach",
+        "peach",
+        "teach",
+        "each"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "tr111",
+      "prompt": "\"石头\" 的英文是？",
+      "hint": "s-t-o-n-e",
+      "options": [
+        "bone",
+        "stone",
+        "alone",
+        "stove"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "tr112",
+      "prompt": "\"叶子\" 的英文是？",
+      "hint": "l-e-a-f",
+      "options": [
+        "leaf",
+        "leafs",
+        "leef",
+        "leave"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "tr113",
+      "prompt": "\"草\" 的英文是？",
+      "hint": "g-r-a-s-s",
+      "options": [
+        "glass",
+        "grass",
+        "class",
+        "guess"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "tr114",
+      "prompt": "\"羽毛\" 的英文是？",
+      "hint": "f-e-a-t-h-e-r",
+      "options": [
+        "weather",
+        "leather",
+        "feather",
+        "heather"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "tr115",
+      "prompt": "\"鼓\" 的英文是？",
+      "hint": "d-r-u-m",
+      "options": [
+        "drum",
+        "trim",
+        "dream",
+        "drop"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "tr116",
+      "prompt": "\"钢琴\" 的英文是？",
+      "hint": "p-i-a-n-o",
+      "options": [
+        "picnic",
+        "potato",
+        "pillar",
+        "piano"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "tr117",
+      "prompt": "\"吉他\" 的英文是？",
+      "hint": "g-u-i-t-a-r",
+      "options": [
+        "guitar",
+        "gate",
+        "goat",
+        "guard"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "tr118",
+      "prompt": "\"轮子\" 的英文是？",
+      "hint": "w-h-e-e-l",
+      "options": [
+        "wheel",
+        "heel",
+        "weel",
+        "peel"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "tr119",
+      "prompt": "\"我们每天骑自行车去学校。\" 的英文是？",
+      "hint": "We ride bikes to school every day.",
+      "options": [
+        "We ride bikes to school every day.",
+        "We walk to school every day.",
+        "We rode bikes to school last week.",
+        "I will ride a bike tomorrow."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "tr120",
+      "prompt": "\"河上有许多小船。\" 的英文是？",
+      "hint": "There are many small boats on the river.",
+      "options": [
+        "There is one big ship on the river.",
+        "There are many small boats on the river.",
+        "The river flows to the sea.",
+        "Boats sleep on the lake."
+      ],
+      "answer": 1
     }
   ],
   "sentence": [
@@ -7590,6 +8870,246 @@
         "isn't",
         "not",
         "doesn't"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "se101",
+      "prompt": "We ___ watching TV now.",
+      "hint": "复数主语用 are",
+      "options": [
+        "are",
+        "is",
+        "am",
+        "was"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "se102",
+      "prompt": "My mother ___ cooking dinner.",
+      "hint": "第三人称单数用 is",
+      "options": [
+        "are",
+        "am",
+        "is",
+        "be"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "se103",
+      "prompt": "The dogs ___ running in the garden.",
+      "hint": "复数主语用 are",
+      "options": [
+        "is",
+        "are",
+        "am",
+        "does"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "se104",
+      "prompt": "There ___ many stars tonight.",
+      "hint": "stars 是复数",
+      "options": [
+        "is",
+        "am",
+        "be",
+        "are"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "se105",
+      "prompt": "He and I ___ good friends.",
+      "hint": "两个人是复数",
+      "options": [
+        "are",
+        "is",
+        "am",
+        "my"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "se106",
+      "prompt": "___ she like apples?",
+      "hint": "第三人称单数疑问用 Does",
+      "options": [
+        "Do",
+        "Does",
+        "Is",
+        "Are"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "se107",
+      "prompt": "I ___ my homework now.",
+      "hint": "现在进行时：am doing",
+      "options": [
+        "am doing",
+        "do does",
+        "is doing",
+        "are doing"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "se108",
+      "prompt": "Look! The baby ___ sleeping.",
+      "hint": "单数主语用 is",
+      "options": [
+        "are",
+        "am",
+        "was",
+        "is"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "se109",
+      "prompt": "My brother ___ football on Sundays.",
+      "hint": "第三人称单数：动词加 s",
+      "options": [
+        "plays",
+        "play",
+        "playing",
+        "is play"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "se110",
+      "prompt": "___ they students?",
+      "hint": "复数主语用 Are",
+      "options": [
+        "Is",
+        "Are",
+        "Was",
+        "Does"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "se111",
+      "prompt": "a / is / This / boat",
+      "hint": "This is a boat.",
+      "options": [
+        "This is a boat.",
+        "Boat is a this.",
+        "A boat is this.",
+        "Is this a boat."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "se112",
+      "prompt": "to / We / ride / school / bikes",
+      "hint": "We ride bikes to school.",
+      "options": [
+        "We bikes ride to school.",
+        "We ride bikes to school.",
+        "Ride we bikes to school.",
+        "To school we ride bikes."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "se113",
+      "prompt": "the / bridge / is / long / The",
+      "hint": "The bridge is long.",
+      "options": [
+        "Bridge the is long the.",
+        "Long is the bridge the.",
+        "The bridge is long.",
+        "Is the bridge long the."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "se114",
+      "prompt": "in / live / A / village / small",
+      "hint": "A live... → A farmer lives in a small village. 这里用短句：I live in a small village.",
+      "options": [
+        "I live in a small village.",
+        "In a small village I live the.",
+        "Small village live in I.",
+        "I in village live small."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "se115",
+      "prompt": "Choose the correct sentence:",
+      "hint": "主谓一致 + 冠词",
+      "options": [
+        "She are a pianist.",
+        "She is a pianist.",
+        "She am a pianist.",
+        "She be a pianist."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "se116",
+      "prompt": "Choose the correct sentence:",
+      "hint": "现在进行时结构：be + doing",
+      "options": [
+        "The children is playing.",
+        "The children plays playing.",
+        "The children are playing.",
+        "The children be playing."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "se117",
+      "prompt": "There ___ a small boat on the river.",
+      "hint": "单数用 There is",
+      "options": [
+        "are",
+        "is",
+        "am",
+        "be"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "se118",
+      "prompt": "I can ___ the guitar.",
+      "hint": "can 后用动词原形",
+      "options": [
+        "plays",
+        "playing",
+        "play",
+        "played"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "se119",
+      "prompt": "___ your favourite sport?",
+      "hint": "询问「是什么」用 What is",
+      "options": [
+        "Who",
+        "What",
+        "Where",
+        "When"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "se120",
+      "prompt": "My shoes ___ under the bed.",
+      "hint": "复数用 are",
+      "options": [
+        "is",
+        "am",
+        "be",
+        "are"
       ],
       "answer": 3
     }
@@ -9024,6 +10544,286 @@
         "你把我的蓝色笔放哪儿了？"
       ],
       "answer": 3
+    },
+    {
+      "id": "ls101",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "The children are riding their bikes. = 孩子们正在骑自行车",
+      "audio": "/audios/s_ls101.m4a",
+      "options": [
+        "孩子们正在骑自行车。",
+        "公交车每天送我们去学校。",
+        "小船在河上航行。",
+        "蜜蜂为我们酿蜜。"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ls102",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "My grandma lives in a small village. = 我奶奶住在一个小村庄里",
+      "audio": "/audios/s_ls102.m4a",
+      "options": [
+        "星星在漆黑的天空中闪烁。",
+        "我奶奶住在一个小村庄里。",
+        "我们骑车时必须戴头盔。",
+        "她在包里放着一个小笔记本。"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ls103",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "We are reading books in the library. = 我们正在图书馆里看书",
+      "audio": "/audios/s_ls103.m4a",
+      "options": [
+        "我正在学做晚饭。",
+        "雨落在绿色的叶子上。",
+        "我们正在图书馆里看书。",
+        "这个故事始于一把魔法钥匙。"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ls104",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "The train leaves at six in the morning. = 火车早上六点钟出发",
+      "audio": "/audios/s_ls104.m4a",
+      "options": [
+        "我们的狗在公园里跑得很快。",
+        "我叔叔在他的车库里修汽车。",
+        "农民种玉米和水稻。",
+        "火车早上六点钟出发。"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ls105",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "He is feeding the ducks by the river. = 他正在河边喂鸭子",
+      "audio": "/audios/s_ls105.m4a",
+      "options": [
+        "他正在河边喂鸭子。",
+        "小船在河上航行。",
+        "爷爷正在果园里摘苹果。",
+        "公交车每天送我们去学校。"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ls106",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "Bees make honey for us. = 蜜蜂为我们酿蜜",
+      "audio": "/audios/s_ls106.m4a",
+      "options": [
+        "她在包里放着一个小笔记本。",
+        "蜜蜂为我们酿蜜。",
+        "飞机在云层上方飞行。",
+        "我们骑车时必须戴头盔。"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ls107",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "Stars shine in the dark sky. = 星星在漆黑的天空中闪烁",
+      "audio": "/audios/s_ls107.m4a",
+      "options": [
+        "雨落在绿色的叶子上。",
+        "这个故事始于一把魔法钥匙。",
+        "星星在漆黑的天空中闪烁。",
+        "你能帮我找到我的红袜子吗？"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ls108",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "I am learning to cook dinner. = 我正在学做晚饭",
+      "audio": "/audios/s_ls108.m4a",
+      "options": [
+        "我叔叔在他的车库里修汽车。",
+        "农民种玉米和水稻。",
+        "孩子们正在骑自行车。",
+        "我正在学做晚饭。"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ls109",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "Our dog runs very fast in the park. = 我们的狗在公园里跑得很快",
+      "audio": "/audios/s_ls109.m4a",
+      "options": [
+        "我们的狗在公园里跑得很快。",
+        "爷爷正在果园里摘苹果。",
+        "我奶奶住在一个小村庄里。",
+        "小船在河上航行。"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ls110",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "The bus takes us to school every day. = 公交车每天送我们去学校",
+      "audio": "/audios/s_ls110.m4a",
+      "options": [
+        "我们骑车时必须戴头盔。",
+        "公交车每天送我们去学校。",
+        "我们正在图书馆里看书。",
+        "飞机在云层上方飞行。"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ls111",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "She keeps a small notebook in her bag. = 她在包里放着一个小笔记本",
+      "audio": "/audios/s_ls111.m4a",
+      "options": [
+        "这个故事始于一把魔法钥匙。",
+        "你能帮我找到我的红袜子吗？",
+        "她在包里放着一个小笔记本。",
+        "火车早上六点钟出发。"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ls112",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "Rain falls on the green leaves. = 雨落在绿色的叶子上",
+      "audio": "/audios/s_ls112.m4a",
+      "options": [
+        "农民种玉米和水稻。",
+        "孩子们正在骑自行车。",
+        "他正在河边喂鸭子。",
+        "雨落在绿色的叶子上。"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ls113",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "My uncle fixes cars in his garage. = 我叔叔在他的车库里修汽车",
+      "audio": "/audios/s_ls113.m4a",
+      "options": [
+        "我叔叔在他的车库里修汽车。",
+        "我奶奶住在一个小村庄里。",
+        "蜜蜂为我们酿蜜。",
+        "爷爷正在果园里摘苹果。"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ls114",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "A little boat sails on the river. = 小船在河上航行",
+      "audio": "/audios/s_ls114.m4a",
+      "options": [
+        "飞机在云层上方飞行。",
+        "小船在河上航行。",
+        "星星在漆黑的天空中闪烁。",
+        "我们正在图书馆里看书。"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ls115",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "We must wear helmets when we ride. = 我们骑车时必须戴头盔",
+      "audio": "/audios/s_ls115.m4a",
+      "options": [
+        "你能帮我找到我的红袜子吗？",
+        "火车早上六点钟出发。",
+        "我们骑车时必须戴头盔。",
+        "我正在学做晚饭。"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ls116",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "This story begins with a magic key. = 这个故事始于一把魔法钥匙",
+      "audio": "/audios/s_ls116.m4a",
+      "options": [
+        "孩子们正在骑自行车。",
+        "他正在河边喂鸭子。",
+        "我们的狗在公园里跑得很快。",
+        "这个故事始于一把魔法钥匙。"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ls117",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "The farmer grows corn and rice. = 农民种玉米和水稻",
+      "audio": "/audios/s_ls117.m4a",
+      "options": [
+        "农民种玉米和水稻。",
+        "蜜蜂为我们酿蜜。",
+        "公交车每天送我们去学校。",
+        "我奶奶住在一个小村庄里。"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ls118",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "Grandpa is picking apples in the garden. = 爷爷正在果园里摘苹果",
+      "audio": "/audios/s_ls118.m4a",
+      "options": [
+        "我们正在图书馆里看书。",
+        "爷爷正在果园里摘苹果。",
+        "她在包里放着一个小笔记本。",
+        "星星在漆黑的天空中闪烁。"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ls119",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "A plane flies above the clouds. = 飞机在云层上方飞行",
+      "audio": "/audios/s_ls119.m4a",
+      "options": [
+        "火车早上六点钟出发。",
+        "我正在学做晚饭。",
+        "飞机在云层上方飞行。",
+        "雨落在绿色的叶子上。"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ls120",
+      "type": "audio",
+      "prompt": "🔊 听句子，选出正确的中文意思",
+      "hint": "Can you help me find my red socks? = 你能帮我找到我的红袜子吗",
+      "audio": "/audios/s_ls120.m4a",
+      "options": [
+        "他正在河边喂鸭子。",
+        "我们的狗在公园里跑得很快。",
+        "我叔叔在他的车库里修汽车。",
+        "你能帮我找到我的红袜子吗？"
+      ],
+      "answer": 3
     }
   ],
   "antonym": [
@@ -10224,6 +12024,244 @@
         "light",
         "heavy",
         "soft"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "an101",
+      "prompt": "\"first\" 的反义词是？",
+      "hint": "first ↔ last",
+      "options": [
+        "last",
+        "next",
+        "early",
+        "later"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "an102",
+      "prompt": "Which word is the opposite of never?",
+      "hint": "never ↔ often",
+      "options": [
+        "seldom",
+        "often",
+        "never",
+        "hardly"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "an103",
+      "prompt": "\"south\" 的反义词是？",
+      "hint": "south ↔ north",
+      "options": [
+        "east",
+        "south",
+        "north",
+        "west"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "an104",
+      "prompt": "Which word is the opposite of outside?",
+      "hint": "outside ↔ inside",
+      "options": [
+        "above",
+        "outside",
+        "under",
+        "inside"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "an105",
+      "prompt": "\"front\" 的反义词是？",
+      "hint": "front ↔ back",
+      "options": [
+        "back",
+        "front",
+        "side",
+        "middle"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "an106",
+      "prompt": "Which word is the opposite of expensive?",
+      "hint": "expensive ↔ cheap",
+      "options": [
+        "rich",
+        "costly",
+        "cheap"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "an107",
+      "prompt": "\"weak\" 的反义词是？",
+      "hint": "weak ↔ strong",
+      "options": [
+        "small",
+        "weak",
+        "strong",
+        "soft"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "an108",
+      "prompt": "Which word is the opposite of messy?",
+      "hint": "messy ↔ tidy",
+      "options": [
+        "dirty",
+        "messy",
+        "clean",
+        "tidy"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "an109",
+      "prompt": "\"late\" 的反义词是？",
+      "hint": "late ↔ early",
+      "options": [
+        "early",
+        "late",
+        "slow",
+        "fast"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "an110",
+      "prompt": "Which word is the opposite of risky?",
+      "hint": "risky ↔ safe",
+      "options": [
+        "dangerous",
+        "safe",
+        "risky",
+        "calm"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "an111",
+      "prompt": "\"rough\" 的反义词是？",
+      "hint": "rough ↔ smooth",
+      "options": [
+        "hard",
+        "rough",
+        "smooth",
+        "sharp"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "an112",
+      "prompt": "Which word is the opposite of dry?",
+      "hint": "dry ↔ wet",
+      "options": [
+        "hot",
+        "dry",
+        "cold",
+        "wet"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "an113",
+      "prompt": "\"warm\" 的反义词是？",
+      "hint": "warm ↔ cool",
+      "options": [
+        "cool",
+        "hot",
+        "warm",
+        "freezing"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "an114",
+      "prompt": "Which word is the opposite of bright?",
+      "hint": "bright ↔ dark",
+      "options": [
+        "bright",
+        "dark",
+        "light",
+        "dim"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "an115",
+      "prompt": "\"silent\" 的反义词是？",
+      "hint": "silent ↔ noisy",
+      "options": [
+        "quiet",
+        "silent",
+        "noisy",
+        "loud"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "an116",
+      "prompt": "Which word is the opposite of asleep?",
+      "hint": "asleep ↔ awake",
+      "options": [
+        "awake",
+        "sleeping",
+        "tired"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "an117",
+      "prompt": "\"dead\" 的反义词是？",
+      "hint": "dead ↔ alive",
+      "options": [
+        "alive",
+        "dead",
+        "old",
+        "young"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "an118",
+      "prompt": "Which word is the opposite of sell?",
+      "hint": "sell ↔ buy",
+      "options": [
+        "sell",
+        "buy",
+        "give",
+        "keep"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "an119",
+      "prompt": "\"lend\" 的反义词是？",
+      "hint": "lend ↔ borrow",
+      "options": [
+        "give",
+        "lend",
+        "borrow",
+        "take"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "an120",
+      "prompt": "Which word is the opposite of end?",
+      "hint": "end ↔ begin",
+      "options": [
+        "finish",
+        "start",
+        "stop",
+        "begin"
       ],
       "answer": 3
     }
@@ -11428,6 +13466,246 @@
         "spoon"
       ],
       "answer": 3
+    },
+    {
+      "id": "ca101",
+      "prompt": "Which one is NOT a animal?",
+      "hint": "cat / dog / frog 都是动物",
+      "options": [
+        "cat",
+        "train",
+        "dog",
+        "frog"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ca102",
+      "prompt": "Which one is NOT a vehicle?",
+      "hint": "bus / train / boat 都是交通工具",
+      "options": [
+        "bus",
+        "train",
+        "apple",
+        "boat"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ca103",
+      "prompt": "Which one is NOT a fruit?",
+      "hint": "apple / pear / mango 都是水果",
+      "options": [
+        "apple",
+        "pear",
+        "mango",
+        "carrot"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ca104",
+      "prompt": "Which one is NOT a vegetable?",
+      "hint": "carrot / potato / onion 都是蔬菜",
+      "options": [
+        "apple",
+        "carrot",
+        "potato",
+        "onion"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ca105",
+      "prompt": "Which one is NOT a colour?",
+      "hint": "green / blue / yellow 都是颜色",
+      "options": [
+        "green",
+        "table",
+        "blue",
+        "yellow"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ca106",
+      "prompt": "Which one is NOT a body part?",
+      "hint": "knee / elbow / shoulder 都是身体部位",
+      "options": [
+        "knee",
+        "elbow",
+        "spoon",
+        "shoulder"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ca107",
+      "prompt": "Which one is NOT a piece of clothing?",
+      "hint": "socks / jacket / hat 都是衣物",
+      "options": [
+        "socks",
+        "jacket",
+        "hat",
+        "pencil"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ca108",
+      "prompt": "Which one is NOT a musical instrument?",
+      "hint": "drum / piano / violin 都是乐器",
+      "options": [
+        "stove",
+        "drum",
+        "piano",
+        "violin"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ca109",
+      "prompt": "Which one is NOT a family member?",
+      "hint": "cousin / uncle / aunt 都是亲属",
+      "options": [
+        "cousin",
+        "nurse",
+        "uncle",
+        "aunt"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ca110",
+      "prompt": "Which one is NOT a place?",
+      "hint": "school / library / hospital 都是场所",
+      "options": [
+        "school",
+        "library",
+        "pillow",
+        "hospital"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ca111",
+      "prompt": "Which one is NOT a sport?",
+      "hint": "soccer / swimming / tennis 都是运动",
+      "options": [
+        "soccer",
+        "swimming",
+        "tennis",
+        "homework"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ca112",
+      "prompt": "Which one is NOT a food?",
+      "hint": "bread / rice / egg 都是食物",
+      "options": [
+        "music",
+        "bread",
+        "rice",
+        "egg"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ca113",
+      "prompt": "Which one is NOT a bird?",
+      "hint": "eagle / owl / sparrow 都是鸟",
+      "options": [
+        "eagle",
+        "dolphin",
+        "owl",
+        "sparrow"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ca114",
+      "prompt": "Which one is NOT a insect?",
+      "hint": "bee / ant / butterfly 都是昆虫",
+      "options": [
+        "bee",
+        "ant",
+        "whale",
+        "butterfly"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ca115",
+      "prompt": "Which one is NOT a number word?",
+      "hint": "seven / hundred / thirty 都是数词",
+      "options": [
+        "seven",
+        "hundred",
+        "thirty",
+        "yellow"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ca116",
+      "prompt": "Which one is NOT a day of the week?",
+      "hint": "Monday / Friday / Sunday 都是星期",
+      "options": [
+        "January",
+        "Monday",
+        "Friday",
+        "Sunday"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ca117",
+      "prompt": "Which one is NOT a month?",
+      "hint": "March / June / December 都是月份",
+      "options": [
+        "March",
+        "Tuesday",
+        "June",
+        "December"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ca118",
+      "prompt": "Which one is NOT a school thing?",
+      "hint": "book / pen / ruler 都是学习用品",
+      "options": [
+        "book",
+        "pen",
+        "pillow",
+        "ruler"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ca119",
+      "prompt": "Which one is NOT a kitchen thing?",
+      "hint": "plate / fork / stove 都在厨房",
+      "options": [
+        "plate",
+        "fork",
+        "stove",
+        "pencil"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ca120",
+      "prompt": "Which one is NOT a weather word?",
+      "hint": "rainy / snowy / cloudy 都是天气",
+      "options": [
+        "table",
+        "rainy",
+        "snowy",
+        "cloudy"
+      ],
+      "answer": 0
     }
   ],
   "math": [
@@ -12628,6 +14906,246 @@
         "two",
         "three",
         "fourteen"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ma101",
+      "prompt": "six + seven = ?",
+      "hint": "6 + 7 = 13",
+      "options": [
+        "thirteen",
+        "six",
+        "seven",
+        "eight"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ma102",
+      "prompt": "twenty - eight = ?",
+      "hint": "20 - 8 = 12",
+      "options": [
+        "six",
+        "twelve",
+        "seven",
+        "eight"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ma103",
+      "prompt": "nine + nine = ?",
+      "hint": "9 + 9 = 18",
+      "options": [
+        "eleven",
+        "ten",
+        "eighteen",
+        "twelve"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ma104",
+      "prompt": "thirty + twenty = ?",
+      "hint": "30 + 20 = 50",
+      "options": [
+        "thirty-five",
+        "forty",
+        "sixty",
+        "fifty"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ma105",
+      "prompt": "eleven - four = ?",
+      "hint": "11 - 4 = 7",
+      "options": [
+        "seven",
+        "six",
+        "eight",
+        "nine"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ma106",
+      "prompt": "fifteen + six = ?",
+      "hint": "15 + 6 = 21",
+      "options": [
+        "thirteen",
+        "twenty-one",
+        "fourteen",
+        "fifteen"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ma107",
+      "prompt": "twelve - five = ?",
+      "hint": "12 - 5 = 7",
+      "options": [
+        "eight",
+        "six",
+        "seven",
+        "nine"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ma108",
+      "prompt": "fourteen + six = ?",
+      "hint": "14 + 6 = 20",
+      "options": [
+        "fourteen",
+        "twelve",
+        "thirteen",
+        "twenty"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ma109",
+      "prompt": "twenty - seven = ?",
+      "hint": "20 - 7 = 13",
+      "options": [
+        "thirteen",
+        "six",
+        "seven",
+        "eight"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ma110",
+      "prompt": "fifty - twenty-five = ?",
+      "hint": "50 - 25 = 25",
+      "options": [
+        "seventeen",
+        "twenty-five",
+        "eighteen",
+        "nineteen"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ma111",
+      "prompt": "seven + eight = ?",
+      "hint": "7 + 8 = 15",
+      "options": [
+        "eight",
+        "seven",
+        "fifteen",
+        "nine"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ma112",
+      "prompt": "thirty - nine = ?",
+      "hint": "30 - 9 = 21",
+      "options": [
+        "fifteen",
+        "thirteen",
+        "fourteen",
+        "twenty-one"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ma113",
+      "prompt": "eight + nine = ?",
+      "hint": "8 + 9 = 17",
+      "options": [
+        "seventeen",
+        "nine",
+        "ten",
+        "eleven"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ma114",
+      "prompt": "sixty - thirty = ?",
+      "hint": "60 - 30 = 30",
+      "options": [
+        "twenty-four",
+        "thirty",
+        "twenty-five",
+        "thirty-five"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ma115",
+      "prompt": "thirteen - six = ?",
+      "hint": "13 - 6 = 7",
+      "options": [
+        "eight",
+        "six",
+        "seven",
+        "nine"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ma116",
+      "prompt": "twenty + fifteen = ?",
+      "hint": "20 + 15 = 35",
+      "options": [
+        "twenty-five",
+        "thirty",
+        "forty",
+        "thirty-five"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ma117",
+      "prompt": "forty - sixteen = ?",
+      "hint": "40 - 16 = 24",
+      "options": [
+        "twenty-four",
+        "sixteen",
+        "seventeen",
+        "eighteen"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ma118",
+      "prompt": "nine + twelve = ?",
+      "hint": "9 + 12 = 21",
+      "options": [
+        "thirteen",
+        "twenty-one",
+        "fourteen",
+        "fifteen"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ma119",
+      "prompt": "thirty-eight + two = ?",
+      "hint": "38 + 2 = 40",
+      "options": [
+        "thirty",
+        "thirty-five",
+        "forty",
+        "fifty"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ma120",
+      "prompt": "twenty - twelve = ?",
+      "hint": "20 - 12 = 8",
+      "options": [
+        "nine",
+        "six",
+        "seven",
+        "eight"
       ],
       "answer": 3
     }
