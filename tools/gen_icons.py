@@ -57,6 +57,12 @@ NAMES = [
     "profile", "shop", "home", "ranking", "settings", "book", "sword", "magnifier",
     "shield", "bolt", "potion", "bubble", "speaker", "vibrate", "clock", "cube",
     "trash", "chart", "back", "check", "lock", "star", "pen", "plus", "flame", "flag",
+    # 成就徽章专属图案：每枚按命名单独构图，全部沿用儿童手绘规则
+    "bg-stage5", "bg-stage10", "bg-answer100", "bg-answer500", "bg-combo10",
+    "bg-read10", "bg-readAll", "bg-review10", "bg-streak7", "bg-days30",
+    "bg-heroesAll", "bg-slang", "bg-perfect", "bg-combo20", "bg-correct500",
+    "bg-read20", "bg-review50", "bg-streak14", "bg-dailySlam", "bg-challenge",
+    "bg-vocab",
 ]
 
 ITEM_ICON = {
@@ -509,6 +515,229 @@ def BASE():
                "mint", amp=1.8, over=2.2, hatch=2)
     )
 
+    # ===== 成就徽章专属图案：每枚按命名单独构图，全部沿用上面的儿童手绘规则 =====
+
+    # 闯关达人（第 9 关）：旗杆 + 飘旗 + 旗面小星
+    pole = [(9.6, 5.2), (10.8, 27.2)]
+    banner = [(11.0, 6.4), (24.2, 8.0), (20.8, 12.8), (23.4, 17.0), (11.2, 15.2)]
+    B["bg-stage5"] = (
+        [K(pole, cls="bold", amp=1.4, over=2.4)]
+        + pair(banner, "mint", amp=1.8, over=2.2, hatch=2)
+        + [F(circle(15.8, 11.0, 2.0, 6), "mustard", amp=0.9)]
+    )
+
+    # 勇士传说（第 20 关）：歪皇冠 + 冠上宝石 + 底边
+    crown = [(6.2, 21.0), (7.6, 8.6), (12.0, 14.6), (16.0, 6.8),
+             (20.6, 14.2), (25.0, 8.2), (25.8, 21.0)]
+    crown_base = [(7.4, 21.0), (24.6, 21.0), (23.6, 24.8), (8.4, 24.8)]
+    B["bg-stage10"] = (
+        pair(crown, "mustard", amp=1.9, over=2.4, hatch=2)
+        + [F(crown_base, "ochre", amp=1.3, hatch=1),
+           F(circle(16.0, 17.8, 2.0, 6), "mint", amp=0.9),
+           K([(7.6, 21.2), (24.4, 21.0)], cls="hair", amp=0.8)]
+    )
+
+    # 百题斩（答对 100 题）：交叉双剑 + 中心星
+    B["bg-answer100"] = (
+        [K([(8.2, 6.4), (23.4, 23.0)], cls="bold", amp=1.3, over=2.0),
+         K([(23.8, 6.2), (8.6, 23.2)], cls="bold", amp=1.3, over=2.0),
+         K([(6.0, 5.0), (11.0, 9.4), (7.0, 11.0)], amp=1.1, over=1.4),
+         K([(26.0, 5.0), (21.0, 9.4), (25.0, 11.0)], amp=1.1, over=1.4)]
+        + [F(circle(16.0, 15.0, 2.4, 6), "mustard", amp=1.0, hatch=1)]
+    )
+
+    # 题海泛舟（作答 500 题）：摊开的书 + 下方书海波浪
+    pg_l = [(4.6, 8.6), (15.0, 7.4), (15.8, 10.0), (15.8, 20.4), (5.6, 21.4)]
+    pg_r = [(27.4, 8.6), (17.0, 7.4), (16.2, 10.0), (16.2, 20.4), (26.4, 21.4)]
+    sea = [(3.8, 25.2), (8.0, 23.8), (12.0, 25.4), (16.0, 23.8),
+           (20.0, 25.4), (24.0, 23.8), (28.4, 25.2)]
+    B["bg-answer500"] = (
+        pair(pg_l, "cream", amp=1.6, over=2.0, hatch=2)
+        + pair(pg_r, "mustard", amp=1.6, over=2.0, hatch=2)
+        + [K(sea, cls="bold", amp=1.2, over=0)]
+    )
+
+    # 连击大师（连对 10 题）：两道一大一小的闪电
+    bolt_a = [(13.4, 3.2), (8.4, 12.4), (12.6, 12.4), (10.2, 20.4),
+              (17.2, 10.2), (13.2, 10.2), (15.2, 4.0)]
+    bolt_b = [(24.0, 8.0), (20.0, 15.0), (23.0, 15.0), (21.0, 22.6),
+              (26.8, 14.0), (24.0, 14.0), (25.6, 9.0)]
+    B["bg-combo10"] = (
+        pair(bolt_a, "mustard", amp=1.3, over=1.8, hatch=2)
+        + pair(bolt_b, "ochre", amp=1.2, over=1.8, hatch=1)
+    )
+
+    # 小书虫（读 10 篇）：翻开的书 + 爬行的毛毛虫
+    worm_book = [(6.0, 8.0), (26.0, 9.0), (25.0, 23.0), (7.0, 22.0)]
+    worm = [(10.5, 15.0), (13.5, 13.4), (16.0, 15.6), (18.5, 13.4), (21.0, 15.6)]
+    B["bg-read10"] = (
+        pair(worm_book, "cream", amp=1.8, over=2.2, hatch=3)
+        + [K([(16.0, 8.5), (16.0, 22.5)], cls="hair", amp=0.9),
+           K(worm, cls="bold", amp=1.0, over=1.0),
+           F(circle(10.5, 15.0, 1.8, 6), "mint", amp=0.7)]
+    )
+
+    # 阅读家（读完全部短文）：三本叠放的书 + 顶上一颗星
+    st_b1 = [(7.0, 20.2), (24.0, 19.2), (25.0, 22.2), (8.0, 23.2)]
+    st_b2 = [(8.0, 15.2), (23.0, 14.2), (24.0, 17.2), (9.0, 18.2)]
+    st_b3 = [(10.0, 10.2), (22.0, 9.2), (23.0, 12.2), (11.0, 13.2)]
+    B["bg-readAll"] = (
+        pair(st_b1, "mint", amp=1.2, over=1.6, hatch=1)
+        + pair(st_b2, "ochre", amp=1.2, over=1.6, hatch=1)
+        + pair(st_b3, "mustard", amp=1.2, over=1.6, hatch=1)
+        + [F(circle(16.0, 5.4, 2.6, 5), "cream", amp=0.9)]
+    )
+
+    # 温故知新（错题掌握 10 道）：环绕箭头 + 中心的勾
+    loop_a = [(9.0, 10.4), (6.8, 16.0), (9.6, 21.6), (15.4, 24.0)]
+    loop_b = [(23.0, 21.6), (25.2, 16.0), (22.4, 10.4), (16.6, 8.0)]
+    B["bg-review10"] = [
+        K(loop_a, cls="bold", amp=1.3, over=1.8),
+        K(loop_b, cls="bold", amp=1.3, over=1.8),
+        K([(15.4, 24.0), (13.0, 21.2), (16.4, 23.4)], amp=1.0, over=1.2),
+        K([(16.6, 8.0), (19.0, 10.8), (16.0, 10.4)], amp=1.0, over=1.2),
+        K([(10.6, 16.2), (14.0, 19.4), (21.0, 12.6)], cls="bold", amp=1.1, over=1.8),
+    ]
+
+    # 七日之火（连续 7 天）：火焰 + 日历格
+    streak_cal = [(6.0, 10.0), (21.0, 9.4), (22.0, 24.0), (7.0, 24.6)]
+    streak_flame = [(14.6, 3.0), (17.8, 8.2), (16.4, 10.2), (19.0, 12.6),
+                    (16.4, 16.4), (12.0, 13.2), (13.6, 9.0)]
+    B["bg-streak7"] = (
+        pair(streak_cal, "cream", amp=1.5, over=1.8, hatch=2)
+        + [K([(6.4, 13.4), (21.4, 12.8)], cls="hair", amp=0.8),
+           F(circle(11.0, 18.0, 1.4, 5), "mint", amp=0.6),
+           F(circle(17.0, 18.0, 1.4, 5), "mint", amp=0.6)]
+        + pair(streak_flame, "ochre", amp=1.4, over=1.8, hatch=1)
+    )
+
+    # 月度坚持（累计 30 天）：整页日历 + 日期点阵 + 两个挂环
+    month_cal = [(6.0, 8.0), (25.0, 7.6), (26.0, 26.0), (7.0, 26.4)]
+    B["bg-days30"] = (
+        pair(month_cal, "cream", amp=1.8, over=2.2, hatch=3)
+        + [K([(6.4, 13.0), (25.4, 12.6)], cls="bold", amp=1.0, over=1.2),
+           K([(11.0, 5.0), (11.5, 10.0)], amp=1.1, over=1.6),
+           K([(21.0, 5.0), (20.5, 10.0)], amp=1.1, over=1.6)]
+        + [F(circle(x, y, 1.4, 5), "mint", amp=0.6)
+           for x, y in ((12.0, 17.0), (19.5, 17.0), (12.0, 22.0), (19.5, 22.0))]
+    )
+
+    # 英雄全录（解锁全部英雄）：三面盾牌（中大边小）
+    def mini_shield(cx, cy, w, h):
+        return [(cx, cy - h / 2), (cx + w / 2, cy - h / 3), (cx + w / 2, cy + h / 6),
+                (cx, cy + h / 2), (cx - w / 2, cy + h / 6), (cx - w / 2, cy - h / 3)]
+    B["bg-heroesAll"] = (
+        pair(mini_shield(9.5, 18.0, 7.0, 12.0), "mint", amp=1.0, over=1.4, hatch=1)
+        + pair(mini_shield(22.5, 18.0, 7.0, 12.0), "ochre", amp=1.0, over=1.4, hatch=1)
+        + pair(mini_shield(16.0, 14.0, 9.0, 15.0), "mustard", amp=1.3, over=1.8, hatch=2)
+        + [K([(16.0, 10.0), (16.0, 18.0)], cls="bold", amp=0.9, over=1.2)]
+    )
+
+    # 俚语大师（俚语关）：对话气泡 + 引号 + 小星
+    slang_bub = [(5.0, 11.0), (6.4, 7.0), (11.0, 5.0), (18.0, 6.0),
+                 (22.0, 9.6), (21.0, 14.4), (16.0, 17.6), (9.0, 17.6), (5.0, 19.6)]
+    B["bg-slang"] = (
+        pair(slang_bub, "mint", amp=1.7, over=2.0, hatch=2)
+        + [K([(10.6, 9.0), (9.6, 13.0)], cls="bold", amp=0.8),
+           K([(15.6, 9.0), (14.6, 13.0)], cls="bold", amp=0.8),
+           F(circle(24.0, 22.0, 2.6, 6), "mustard", amp=0.9)]
+    )
+
+    # 零失误通关：盾牌 + 盾心大勾
+    perfect_shield = [(16.0, 4.0), (24.2, 7.0), (25.8, 8.2), (24.8, 19.0),
+                      (16.0, 27.0), (7.2, 19.0), (6.2, 8.2), (7.8, 7.0)]
+    B["bg-perfect"] = (
+        pair(perfect_shield, "mint", amp=1.9, over=2.4, hatch=3)
+        + [K([(10.0, 15.0), (14.0, 19.2), (22.0, 10.2)], cls="bold", amp=1.2, over=2.0)]
+    )
+
+    # 连击宗师（连对 20 题）：三道闪电（比连击大师多一道）
+    master_bolt1 = [(8.0, 10.0), (4.6, 16.0), (7.4, 16.0), (5.4, 22.0), (10.8, 15.0), (8.0, 15.0)]
+    master_bolt2 = [(16.0, 6.0), (12.0, 14.0), (15.2, 14.0), (12.8, 23.0), (19.2, 13.0), (16.0, 13.0)]
+    master_bolt3 = [(24.0, 10.0), (20.6, 16.0), (23.4, 16.0), (21.4, 22.0), (26.8, 15.0), (24.0, 15.0)]
+    B["bg-combo20"] = (
+        pair(master_bolt1, "ochre", amp=1.1, over=1.6, hatch=1)
+        + pair(master_bolt2, "mustard", amp=1.3, over=1.8, hatch=2)
+        + pair(master_bolt3, "ochre", amp=1.1, over=1.6, hatch=1)
+    )
+
+    # 五百斩（答对 500 题）：一把竖立的大剑 + 两侧星光
+    big_blade = [(16.0, 3.0), (18.4, 8.0), (18.0, 18.0), (14.0, 18.0), (13.6, 8.0)]
+    big_guard = [(9.0, 18.4), (23.0, 18.0), (22.6, 21.2), (9.4, 21.6)]
+    big_grip = [(14.4, 22.0), (18.0, 21.8), (17.6, 27.4), (14.8, 27.2)]
+    B["bg-correct500"] = (
+        pair(big_blade, "cream", amp=1.7, over=2.2, hatch=2)
+        + pair(big_guard, "mint", amp=1.5, over=1.8, hatch=1)
+        + pair(big_grip, "ochre", amp=1.4, over=1.8, hatch=1)
+        + [F(circle(6.0, 6.0, 1.8, 5), "mustard", amp=0.7),
+           F(circle(26.0, 6.0, 1.8, 5), "mustard", amp=0.7)]
+    )
+
+    # 小小书迷（读 20 篇）：合上的书 + 书签 + 星
+    fav_book = [(7.0, 8.0), (24.0, 8.6), (24.6, 24.0), (7.6, 23.4)]
+    bookmark = [(17.0, 6.0), (21.0, 6.0), (20.4, 17.0), (19.0, 14.4), (17.6, 17.0)]
+    B["bg-read20"] = (
+        pair(fav_book, "cream", amp=1.8, over=2.2, hatch=3)
+        + [K([(10.0, 12.0), (16.0, 12.4)], cls="hair", amp=0.8),
+           K([(10.0, 16.0), (15.0, 16.4)], cls="hair", amp=0.8)]
+        + pair(bookmark, "ochre", amp=1.2, over=1.6, hatch=1)
+        + [F(circle(8.0, 5.0, 2.2, 5), "mustard", amp=0.8)]
+    )
+
+    # 错题克星（错题掌握 50 道）：放大镜罩住被划掉的错题 + 勾
+    review_lens = egg(13.0, 13.0, 6.4, 6.2, 7, a0=-0.3)
+    B["bg-review50"] = (
+        pair(review_lens, "mint", amp=1.8, over=2.4, hatch=2)
+        + [K([(17.6, 17.8), (23.6, 24.0)], cls="bold", amp=1.2, over=2.0),
+           K([(10.0, 10.0), (16.0, 16.0)], amp=1.0, over=1.4),
+           K([(16.0, 10.0), (10.0, 16.0)], amp=1.0, over=1.4),
+           K([(20.0, 22.0), (23.0, 25.0), (28.0, 19.0)], cls="bold", amp=1.0, over=1.6)]
+    )
+
+    # 两周之火（连续 14 天）：一大一小两簇火 + 星
+    fire_big = [(12.0, 3.0), (16.4, 9.0), (14.6, 11.0), (17.6, 14.0),
+                (13.6, 20.0), (8.0, 16.0), (10.0, 11.0)]
+    fire_small = [(23.0, 9.0), (26.0, 14.0), (24.6, 15.6), (26.4, 18.0),
+                  (22.4, 22.0), (19.0, 18.0), (20.6, 14.0)]
+    B["bg-streak14"] = (
+        pair(fire_big, "ochre", amp=1.5, over=1.9, hatch=2)
+        + pair(fire_small, "mustard", amp=1.2, over=1.6, hatch=1)
+        + [F(circle(27.0, 6.0, 2.0, 5), "mint", amp=0.8)]
+    )
+
+    # 每日大满贯（3 个每日任务全领）：奖杯 + 三颗星
+    cup = [(10.0, 7.0), (9.4, 13.0), (12.6, 17.6), (19.4, 17.6), (22.6, 13.0), (22.0, 7.0)]
+    cup_base = [(13.0, 21.0), (19.0, 21.0), (21.0, 24.4), (11.0, 24.4)]
+    B["bg-dailySlam"] = (
+        pair(cup, "mustard", amp=1.7, over=2.2, hatch=2)
+        + [K([(10.0, 8.0), (5.6, 9.0), (6.6, 13.4), (10.2, 13.6)], amp=1.2, over=1.4),
+           K([(22.0, 8.0), (26.4, 9.0), (25.4, 13.4), (21.8, 13.6)], amp=1.2, over=1.4),
+           K([(16.0, 17.6), (16.0, 21.0)], cls="bold", amp=1.0, over=1.2),
+           F(cup_base, "ochre", amp=1.4, hatch=1)]
+        + [F(circle(x, 5.0, 1.6, 5), "cream", amp=0.7) for x in (11.0, 16.0, 21.0)]
+    )
+
+    # 挑战读者（5 次阅读挑战）：书本 + 插在书上的小旗
+    chal_book = [(6.0, 12.0), (25.0, 11.0), (25.6, 23.0), (6.6, 24.0)]
+    chal_flag = [(18.0, 4.0), (18.8, 14.0)]
+    chal_banner = [(18.6, 4.6), (26.0, 6.0), (23.2, 9.2), (25.6, 11.6), (18.8, 10.6)]
+    B["bg-challenge"] = (
+        pair(chal_book, "cream", amp=1.8, over=2.2, hatch=3)
+        + [K(chal_flag, cls="bold", amp=1.2, over=2.0)]
+        + pair(chal_banner, "mint", amp=1.5, over=1.8, hatch=1)
+    )
+
+    # 词汇新星（词汇量测试）：字母方块 A + 右上小星
+    tile = [(6.0, 8.0), (23.0, 7.6), (24.0, 25.0), (7.0, 25.4)]
+    letter_a = [(10.0, 21.0), (15.0, 10.0), (20.5, 21.0)]
+    letter_bar = [(12.0, 17.0), (18.5, 16.6)]
+    B["bg-vocab"] = (
+        pair(tile, "cream", amp=1.8, over=2.2, hatch=3)
+        + [K(letter_a, cls="bold", amp=1.2, over=1.8),
+           K(letter_bar, cls="bold", amp=1.0, over=1.4)]
+        + [F(circle(24.5, 5.5, 2.6, 5), "mustard", amp=0.9)]
+    )
+
     return B
 
 
@@ -613,7 +842,7 @@ def render_ts():
     blocks = []
     for name in NAMES:
         body = build_icon(name, B[name], audit)
-        blocks.append(f"  {name}: `\n    {body}\n  `")
+        blocks.append(f"  '{name}': `\n    {body}\n  `")
     type_block = "\n".join(f"  | '{n}'" for n in NAMES)
     item_lines = "\n".join(f"  {k}: '{v}'," for k, v in ITEM_ICON.items())
     ts = f"""/**
@@ -675,8 +904,8 @@ def render_gallery():
     body = ts[ts.index("const PATHS: Record<IconName, string> = {"):]
     cells = []
     for name in NAMES:
-        m = body.index(f"  {name}: `")
-        start = m + len(f"  {name}: `")
+        m = body.index(f"  '{name}': `")
+        start = m + len(f"  '{name}': `")
         end = body.index("`", start)
         cells.append(f'<svg data-icon="{name}" class="ic" viewBox="0 0 32 32" '
                      f'width="64" height="64">{body[start:end]}</svg>')

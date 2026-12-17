@@ -31,7 +31,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'stage5',
     name: '闯关达人',
     desc: '抵达第 9 关，闯过翻译关',
-    icon: 'flag',
+    icon: 'bg-stage5',
     goal: 9,
     value: (p) => clamp(p.bestLevel, 9)
   },
@@ -39,7 +39,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'stage10',
     name: '勇士传说',
     desc: '抵达第 20 关，闯过全部单项关卡',
-    icon: 'star',
+    icon: 'bg-stage10',
     goal: 20,
     value: (p) => clamp(p.bestLevel, 20)
   },
@@ -47,7 +47,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'answer100',
     name: '百题斩',
     desc: '累计答对 100 道题',
-    icon: 'sword',
+    icon: 'bg-answer100',
     goal: 100,
     value: (p) => clamp(p.totalCorrect, 100)
   },
@@ -55,7 +55,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'answer500',
     name: '题海泛舟',
     desc: '累计作答 500 道题',
-    icon: 'book',
+    icon: 'bg-answer500',
     goal: 500,
     value: (p) => clamp(p.totalCorrect + p.totalWrong, 500)
   },
@@ -63,7 +63,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'combo10',
     name: '连击大师',
     desc: '单局连对 10 题',
-    icon: 'bolt',
+    icon: 'bg-combo10',
     goal: 10,
     value: (p) => clamp(p.runs.reduce((max, run) => Math.max(max, run.maxCombo || 0), 0), 10)
   },
@@ -71,7 +71,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'read10',
     name: '小书虫',
     desc: '读完 10 篇短文',
-    icon: 'magnifier',
+    icon: 'bg-read10',
     goal: 10,
     value: (p) => clamp(countReadArticles(p), 10)
   },
@@ -79,7 +79,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'readAll',
     name: '阅读家',
     desc: `读完全部 ${READINGS.length} 篇短文`,
-    icon: 'ranking',
+    icon: 'bg-readAll',
     goal: READINGS.length,
     value: (p) => clamp(countReadArticles(p), READINGS.length)
   },
@@ -87,7 +87,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'review10',
     name: '温故知新',
     desc: '错题本里 10 道题完全掌握',
-    icon: 'check',
+    icon: 'bg-review10',
     goal: 10,
     value: (p) => clamp(reviewMastered(p).length, 10)
   },
@@ -95,7 +95,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'streak7',
     name: '七日之火',
     desc: '连续打卡学习 7 天',
-    icon: 'flame',
+    icon: 'bg-streak7',
     goal: 7,
     value: (p, now) => clamp(streakDays(p, now), 7)
   },
@@ -103,7 +103,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'days30',
     name: '月度坚持',
     desc: '累计 30 天学习打卡',
-    icon: 'clock',
+    icon: 'bg-days30',
     goal: 30,
     value: (p) => clamp(daysLearnedTotal(p), 30)
   },
@@ -111,7 +111,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'heroesAll',
     name: '英雄全录',
     desc: `解锁全部 ${ROLES.length} 位英雄`,
-    icon: 'shield',
+    icon: 'bg-heroesAll',
     goal: ROLES.length,
     value: (p) => clamp(ROLES.filter((r) => p.bestLevel >= r.unlockLevel).length, ROLES.length)
   },
@@ -119,7 +119,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'slangMaster',
     name: '俚语大师',
     desc: '闯过俚语关，抵达第 23 关',
-    icon: 'bubble',
+    icon: 'bg-slang',
     goal: 23,
     value: (p) => clamp(p.bestLevel, 23)
   },
@@ -127,7 +127,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'perfectRun',
     name: '零失误通关',
     desc: '一局答对 5 题以上且一道都不答错',
-    icon: 'shield',
+    icon: 'bg-perfect',
     goal: 1,
     value: (p) => (p.runs.some((run) => run.wrong === 0 && run.correct >= 5) ? 1 : 0)
   },
@@ -135,7 +135,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'combo20',
     name: '连击宗师',
     desc: '单局连对 20 题',
-    icon: 'bolt',
+    icon: 'bg-combo20',
     goal: 20,
     value: (p) => clamp(p.runs.reduce((max, run) => Math.max(max, run.maxCombo || 0), 0), 20)
   },
@@ -143,7 +143,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'correct500',
     name: '五百斩',
     desc: '累计答对 500 道题',
-    icon: 'sword',
+    icon: 'bg-correct500',
     goal: 500,
     value: (p) => clamp(p.totalCorrect, 500)
   },
@@ -151,7 +151,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'read20',
     name: '小小书迷',
     desc: '读完 20 篇短文',
-    icon: 'magnifier',
+    icon: 'bg-read20',
     goal: 20,
     value: (p) => clamp(countReadArticles(p), 20)
   },
@@ -159,7 +159,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'review50',
     name: '错题克星',
     desc: '错题本里 50 道题完全掌握',
-    icon: 'check',
+    icon: 'bg-review50',
     goal: 50,
     value: (p) => clamp(reviewMastered(p).length, 50)
   },
@@ -167,7 +167,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'streak14',
     name: '两周之火',
     desc: '连续打卡学习 14 天',
-    icon: 'flame',
+    icon: 'bg-streak14',
     goal: 14,
     value: (p, now) => clamp(streakDays(p, now), 14)
   },
@@ -175,7 +175,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'dailySlam',
     name: '每日大满贯',
     desc: '同一天领完全部 3 个每日任务奖励',
-    icon: 'star',
+    icon: 'bg-dailySlam',
     goal: 1,
     value: (p) => (Object.values(p.dailyTasks ?? {}).some((claimed) => claimed.length >= 3) ? 1 : 0)
   },
@@ -183,7 +183,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'challengeAce',
     name: '挑战读者',
     desc: '完成 5 次关卡阅读挑战',
-    icon: 'book',
+    icon: 'bg-challenge',
     goal: 5,
     value: (p) => clamp(p.challengesDone ?? 0, 5)
   },
@@ -191,7 +191,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'vocabChamp',
     name: '词汇新星',
     desc: '在百宝箱完成一次词汇量测试',
-    icon: 'cube',
+    icon: 'bg-vocab',
     goal: 1,
     value: (p) => (p.vocabDone ? 1 : 0)
   }

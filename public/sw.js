@@ -17,7 +17,7 @@
  *   v11：学习报告看板（答题趋势 / 打卡日历 / 错题分布）
  *   v12：口语跟读（识别打分 + 录音自评降级）/ 报告导出分享图 / 字号无障碍 / 角色扩到 64 张（28 勇士 + 36 怪兽）
  */
-const CACHE = 'english-warrior-v17';
+const CACHE = 'english-warrior-v18';
 const RUNTIME_PREFIXES = ['/models/', '/audios/', '/draco/', '/assets/', '/characters/', '/backgrounds/'];
 
 self.addEventListener('install', () => {

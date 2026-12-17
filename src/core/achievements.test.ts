@@ -21,6 +21,12 @@ describe('成就徽章', () => {
     }
   });
 
+  it('每枚徽章都有专属图案：图标名互不相同且都是 bg- 系列', () => {
+    const icons = ACHIEVEMENTS.map((a) => a.icon);
+    expect(new Set(icons).size).toBe(ACHIEVEMENTS.length);
+    expect(icons.every((name) => name.startsWith('bg-'))).toBe(true);
+  });
+
   it('新存档一个徽章都没解锁，但每项进度值都在 0..goal 之间', () => {
     const states = achievementStates(defaultProgress(), T0);
     expect(states).toHaveLength(ACHIEVEMENTS.length);

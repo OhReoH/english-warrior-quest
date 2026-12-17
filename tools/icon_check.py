@@ -21,7 +21,7 @@ def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + (" — " + str(detail) if detail else ""))
 
 src = pathlib.Path("src/icons.ts").read_text()
-names = re.findall(r"'([a-z]+)'", re.search(r"export type IconName =\n(.*?);", src, re.S).group(1))
+names = re.findall(r"'([a-zA-Z0-9-]+)'", re.search(r"export type IconName =\n(.*?);", src, re.S).group(1))
 
 with sync_playwright() as p:
     browser = p.chromium.launch(

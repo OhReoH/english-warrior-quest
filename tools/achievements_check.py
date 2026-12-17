@@ -94,6 +94,16 @@ with sync_playwright() as p:
     page.wait_for_timeout(400)
     hidden_after = page.evaluate("[...document.querySelectorAll('.badge.collapsed-hidden')].length")
     check("badge_collapse_expand", hidden_after == 0, f"after={hidden_after}")
+    # 徽章图案：已解锁的徽章应各自使用专属 SVG（不是通用图标/挂锁）
+    # 检查已解锁徽章的 SVG 描边集合彼此不同
+    icon_shapes = page.evaluate(
+        """() => [...document.querySelectorAll('.badge.unlocked .medal-ic svg')].map(
+             svg => [...svg.querySelectorAll('path')].map(p => p.getAttribute('d')).join('|')
+           )"""
+    )
+    check("badge_distinct_medal_art",
+          len(icon_shapes) >= 1 and len(set(icon_shapes)) == len(icon_shapes),
+          f"{len(set(icon_shapes))}/{len(icon_shapes)} 种不同图案")
     texts = [badges.nth(i).inner_text().replace("\n", " ") for i in range(count)]
     stage5 = next((t for t in texts if "闯关达人" in t), "")
     answer100 = next((t for t in texts if "百题斩" in t), "")
