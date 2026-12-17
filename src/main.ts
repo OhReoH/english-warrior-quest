@@ -23,7 +23,8 @@ import {
   loadProgress, loadUser, recordRun, resetProgress, saveProgress, unlockItem, updateUser,
   buildScoreBoard, browserStorage,
   listProfiles, activeProfileId, activeProfileName, createProfile, switchProfile,
-  renameProfile, deleteProfile, normalizeFontScale, type FontScale
+  renameProfile, deleteProfile, normalizeFontScale, normalizeTimeLimit,
+  MAX_PROFILES, TIME_LIMIT_MAX, type FontScale
 } from './core/store';
 import {
   clearReview, daysLearnedTotal, findBankQuestion, MASTER_STAGE,
@@ -313,7 +314,7 @@ function renderHome(): void {
       <section class="card info-card">
         <div>
           <h2>${icon('clock', 22, 'h-ic')}今日时长</h2>
-          <p class="muted">${user.timeLimit ? `剩余约 ${status.remainMin} 分钟（可在设置中关闭）` : '已关闭时长限制，家长可自行管理'}</p>
+          <p class="muted">${status.unlimited ? `当前档案不限制时长（每日限时设在设置里）` : `当前档案剩余约 ${status.remainMin} 分钟（每日 ${status.limitMin} 分钟，每个档案独立计算）`}</p>
         </div>
         <button class="btn small" data-nav="settings">${icon('settings', 16, 'btn-ic')}设置</button>
       </section>
@@ -421,12 +422,16 @@ function renderSettings(): void {
         <div class="setting-title">${icon('vibrate', 24, 'h-ic')}<span><strong>受击震动</strong><p class="muted">仅在支持震动 API 的设备上生效</p></span></div>
         <button class="toggle" data-toggle="vibrate" aria-pressed="${user.vibrate}">${user.vibrate ? '开启' : '关闭'}</button>
       </section>
-      <section class="card setting-row">
-        <div class="setting-title">${icon('clock', 24, 'h-ic')}<span><strong>每日 30 分钟提醒</strong><p class="muted">关闭后由家长自行管理游戏时长</p></span></div>
-        <button class="toggle" data-toggle="timeLimit" aria-pressed="${user.timeLimit}">${user.timeLimit ? '开启' : '关闭'}</button>
+      <section class="card setting-row time-limit-row">
+        <div class="setting-title">${icon('clock', 24, 'h-ic')}<span><strong>每日限时设置</strong><p class="muted">当前档案每天可游玩的上限：<strong id="time-limit-value">${user.timeLimitMin === 0 ? '不限' : `${user.timeLimitMin} 分钟`}</strong>（每个档案独立计算）</p></span></div>
+        <div class="time-limit-slider">
+          <input type="range" id="time-limit-range" min="0" max="${TIME_LIMIT_MAX}" step="5" value="${user.timeLimitMin}"
+                 aria-label="每日限时分钟数，0 表示不限制" />
+          <div class="slider-scale"><span>0（不限）</span><span>30</span><span>${TIME_LIMIT_MAX}</span></div>
+        </div>
       </section>
       <section class="card profiles-card">
-        <div class="setting-title">${icon('star', 24, 'h-ic')}<span><strong>玩家档案</strong><p class="muted">每个孩子的进度、错题本与打卡各自独立（最多 6 个）</p></span></div>
+        <div class="setting-title">${icon('star', 24, 'h-ic')}<span><strong>玩家档案</strong><p class="muted">每个孩子的进度、错题本、打卡与每日限时各自独立（最多 ${MAX_PROFILES} 个）</p></span></div>
         <div class="profile-list">
           ${listProfiles().map((p) => `
             <div class="profile-item ${p.id === activeProfileId() ? 'active' : ''}" data-profile="${p.id}">
@@ -461,13 +466,23 @@ function renderSettings(): void {
   bindNav();
   app.querySelectorAll<HTMLButtonElement>('[data-toggle]').forEach((button) => {
     button.addEventListener('click', () => {
-      const key = button.dataset.toggle as 'sound' | 'vibrate' | 'timeLimit' | 'highContrast';
+      const key = button.dataset.toggle as 'sound' | 'vibrate' | 'highContrast';
       const next = !user[key];
       user = updateUser({ [key]: next });
       if (key === 'sound') audio.setEnabled(next);
       if (key === 'highContrast') applyAccessibility();
       renderSettings();
     });
+  });
+  app.querySelector<HTMLInputElement>('#time-limit-range')?.addEventListener('input', (event) => {
+    const minutes = normalizeTimeLimit((event.target as HTMLInputElement).value);
+    const label = document.querySelector<HTMLElement>('#time-limit-value');
+    if (label) label.textContent = minutes === 0 ? '不限' : `${minutes} 分钟`;
+  });
+  app.querySelector<HTMLInputElement>('#time-limit-range')?.addEventListener('change', (event) => {
+    const minutes = normalizeTimeLimit((event.target as HTMLInputElement).value);
+    user = updateUser({ timeLimitMin: minutes });
+    toast(minutes === 0 ? '当前档案已取消时长限制' : `当前档案每日限时 ${minutes} 分钟`);
   });
   app.querySelectorAll<HTMLButtonElement>('[data-font-scale]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -516,7 +531,7 @@ function renderSettings(): void {
       renderSettings();
       toast(`已创建档案「${info.name}」并切换过去`);
     } catch {
-      toast('最多只能建 6 个档案');
+      toast(`最多只能建 ${MAX_PROFILES} 个档案`);
     }
   });
   app.querySelectorAll<HTMLButtonElement>('[data-profile-rename]').forEach((button) => {
@@ -1607,6 +1622,12 @@ function renderBattle(): void {
     openReadingChallenge();
     return;
   }
+  // 当前档案今日时长已用完：不允许再开新局（切换档案可继续）
+  if (getPlaytimeStatus().expired) {
+    goHome();
+    showTimeUp();
+    return;
+  }
   cleanupBattle();
   const stage = getStage(progress.level);
   const monster = getMonster(progress.level);
@@ -1699,7 +1720,7 @@ function renderBattle(): void {
     const now = Date.now();
     addPlaytime(now - lastTick);
     lastTick = now;
-    if (user.timeLimit && getPlaytimeStatus().expired) showTimeUp();
+    if (getPlaytimeStatus().expired) showTimeUp();
   }, 30000);
 }
 
@@ -1934,7 +1955,9 @@ function showDefeat(): void {
 function showTimeUp(): void {
   window.clearInterval(playTimer);
   audio.setEnabled(false);
-  showOverlay('今日时间到', '已完成 30 分钟游戏时长。可在设置中关闭提醒，由家长自行管理。', [
+  const status = getPlaytimeStatus();
+  showOverlay('今日时间到',
+    `当前档案已完成每日 ${status.limitMin} 分钟的游戏时长。切换其他档案可以继续，或在设置中调整限时。`, [
     { id: 'overlay-home', label: '返回首页', primary: true }
   ]);
   document.querySelector('#overlay-home')?.addEventListener('click', goHome);

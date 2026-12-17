@@ -72,16 +72,29 @@ export interface User {
   role: string;
   sound: boolean;
   vibrate: boolean;
-  timeLimit: boolean;
+  /** 每日游戏时长上限（分钟）。0 = 不限制；老存档的 timeLimit 布尔在 loadUser 里迁移 */
+  timeLimitMin: number;
   /** 界面字号档位；老存档缺字段时由 readJson 补默认 normal */
   fontScale: FontScale;
   /** 高对比度模式（加深文字与边框），老存档缺字段补 false */
   highContrast: boolean;
 }
 
+/** 时长滑块范围：0（不限）到 60 分钟，步进 5。 */
+export const TIME_LIMIT_MAX = 60;
+
+/** 非法/越界的时长档位收敛到 0–60 之间的整数。 */
+export function normalizeTimeLimit(value: unknown): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 30;
+  return Math.min(TIME_LIMIT_MAX, Math.max(0, Math.round(n)));
+}
+
 export const PROGRESS_KEY = 'english_warrior_progress_v1';
 export const USER_KEY = 'english_warrior_user_v1';
 export const PROFILES_KEY = 'english_warrior_profiles_v1';
+/** 玩家档案数量上限 */
+export const MAX_PROFILES = 30;
 
 /* ============ 多档案（一机多孩子） ============
  * 档案索引存在 PROFILES_KEY；id 为 'default' 的档案直接使用上面的旧 key，
@@ -155,7 +168,7 @@ function newProfileId(): string {
 
 export function createProfile(name: string): ProfileInfo {
   const index = readProfileIndex();
-  if (index.list.length >= 6) throw new Error('最多 6 个档案');
+  if (index.list.length >= MAX_PROFILES) throw new Error(`最多 ${MAX_PROFILES} 个档案`);
   const info: ProfileInfo = { id: newProfileId(), name: name.trim() || `玩家 ${index.list.length + 1}`, createdAt: Date.now() };
   index.list.push(info);
   index.active = info.id;
@@ -209,7 +222,7 @@ export function defaultProgress(): Progress {
 }
 
 export function defaultUser(): User {
-  return { nickName: '小玩家', role: 'wizard', sound: true, vibrate: true, timeLimit: true, fontScale: 'normal', highContrast: false };
+  return { nickName: '小玩家', role: 'wizard', sound: true, vibrate: true, timeLimitMin: 30, fontScale: 'normal', highContrast: false };
 }
 
 /** 非法/旧存档里的字号档位回退到 normal，避免 CSS 变量被污染 */
@@ -268,7 +281,21 @@ export function resetProgress(): Progress {
 }
 
 export function loadUser(): User {
-  return readJson<User>(USER_KEY, defaultUser());
+  const raw = browserStorage.get(profileKey(USER_KEY, activeProfileId()));
+  const user = readJson<User>(USER_KEY, defaultUser());
+  // 老存档只有 timeLimit 布尔：true → 30 分钟，false → 0（不限制）
+  if (raw && user.timeLimitMin === defaultUser().timeLimitMin) {
+    try {
+      const legacy = JSON.parse(raw) as { timeLimit?: boolean };
+      if (typeof legacy.timeLimit === 'boolean' && !('timeLimitMin' in legacy)) {
+        user.timeLimitMin = legacy.timeLimit ? 30 : 0;
+      }
+    } catch {
+      // 解析失败保持默认
+    }
+  }
+  user.timeLimitMin = normalizeTimeLimit(user.timeLimitMin);
+  return user;
 }
 
 export function saveUser(user: User): void {

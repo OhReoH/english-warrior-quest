@@ -13,6 +13,7 @@ import {
   listProfiles,
   loadProgress,
   loadUser,
+  MAX_PROFILES,
   renameProfile,
   saveProgress,
   saveUser,
@@ -22,10 +23,12 @@ import {
 /** 每个用例前清掉全部档案相关存储，保证互不干扰。 */
 function wipe(): void {
   browserStorage.remove(PROFILES_KEY);
-  for (const suffix of ['', '#p2', '#p3', '#p4', '#p5', '#p6']) {
-    browserStorage.remove(PROGRESS_KEY + suffix);
-    browserStorage.remove(USER_KEY + suffix);
+  for (let n = 2; n <= MAX_PROFILES + 1; n += 1) {
+    browserStorage.remove(PROGRESS_KEY + `#p${n}`);
+    browserStorage.remove(USER_KEY + `#p${n}`);
   }
+  browserStorage.remove(PROGRESS_KEY);
+  browserStorage.remove(USER_KEY);
   __resetProfileCacheForTest();
 }
 
@@ -51,7 +54,7 @@ describe('多档案（一机多孩子）', () => {
   it('新建档案会切为当前档案，各档案进度与设置完全隔离', () => {
     const base = { ...defaultProgress(), level: 3, totalCorrect: 42 };
     saveProgress(base);
-    saveUser({ nickName: '大宝', role: 'wizard', sound: false, vibrate: true, timeLimit: true, fontScale: 'normal', highContrast: false });
+    saveUser({ nickName: '大宝', role: 'wizard', sound: false, vibrate: true, timeLimitMin: 30, fontScale: 'normal', highContrast: false });
 
     const second = createProfile('二宝');
     expect(second.name).toBe('二宝');
@@ -75,11 +78,11 @@ describe('多档案（一机多孩子）', () => {
     expect(loadUser().nickName).toBe('大宝');
   });
 
-  it('最多 6 个档案，第 7 个报错', () => {
-    for (let i = 0; i < 5; i += 1) createProfile(`玩家 ${i + 2}`);
-    expect(listProfiles()).toHaveLength(6);
+  it(`最多 ${MAX_PROFILES} 个档案，再多一个报错`, () => {
+    for (let i = 0; i < MAX_PROFILES - 1; i += 1) createProfile(`玩家 ${i + 2}`);
+    expect(listProfiles()).toHaveLength(MAX_PROFILES);
     expect(() => createProfile('溢出')).toThrow();
-    expect(listProfiles()).toHaveLength(6);
+    expect(listProfiles()).toHaveLength(MAX_PROFILES);
   });
 
   it('重命名生效，空名保持原名；切换到不存在的档案 id 无副作用', () => {
@@ -110,17 +113,24 @@ describe('多档案（一机多孩子）', () => {
   });
 
   it('字号与高对比度：老用户存档缺字段时补默认，非法档位回退 normal', async () => {
-    const { defaultUser, normalizeFontScale, updateUser } = await import('./store');
+    const { defaultUser, normalizeFontScale, normalizeTimeLimit, updateUser } = await import('./store');
     expect(defaultUser().fontScale).toBe('normal');
     expect(defaultUser().highContrast).toBe(false);
-    // 模拟老存档：只写旧字段
+    // 模拟老存档：只写旧字段（timeLimit 布尔已废弃，应迁移成 timeLimitMin）
     browserStorage.set(USER_KEY, JSON.stringify({ nickName: '老玩家', role: 'wizard', sound: false, vibrate: true, timeLimit: true }));
     expect(loadUser().fontScale).toBe('normal');
     expect(loadUser().highContrast).toBe(false);
+    expect(loadUser().timeLimitMin).toBe(30);
+    browserStorage.set(USER_KEY, JSON.stringify({ nickName: '老玩家2', role: 'wizard', timeLimit: false }));
+    expect(loadUser().timeLimitMin).toBe(0);
     expect(normalizeFontScale('large')).toBe('large');
     expect(normalizeFontScale('xlarge')).toBe('xlarge');
     expect(normalizeFontScale('huge')).toBe('normal');
     expect(normalizeFontScale(undefined)).toBe('normal');
+    expect(normalizeTimeLimit(90)).toBe(60);
+    expect(normalizeTimeLimit(-5)).toBe(0);
+    expect(normalizeTimeLimit('abc')).toBe(30);
+    expect(normalizeTimeLimit(45)).toBe(45);
     // 更新后持久化
     updateUser({ fontScale: 'xlarge', highContrast: true });
     const reloaded = loadUser();

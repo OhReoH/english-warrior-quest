@@ -102,7 +102,7 @@ with sync_playwright() as p:
           const u = JSON.parse(localStorage.getItem('{USER_KEY}') || '{{}}');
           u.fontScale = 'xlarge'; u.highContrast = false; u.nickName = u.nickName || '小玩家';
           u.role = u.role || 'wizard'; u.sound = u.sound !== false; u.vibrate = u.vibrate !== false;
-          u.timeLimit = u.timeLimit !== false;
+          u.timeLimitMin = typeof u.timeLimitMin === 'number' ? u.timeLimitMin : 30;
           localStorage.setItem('{USER_KEY}', JSON.stringify(u));
         }}""")
         pg.reload(wait_until="domcontentloaded")
