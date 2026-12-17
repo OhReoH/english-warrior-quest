@@ -75,6 +75,27 @@ interface Reading {
 }
 
 const READINGS = readingsData as Reading[];
+
+/** 每通过多少关设置一次阅读挑战（第 4、8、12…关胜利后须读完一篇短文才能进下一关）。 */
+const CHALLENGE_EVERY = 4;
+
+/** 第 n 次挑战（n = 通关数/4）对应的短文，按顺序循环 40 篇。 */
+function challengeArticle(clearedLevel: number): Reading {
+  const index = (Math.floor(clearedLevel / CHALLENGE_EVERY) - 1) % READINGS.length;
+  return READINGS[index];
+}
+
+/** 打开当前待完成的阅读挑战：进入阅读页并自动展开对应短文。 */
+function openReadingChallenge(): void {
+  const pending = progress.challengePending;
+  if (pending == null) {
+    renderReading();
+    return;
+  }
+  renderReading();
+  renderReadingDetail(challengeArticle(pending));
+  document.querySelector('#reading-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 const app = document.querySelector<HTMLDivElement>('#app')!;
 
 const audio = new GameAudio();
@@ -1241,9 +1262,23 @@ function renderReadingDetail(article: Reading): void {
         unlockItem(progress, article.itemId, 3, article.id);
         if (firstRead) {
           recordDailyRead(progress);
-          saveProgress(progress);
         }
-        host.innerHTML = `<div class="result-banner">全部答对，道具已解锁！</div>`;
+        // 关卡阅读挑战：完成刚通关卡对应的短文后放行下一关
+        let challengeCleared = '';
+        if (progress.challengePending != null && article.id === challengeArticle(progress.challengePending).id) {
+          const cleared = progress.challengePending;
+          const next = cleared + 1;
+          progress.challengePending = undefined;
+          progress.level = next;
+          progress.bestLevel = Math.max(progress.bestLevel, next);
+          challengeCleared = `挑战完成，第 ${next} 关已解锁！`;
+        }
+        saveProgress(progress);
+        host.innerHTML = `<div class="result-banner">全部答对，道具已解锁！${challengeCleared ? `<br><strong>${escapeHtml(challengeCleared)}</strong>` : ''}</div>`;
+        if (challengeCleared) {
+          host.innerHTML += `<div class="actions"><button class="btn primary" id="challenge-next">${icon('sword', 20, 'btn-ic')}继续第 ${progress.level} 关</button></div>`;
+          document.querySelector('#challenge-next')?.addEventListener('click', () => renderBattle());
+        }
         toast('道具已加入背包');
         syncAchievements();
       } else {
@@ -1355,6 +1390,11 @@ function mountScene(container: HTMLElement, monster: Monster): void {
 }
 
 function renderBattle(): void {
+  // 阅读挑战未完成时拦截：须先读短文才能继续闯关
+  if (progress.challengePending != null) {
+    openReadingChallenge();
+    return;
+  }
   cleanupBattle();
   const stage = getStage(progress.level);
   const monster = getMonster(progress.level);
@@ -1628,13 +1668,29 @@ function showVictory(): void {
   audio.playVictory();
   scene?.celebrate?.();
   finishRun();
-  const next = battle ? battle.level + 1 : progress.level + 1;
+  const cleared = battle ? battle.level : progress.level;
+  const next = cleared + 1;
   progress.level = next;
   progress.bestLevel = Math.max(progress.bestLevel, next);
-  saveProgress(progress);
   syncAchievements();
+  // 阅读挑战门：每通过 CHALLENGE_EVERY 的倍数关，须先完成一篇阅读短文才能继续战斗
+  const needChallenge = cleared > 0 && cleared % CHALLENGE_EVERY === 0;
+  if (needChallenge) progress.challengePending = cleared;
+  saveProgress(progress);
   // 等庆祝动画播一会儿再弹结算面板，纸屑更看得见
   window.setTimeout(() => {
+    if (needChallenge) {
+      showOverlay('阅读挑战', `第 ${cleared} 关通过！完成一篇阅读挑战，才能进入第 ${next} 关。`, [
+        { id: 'go-challenge', label: '去完成挑战', primary: true, icon: 'book' },
+        { id: 'overlay-home', label: '返回首页', icon: 'home' }
+      ]);
+      document.querySelector('#go-challenge')?.addEventListener('click', () => {
+        hideOverlay();
+        openReadingChallenge();
+      });
+      document.querySelector('#overlay-home')?.addEventListener('click', goHome);
+      return;
+    }
     showOverlay('挑战成功', `进入第 ${next} 关，新怪物正在等你。`, [
       { id: 'next-level', label: '继续下一关', primary: true, icon: 'star' },
       { id: 'overlay-home', label: '返回首页', icon: 'home' }

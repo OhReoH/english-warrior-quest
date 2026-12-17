@@ -61,6 +61,8 @@ export interface Progress {
   achievements: string[];
   /** 每日任务领取记录，键为 YYYY-MM-DD，值为当天已领取的任务 id，见 core/dailyTasks.ts */
   dailyTasks: Record<string, string[]>;
+  /** 待完成的关卡阅读挑战：值为刚通过的关卡号，完成对应短文后清除（见 main.ts CHALLENGE_EVERY） */
+  challengePending?: number;
 }
 
 export type FontScale = 'normal' | 'large' | 'xlarge';
