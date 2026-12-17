@@ -1,5 +1,5 @@
 import { ITEMS } from './data';
-import type { DailyStat, ReviewEntry } from './review';
+import { dayKey, type DailyStat, type ReviewEntry } from './review';
 
 export interface StorageAdapter {
   get(key: string): string | null;
@@ -49,6 +49,8 @@ export interface Progress {
   totalWrong: number;
   unlocked: string[];
   inventory: Record<string, number>;
+  /** 道具发放日（YYYY-MM-DD）。道具当天有效，跨日加载时库存清零 */
+  itemDay?: string;
   readArticles: string[];
   runs: RunRecord[];
   /** 错题本（间隔重复），见 core/review.ts */
@@ -228,6 +230,14 @@ export function loadProgress(): Progress {
   progress.level = Math.max(1, Number(progress.level) || 1);
   progress.bestLevel = Math.max(progress.level, Number(progress.bestLevel) || 1);
   progress.inventory = { ...defaultProgress().inventory, ...progress.inventory };
+  // 道具当天有效：跨日（过夜）加载时清空库存；unlocked 徽标保留
+  if (progress.itemDay !== dayKey()) {
+    const empty = defaultProgress().inventory;
+    progress.inventory = Object.fromEntries(
+      Object.keys(progress.inventory).map((k) => [k, empty[k] ?? 0])
+    );
+    progress.itemDay = dayKey();
+  }
   if (!Array.isArray(progress.unlocked)) progress.unlocked = [];
   if (!Array.isArray(progress.readArticles)) progress.readArticles = [];
   if (!Array.isArray(progress.runs)) progress.runs = [];
@@ -278,6 +288,7 @@ export function grantItem(progress: Progress, itemId: string, count = 1): void {
   if (!ITEMS.some((item) => item.id === itemId)) return;
   if (!progress.unlocked.includes(itemId)) progress.unlocked.push(itemId);
   progress.inventory[itemId] = Math.min(9, (progress.inventory[itemId] ?? 0) + count);
+  progress.itemDay = dayKey(); // 记录发放日，供 loadProgress 跨日清零
 }
 
 export function unlockItem(progress: Progress, itemId: string, rewardCount = 3, articleId?: string): void {

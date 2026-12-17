@@ -528,6 +528,7 @@ function renderShop(): void {
         <button class="btn small back-btn" data-nav="home">${icon('back', 15, 'btn-ic')}返回</button>
       </div>
       <p class="muted">本作没有金币与付费。所有道具通过阅读短文并答对全部问题解锁，每次解锁获得 3 个，战斗中点击使用。</p>
+      <p class="muted">⏳ 道具当天有效：每天开始冒险时背包会清空，记得当天用掉，第二天再来解锁。</p>
       <div class="item-grid">
         ${ITEMS.map((item) => {
           const count = progress.inventory[item.id] ?? 0;

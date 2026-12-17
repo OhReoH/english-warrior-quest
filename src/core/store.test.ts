@@ -127,4 +127,33 @@ describe('多档案（一机多孩子）', () => {
     expect(reloaded.fontScale).toBe('xlarge');
     expect(reloaded.highContrast).toBe(true);
   });
+
+  it('道具当天有效：跨日加载时库存清零，徽标保留', async () => {
+    const { grantItem, saveProgress, loadProgress } = await import('./store');
+    const progress = loadProgress();
+    grantItem(progress, 'hint', 2);
+    grantItem(progress, 'shield', 1);
+    expect(progress.inventory.hint).toBe(2);
+    expect(progress.inventory.shield).toBe(1);
+    expect(progress.itemDay).toBeTruthy();
+    saveProgress(progress);
+
+    // 模拟过夜：把发放日改写成昨天
+    const raw = JSON.parse(browserStorage.get(PROGRESS_KEY)!);
+    raw.itemDay = '2000-01-01';
+    browserStorage.set(PROGRESS_KEY, JSON.stringify(raw));
+    const reloaded = loadProgress();
+    expect(reloaded.inventory.hint).toBe(0);
+    expect(reloaded.inventory.shield).toBe(0);
+    expect(reloaded.itemDay).not.toBe('2000-01-01');
+    // 解锁徽标不受跨日影响
+    expect(reloaded.unlocked).toContain('hint');
+    expect(reloaded.unlocked).toContain('shield');
+
+    // 同日重新加载不清零
+    saveProgress(reloaded);
+    grantItem(reloaded, 'hint', 1);
+    saveProgress(reloaded);
+    expect(loadProgress().inventory.hint).toBe(1);
+  });
 });
