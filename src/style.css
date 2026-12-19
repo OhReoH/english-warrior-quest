@@ -873,6 +873,42 @@ p { margin: 0 0 10px; line-height: 1.65; }
 .phrase-card strong { font-size: calc(1 * var(--fs-base)); color: var(--primary-dark); }
 .phrase-card span { font-size: calc(0.875 * var(--fs-base)); }
 
+/* 百宝箱：时态转换器与时间表达表 */
+.tense-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fdeecb;
+  color: #7a5a15;
+  font-size: calc(0.75 * var(--fs-base));
+}
+.tense-feedback {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: calc(0.875 * var(--fs-base));
+  line-height: 1.6;
+}
+.tense-feedback.ok { background: #e9f7ee; border: 1px solid #b7dfc5; }
+.tense-feedback.bad { background: #fff0ed; border: 1px solid #f2c4b8; }
+.tense-feedback strong { font-size: calc(0.9375 * var(--fs-base)); }
+.time-speak {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f4f8ff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.time-speak:active { background: #e3edff; }
+.time-speak .ic { width: 16px; height: 16px; }
+
 /* 每日限时滑块 */
 .time-limit-row { grid-template-columns: 1fr; }
 .time-limit-slider { display: grid; gap: 4px; max-width: 360px; justify-self: end; width: 100%; }
@@ -883,4 +919,62 @@ p { margin: 0 0 10px; line-height: 1.65; }
 @media (max-width: 700px) {
   .time-limit-row { grid-template-columns: 1fr; }
   .time-limit-slider { justify-self: stretch; max-width: none; }
+}
+
+/* ===== 百宝箱扩展：闪卡 / 情景对话 / 换算器 / 主题词 / 词缀 / 里程碑 ===== */
+.flashcard { text-align: center; padding: 18px 14px; }
+.flashcard-face { min-height: 140px; display: grid; align-content: center; gap: 10px; }
+.flashcard-answer { font-size: calc(1.5 * var(--fs-base)); font-weight: 800; color: var(--primary); margin: 0; }
+
+.dialogue-card { display: grid; gap: 12px; }
+.dialogue-line {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px; align-items: center;
+  padding: 10px 12px; border-radius: 12px; font-size: calc(0.9375 * var(--fs-base));
+}
+.dialogue-line span { grid-column: 1 / -1; font-size: calc(0.75 * var(--fs-base)); color: var(--muted); }
+.dialogue-line strong { font-weight: 600; }
+.dialogue-line .time-speak { grid-row: 2; grid-column: 2; }
+.dialogue-line.other { background: #f0f5ff; border-left: 3px solid #8fb4ee; }
+.dialogue-line.mine { background: #eef8f3; border-left: 3px solid #7cc7a6; }
+.dialogue-en { font-style: normal; color: #3e8a6b; font-size: calc(0.875 * var(--fs-base)); }
+
+.converter-card { display: grid; gap: 14px; }
+.converter-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.converter-row label { display: grid; gap: 4px; font-size: calc(0.8125 * var(--fs-base)); color: var(--muted); flex: 1 1 150px; }
+.converter-row select, .converter-row input {
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff;
+  color: var(--ink); font-size: calc(0.9375 * var(--fs-base)); font-family: inherit;
+}
+.converter-card .result-banner { font-size: calc(1.0625 * var(--fs-base)); }
+
+.theme-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.theme-tab {
+  padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px;
+  background: #fff; color: var(--ink); font-size: calc(0.8125 * var(--fs-base));
+  cursor: pointer; touch-action: manipulation;
+}
+.theme-tab span { color: var(--muted); margin-left: 2px; }
+.theme-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.theme-tab.active span { color: rgba(255,255,255,.8); }
+.theme-word { display: inline-flex; align-items: center; gap: 4px; }
+.theme-word.odd { background: #fff0ed; border-color: #f2c4b8; }
+.theme-word em { font-size: calc(0.7 * var(--fs-base)); color: #c46a55; font-style: normal; }
+
+.affix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.affix-card { display: grid; gap: 6px; cursor: pointer; touch-action: manipulation; }
+.affix-card > strong { font-size: calc(1.25 * var(--fs-base)); color: var(--primary); }
+.affix-badge { justify-self: start; font-size: calc(0.7 * var(--fs-base)); padding: 2px 8px; border-radius: 999px; }
+.affix-badge.prefix { background: #eef8f3; color: #3e8a6b; }
+.affix-badge.suffix { background: #f0f5ff; color: #4a6da8; }
+.affix-examples { display: grid; gap: 3px; border-top: 1px dashed var(--border); padding-top: 6px; font-size: calc(0.8125 * var(--fs-base)); }
+
+.milestone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.milestone { display: grid; gap: 6px; text-align: center; opacity: .72; }
+.milestone.reached { opacity: 1; border-color: #8ad4bc; }
+.milestone-icon { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto; border-radius: 50%; background: #f0f5ff; }
+.milestone.reached .milestone-icon { background: #e4f6ed; }
+.milestone-count { font-size: calc(0.75 * var(--fs-base)); color: var(--muted); }
+@media (max-width: 700px) {
+  .converter-row label { flex-basis: 100%; }
+  .theme-tabs { max-height: 150px; overflow-y: auto; }
 }

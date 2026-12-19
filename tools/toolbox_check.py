@@ -1,4 +1,4 @@
-"""百宝箱 E2E：主页入口、六个分支（词汇测试 / 单位对照 / 数字表 / 动词表 / 口语短句 / 俚语词典）。
+"""百宝箱 E2E：主页入口、十四个分支（词汇测试 / 单位对照 / 数字表 / 动词表 / 时态转换器 / 时间表达表 / 口语短句 / 俚语词典 / 错题闪卡 / 情景对话 / 单位换算 / 主题词图鉴 / 词缀卡 / 学习里程碑）。
 
 用法：python3 tools/toolbox_check.py [base_url]
 需要先有预览服务在跑（如 python3 -m http.server 4177 --bind 127.0.0.1 --directory dist-slim）。
@@ -52,9 +52,9 @@ with sync_playwright() as p:
     # 1. 主页有百宝箱入口
     check("home has toolbox entry", page.locator("[data-nav='toolbox']").count() > 0)
 
-    # 2. 进入百宝箱：六个分支
+    # 2. 进入百宝箱：十四个分支
     nav(page, "toolbox")
-    check("toolbox page renders", page.locator(".toolbox-card").count() == 6,
+    check("toolbox page renders", page.locator(".toolbox-card").count() == 14,
           f"cards={page.locator('.toolbox-card').count()}")
 
     # 3. 词汇量测试：首屏出现第一题；答完 5 题（全选第一个选项）进入结算或下一级
@@ -104,6 +104,36 @@ with sync_playwright() as p:
     check("verbs has went", "went" in page.inner_text("main"))
     nav(page, "toolbox")
 
+    # 6b. 时态转换器：五类各 2 题，首题可答、显示提示、能进入下一题
+    page.locator("[data-toolbox='tense']").first.click()
+    page.wait_for_timeout(400)
+    check("tense trainer starts", page.locator("[data-tense-answer]").count() == 4,
+          f"options={page.locator('[data-tense-answer]').count()}")
+    check("tense shows a blank sentence", "___" in page.locator(".question-label").inner_text())
+    check("tense shows category chip", page.locator(".tense-chip").count() == 1)
+    page.locator("[data-tense-answer]").first.click()
+    page.wait_for_timeout(250)
+    check("tense feedback appears", page.locator(".tense-feedback").count() == 1)
+    check("tense feedback has hint", len(page.locator(".tense-feedback span").inner_text()) > 5)
+    page.locator("#tense-next").click()
+    page.wait_for_timeout(250)
+    check("tense advances to question 2", "第 2/10 题" in page.inner_text("main"),
+          page.inner_text("main")[:100].replace("\n", " | "))
+    nav(page, "toolbox")
+
+    # 6c. 时间表达表：五组表格、朗读按钮与读数提示
+    page.locator("[data-toolbox='time']").first.click()
+    page.wait_for_timeout(400)
+    time_tables = page.locator(".toolbox-table").count()
+    check("time tables", time_tables >= 5, f"tables={time_tables}")
+    time_text = page.inner_text("main")
+    for token in ["one o'clock", "Monday", "January", "a quarter past one"]:
+        check(f"time has {token}", token in time_text)
+    speak_buttons = page.locator(".time-speak").count()
+    check("time speak buttons", speak_buttons >= 30, f"buttons={speak_buttons}")
+    check("time has tips", "时间小窍门" in time_text)
+    nav(page, "toolbox")
+
     # 7. 常用口语短句
     page.locator("[data-toolbox='phrases']").first.click()
     page.wait_for_timeout(400)
@@ -121,6 +151,109 @@ with sync_playwright() as p:
     text = page.inner_text("main")
     check("slang dict shows piece of cake", "piece of cake" in text)
     check("slang dict shows chinese meaning", "很容易" in text)
+
+    # 8b. 错题闪卡：注入两条到期错题，验证翻面与推进
+    page.evaluate(
+        """(key) => {
+          const now = Date.now();
+          localStorage.setItem(key, JSON.stringify({
+            level: 3, bestLevel: 3, totalCorrect: 30, totalWrong: 10,
+            unlocked: [], inventory: {hint:0, shield:0, double:0, heal:0, translate:0},
+            readArticles: [], runs: [],
+            review: [
+              {id:'ca01', stage:0, wrongCount:1, correctCount:0, lastWrongAt:now, dueAt:now-1000},
+              {id:'ca02', stage:0, wrongCount:1, correctCount:0, lastWrongAt:now, dueAt:now-1000}
+            ],
+            daily: {}, achievements: [], dailyTasks: {}, vocabDone: false
+          }));
+        }""",
+        PROGRESS_KEY,
+    )
+    page.reload(wait_until="domcontentloaded")
+    page.wait_for_selector(".home-screen", timeout=20000)
+    nav(page, "toolbox")
+    page.locator("[data-toolbox='flashcards']").first.click()
+    page.wait_for_timeout(400)
+    check("flashcards show due card", page.locator("#flashcard-flip").count() == 1)
+    check("flashcards show prompt", "NOT" in page.locator(".question-label").inner_text())
+    page.locator("#flashcard-flip").click()
+    page.wait_for_timeout(250)
+    check("flashcards flip reveals answer", page.locator("#flashcard-ok").count() == 1)
+    check("flashcards flip shows hint", len(page.locator(".flashcard .muted").all_inner_texts()) >= 1)
+    page.locator("#flashcard-ok").click()
+    page.wait_for_timeout(250)
+    check("flashcards advance to card 2", "第 2/2 张" in page.inner_text("main"),
+          page.inner_text("main")[:100].replace("\n", " | "))
+    nav(page, "toolbox")
+
+    # 8c. 情景对话：六个场景、对方台词与跟读按钮
+    page.locator("[data-toolbox='dialogue']").first.click()
+    page.wait_for_timeout(400)
+    check("dialogue renders scene", page.locator(".dialogue-card").count() == 1)
+    check("dialogue has two roles", page.locator(".dialogue-line").count() == 2)
+    check("dialogue has speak buttons", page.locator(".dialogue-card .time-speak").count() >= 2)
+    check("dialogue shows scene title", "文具店购物" in page.inner_text("main"))
+    nav(page, "toolbox")
+
+    # 8d. 单位换算器：切到长度，1 米 = 100 厘米
+    page.locator("[data-toolbox='converter']").first.click()
+    page.wait_for_timeout(400)
+    check("converter renders", page.locator(".converter-card").count() == 1)
+    default_result = page.locator("#conv-result").inner_text()
+    check("converter default length result", "=" in default_result and "米" in default_result,
+          default_result)
+    # 显式选 米 → 厘米，验证倍率换算准确
+    page.locator("#conv-from").select_option("m")
+    page.locator("#conv-to").select_option("cm")
+    page.wait_for_timeout(200)
+    check("converter m to cm", "100 厘米" in page.locator("#conv-result").inner_text(),
+          page.locator("#conv-result").inner_text())
+    # 温度：100 摄氏度 = 212 华氏度（仿射公式）
+    page.locator("#conv-group").select_option("5")
+    page.wait_for_timeout(250)
+    page.locator("#conv-from").select_option("c")
+    page.locator("#conv-to").select_option("f")
+    page.locator("#conv-value").fill("100")
+    page.wait_for_timeout(200)
+    check("converter temp c to f", "212 华氏度" in page.locator("#conv-result").inner_text(),
+          page.locator("#conv-result").inner_text())
+    page.locator("#conv-group").select_option("1")  # 重量
+    page.wait_for_timeout(300)
+    check("converter switch weight group", "千克" in page.locator("#conv-from").inner_text() or "克" in page.inner_text("main"))
+    nav(page, "toolbox")
+
+    # 8e. 主题词图鉴：主题页签、词条与异类标记
+    page.locator("[data-toolbox='themes']").first.click()
+    page.wait_for_timeout(400)
+    check("themes renders tabs", page.locator(".theme-tab").count() >= 10,
+          f"tabs={page.locator('.theme-tab').count()}")
+    check("themes renders words", page.locator(".theme-word").count() >= 5)
+    check("themes marks odd word", page.locator(".theme-word.odd").count() >= 1)
+    page.locator(".theme-tab").nth(1).click()
+    page.wait_for_timeout(250)
+    check("themes switch tab", "·" in page.locator(".card h2").first.inner_text())
+    nav(page, "toolbox")
+
+    # 8f. 词缀卡：12 张卡，点击翻出例词
+    page.locator("[data-toolbox='affixes']").first.click()
+    page.wait_for_timeout(400)
+    check("affix cards count", page.locator(".affix-card").count() == 12,
+          f"cards={page.locator('.affix-card').count()}")
+    check("affix shows un- prefix", "un-" in page.inner_text("main"))
+    page.locator(".affix-card").first.click()
+    page.wait_for_timeout(200)
+    check("affix flip shows examples", page.locator(".affix-examples").first.is_visible())
+    nav(page, "toolbox")
+
+    # 8g. 学习里程碑：从进度派生，显示完成数
+    page.locator("[data-toolbox='milestones']").first.click()
+    page.wait_for_timeout(400)
+    check("milestones render", page.locator(".milestone").count() == 10,
+          f"cards={page.locator('.milestone').count()}")
+    check("milestones show unlocked count", "已解锁" in page.inner_text("main"))
+    check("milestones reflect progress", "30/100" in page.inner_text("main"),
+          page.inner_text("main")[:160].replace("\n", " | "))
+    nav(page, "toolbox")
 
     # 9. 俚语题能出现在战斗中（第 21-22 关 = slang 阶段）
     page.evaluate(

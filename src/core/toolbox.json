@@ -91,6 +91,83 @@
     "价格：$4.50 读 four dollars (and) fifty cents。",
     "电话号码一位一位读，007 读 double-oh seven 或 zero zero seven。"
   ],
+  "timeGroups": [
+    {
+      "group": "钟点",
+      "rows": [
+        ["1:00", "一点整", "one o'clock"],
+        ["1:05", "一点零五", "one oh-five"],
+        ["1:15", "一点十五", "one fifteen / a quarter past one"],
+        ["1:30", "一点半", "one thirty / half past one"],
+        ["1:45", "一点四十五", "one forty-five / a quarter to two"],
+        ["7:20", "七点二十", "seven twenty"],
+        ["12:00", "中午十二点", "twelve o'clock / noon"],
+        ["0:00", "午夜十二点", "twelve o'clock / midnight"]
+      ]
+    },
+    {
+      "group": "星期",
+      "rows": [
+        ["Monday", "星期一", "on Monday 在星期一"],
+        ["Tuesday", "星期二", "on Tuesday 在星期二"],
+        ["Wednesday", "星期三", "Wednesday 中间的 d 不发音"],
+        ["Thursday", "星期四", "on Thursday 在星期四"],
+        ["Friday", "星期五", "on Friday 在星期五"],
+        ["Saturday", "星期六", "on Saturday 在星期六"],
+        ["Sunday", "星期日", "on Sunday 在星期日"],
+        ["weekend", "周末", "at the weekend 在周末"]
+      ]
+    },
+    {
+      "group": "月份",
+      "rows": [
+        ["January", "一月", "in January 在一月"],
+        ["February", "二月", "in February 在二月"],
+        ["March", "三月", "in March 在三月"],
+        ["April", "四月", "in April 在四月"],
+        ["May", "五月", "in May 在五月"],
+        ["June", "六月", "in June 在六月"],
+        ["July", "七月", "in July 在七月"],
+        ["August", "八月", "in August 在八月"],
+        ["September", "九月", "in September 在九月"],
+        ["October", "十月", "in October 在十月"],
+        ["November", "十一月", "in November 在十一月"],
+        ["December", "十二月", "in December 在十二月"]
+      ]
+    },
+    {
+      "group": "季节",
+      "rows": [
+        ["spring", "春天", "in spring 在春天"],
+        ["summer", "夏天", "in summer 在夏天"],
+        ["autumn / fall", "秋天", "in autumn / in fall 在秋天"],
+        ["winter", "冬天", "in winter 在冬天"]
+      ]
+    },
+    {
+      "group": "日期",
+      "rows": [
+        ["1st", "第一", "first"],
+        ["2nd", "第二", "second"],
+        ["3rd", "第三", "third"],
+        ["4th", "第四", "fourth"],
+        ["12th", "第十二", "twelfth"],
+        ["20th", "第二十", "twentieth"],
+        ["May 1st", "五月一日", "May the first"],
+        ["September 10th", "九月十日", "September the tenth"],
+        ["2026-12-19", "2026年12月19日", "December nineteenth, twenty twenty-six"]
+      ]
+    }
+  ],
+  "timeTips": [
+    "钟点先说小时再说分钟：7:20 = seven twenty。",
+    "整点用 o'clock：8:00 = eight o'clock。",
+    "15 分钟叫 a quarter，30 分钟叫 half；past 表示「过」，to 表示「差」。",
+    "星期前用 on：on Friday；月份和季节前用 in：in May、in summer。",
+    "日期里的 1st / 2nd / 3rd 读 first / second / third，12th 读 twelfth。",
+    "年份两位两位读：2026 = twenty twenty-six。",
+    "美式 9/10 是九月十日；英式 10/9 才是 10 September，不要看反。"
+  ],
   "verbs": [
     ["be", "was / were", "been", "是"], ["do", "did", "done", "做"], ["go", "went", "gone", "去"],
     ["come", "came", "come", "来"], ["see", "saw", "seen", "看见"], ["take", "took", "taken", "拿"],
@@ -126,5 +203,169 @@
     ["No big deal.", "没什么大不了的", "轻描淡写"],
     ["I messed up.", "我搞砸了", "mess up = 弄糟"],
     ["Keep me posted.", "有进展随时告诉我", "post = 更新消息"]
-  ]
+  ],
+  "dialogues": [
+    {
+      "id": "shopping",
+      "title": "文具店购物",
+      "icon": "shop",
+      "a": "店员",
+      "b": "小勇士",
+      "lines": [
+        ["Can I help you?", "I'd like a pencil, please.", "我想要一支铅笔。"],
+        ["Here you are. Anything else?", "No, thanks. How much is it?", "不用了，谢谢。多少钱？"],
+        ["It's two dollars.", "Here is the money.", "给你钱。"],
+        ["Thank you. See you!", "See you later!", "回头见！"]
+      ]
+    },
+    {
+      "id": "directions",
+      "title": "问路",
+      "icon": "magnifier",
+      "a": "路人",
+      "b": "小勇士",
+      "lines": [
+        ["Excuse me?", "Yes, can you tell me the way to the park?", "是的，你能告诉我去公园的路吗？"],
+        ["Go straight and turn left.", "Turn left at the corner?", "在拐角处左转吗？"],
+        ["Yes, it's next to the school.", "Thank you very much!", "非常感谢！"],
+        ["You're welcome.", "Have a nice day!", "祝你有美好的一天！"]
+      ]
+    },
+    {
+      "id": "classroom",
+      "title": "课堂问答",
+      "icon": "book",
+      "a": "老师",
+      "b": "小勇士",
+      "lines": [
+        ["Good morning, class!", "Good morning, teacher!", "早上好，老师！"],
+        ["What did you do yesterday?", "I played football with my friends.", "我和朋友们踢了足球。"],
+        ["Very good! How was the weather?", "It was sunny and warm.", "天气晴朗又温暖。"],
+        ["Well done. Please sit down.", "Thank you, teacher.", "谢谢老师。"]
+      ]
+    },
+    {
+      "id": "doctor",
+      "title": "看医生",
+      "icon": "shield",
+      "a": "医生",
+      "b": "小勇士",
+      "lines": [
+        ["What's wrong with you?", "I have a headache.", "我头疼。"],
+        ["How long have you felt like this?", "Since yesterday morning.", "从昨天早上开始。"],
+        ["Let me check. Take it easy.", "OK, thank you, doctor.", "好的，谢谢医生。"],
+        ["Remember to drink more water.", "I will. Goodbye!", "我会的。再见！"]
+      ]
+    },
+    {
+      "id": "restaurant",
+      "title": "餐厅点餐",
+      "icon": "potion",
+      "a": "服务员",
+      "b": "小勇士",
+      "lines": [
+        ["Welcome! Here is the menu.", "Thank you. I'd like some rice.", "谢谢。我想要一些米饭。"],
+        ["Would you like a drink?", "Yes, a glass of milk, please.", "好的，请来一杯牛奶。"],
+        ["Anything for dessert?", "No, I'm full. Thanks.", "不要了，我饱了。谢谢。"],
+        ["Your food is ready. Enjoy!", "It looks delicious!", "看起来很好吃！"]
+      ]
+    },
+    {
+      "id": "phone",
+      "title": "打电话",
+      "icon": "bubble",
+      "a": "朋友",
+      "b": "小勇士",
+      "lines": [
+        ["Hello, who's that?", "Hi, this is Tom. Is Anna there?", "嗨，我是汤姆。安娜在吗？"],
+        ["Yes, hold on a moment.", "Sure, I'll wait.", "好的，我等一下。"],
+        ["Anna, your friend is on the phone.", "Thanks. Put me through, please.", "谢谢。请帮我转接。"],
+        ["Hello, this is Anna speaking.", "Hi Anna, let's play tomorrow!", "嗨安娜，我们明天一起玩吧！"]
+      ]
+    }
+  ],
+  "conversions": [
+    {
+      "group": "长度",
+      "base": "米",
+      "units": [
+        ["mm", "毫米", 0.001], ["cm", "厘米", 0.01], ["m", "米", 1], ["km", "千米", 1000],
+        ["in", "英寸", 0.0254], ["ft", "英尺", 0.3048], ["yd", "码", 0.9144], ["mi", "英里", 1609.344]
+      ]
+    },
+    {
+      "group": "重量",
+      "base": "千克",
+      "units": [
+        ["g", "克", 0.001], ["kg", "千克", 1], ["t", "吨", 1000],
+        ["oz", "盎司", 0.02835], ["lb", "磅", 0.4536]
+      ]
+    },
+    {
+      "group": "容积",
+      "base": "升",
+      "units": [
+        ["ml", "毫升", 0.001], ["l", "升", 1], ["tsp", "茶匙", 0.005],
+        ["tbsp", "汤匙", 0.015], ["cup", "杯", 0.24], ["pt", "品脱", 0.473],
+        ["qt", "夸脱", 0.946], ["gal", "加仑", 3.79]
+      ]
+    },
+    {
+      "group": "面积",
+      "base": "平方米",
+      "units": [
+        ["sqm", "平方米", 1], ["sqkm", "平方千米", 1000000],
+        ["sqft", "平方英尺", 0.0929], ["acre", "英亩", 4047]
+      ]
+    },
+    {
+      "group": "速度",
+      "base": "米/秒",
+      "units": [
+        ["mps", "米/秒", 1], ["kmh", "千米/时", 0.2778],
+        ["mph", "英里/时", 0.447], ["knot", "节", 0.5144]
+      ]
+    },
+    {
+      "group": "温度",
+      "base": "摄氏度",
+      "special": "temperature",
+      "units": [["c", "摄氏度", 1], ["f", "华氏度", 1]]
+    }
+  ],
+  "affixes": [
+    { "affix": "un-", "type": "前缀", "meaning": "不、相反", "examples": [["unhappy", "不开心"], ["unfair", "不公平"], ["undo", "撤销"]] },
+    { "affix": "re-", "type": "前缀", "meaning": "再、重新", "examples": [["reread", "重读"], ["return", "返回"], ["rebuild", "重建"]] },
+    { "affix": "pre-", "type": "前缀", "meaning": "在…之前", "examples": [["preview", "预览"], ["prepare", "准备"], ["predict", "预测"]] },
+    { "affix": "dis-", "type": "前缀", "meaning": "不、去掉", "examples": [["dislike", "不喜欢"], ["discover", "发现"], ["disappear", "消失"]] },
+    { "affix": "-er", "type": "后缀", "meaning": "做…的人", "examples": [["teacher", "老师"], ["player", "运动员"], ["writer", "作家"]] },
+    { "affix": "-or", "type": "后缀", "meaning": "做…的人", "examples": [["actor", "演员"], ["doctor", "医生"], ["inventor", "发明家"]] },
+    { "affix": "-ful", "type": "后缀", "meaning": "充满…的", "examples": [["careful", "小心的"], ["helpful", "有帮助的"], ["beautiful", "美丽的"]] },
+    { "affix": "-less", "type": "后缀", "meaning": "没有…的", "examples": [["careless", "粗心的"], ["homeless", "无家可归的"], ["useless", "没用的"]] },
+    { "affix": "-ly", "type": "后缀", "meaning": "以…方式", "examples": [["quickly", "快速地"], ["slowly", "慢慢地"], ["carefully", "小心地"]] },
+    { "affix": "-ness", "type": "后缀", "meaning": "性质、状态", "examples": [["kindness", "善良"], ["happiness", "快乐"], ["weakness", "虚弱"]] },
+    { "affix": "-able", "type": "后缀", "meaning": "能够…的", "examples": [["readable", "易读的"], ["comfortable", "舒适的"], ["breakable", "易碎的"]] },
+    { "affix": "-tion", "type": "后缀", "meaning": "动作、结果", "examples": [["action", "行动"], ["question", "问题"], ["education", "教育"]] }
+  ],
+  "themeGlossary": {
+    "apple": "苹果", "banana": "香蕉", "orange": "橙子", "chair": "椅子", "cat": "猫", "dog": "狗",
+    "fish": "鱼", "green": "绿色", "red": "红色", "blue": "蓝色", "table": "桌子", "hand": "手",
+    "head": "头", "nose": "鼻子", "shoe": "鞋", "three": "三", "seven": "七", "ten": "十",
+    "bread": "面包", "pencil": "铅笔", "rice": "米饭", "soup": "汤", "snow": "雪", "wind": "风",
+    "window": "窗户", "rain": "雨", "father": "爸爸", "mother": "妈妈", "sister": "姐妹",
+    "teacher": "老师", "book": "书", "pen": "钢笔", "desk": "书桌", "swim": "游泳", "run": "跑",
+    "jump": "跳", "bus": "公共汽车", "train": "火车", "river": "河流", "car": "汽车",
+    "coat": "外套", "hat": "帽子", "shoes": "鞋", "garden": "花园", "kitchen": "厨房",
+    "bedroom": "卧室", "classroom": "教室", "winter": "冬天", "Monday": "星期一",
+    "spring": "春天", "summer": "夏天", "piano": "钢琴", "sing": "唱歌", "song": "歌曲",
+    "elephant": "大象", "circle": "圆形", "square": "正方形", "triangle": "三角形",
+    "football": "足球", "sad": "伤心", "angry": "生气", "happy": "开心", "milk": "牛奶",
+    "water": "水", "juice": "果汁", "pine": "松树", "oak": "橡树", "palm": "棕榈",
+    "owl": "猫头鹰", "snake": "蛇", "eagle": "鹰", "duck": "鸭子", "saw": "锯子",
+    "drill": "钻头", "hammer": "锤子", "school": "学校", "park": "公园", "shop": "商店",
+    "whale": "鲸鱼", "shark": "鲨鱼", "dolphin": "海豚", "moon": "月亮", "egg": "鸡蛋",
+    "hungry": "饿", "thirsty": "渴", "chair ": "椅子", "tired": "累", "round": "圆的",
+    "slow": "慢的", "Friday": "星期五", "Sunday": "星期日", "Summer": "夏天",
+    "clothes": "衣服", "toys": "玩具", "vegetables": "蔬菜", "bird": "鸟", "insect": "昆虫"
+  }
 }
