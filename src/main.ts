@@ -8,7 +8,7 @@ import { monthCalendar, reportSummary, trendDays, weakTypes } from './core/repor
 import { drawReportCard } from './shareCard';
 import {
   getMonster, getRole, getRolesWithUnlock, getStage, getItem, ITEMS,
-  cssColor, type Role, type Monster
+  MONSTERS, cssColor, type Role, type Monster
 } from './core/data';
 import { icon, ITEM_ICON, type IconName } from './icons';
 import { addPlaytime, getPlaytimeStatus } from './core/playtime';
@@ -34,7 +34,7 @@ import {
 } from './core/review';
 import { BattleScene, preloadModel, onModelProgress, offModelProgress, isWebGLAvailable } from './scene/battle-scene-bridge';
 import { BattleScene2D } from './scene/battle-scene-2d';
-import { heroImageName, preloadCharacterImage } from './scene/character-images';
+import { heroImageName, monsterImageName, preloadCharacterImage } from './scene/character-images';
 
 type RenderMode = '3d' | '2.5d';
 
@@ -160,6 +160,9 @@ function cleanupBattle(): void {
   scene?.dispose();
   scene = null;
   battle = null;
+  // 离开战斗页停止题目音频并恢复背景音量，避免听力音频残留、BGM 一直静音
+  audio.stopQuestion();
+  audio.setBattle(false);
   // 离开战斗页一并解除遮罩与滚动锁定，否则首页会滑不动
   document.body.classList.remove('modal-open');
 }
@@ -209,6 +212,44 @@ function shell(content: string, active: TabKey = 'home'): string {
     </div>`;
 }
 
+/**
+ * 首页对峙展示区：左侧勇士团队、右侧怪兽团队，双方各自前后堆叠。
+ * 每张立绘加白色弧光（仅首页 CSS 类 .showdown-figure），不改原角色贴图。
+ * 当前使用的角色与本关怪兽居中最大，邻近角色/怪兽作为队友在两侧稍小堆叠。
+ * 背景是蜡笔宇宙（/backgrounds/showdown-space.svg），不加 VS 圆牌，双方直接在星空中对峙。
+ */
+function renderHeroShowdown(role: Role): string {
+  const monster = getMonster(progress.level);
+  // 勇士队友：优先取已解锁、离当前角色较近的角色，排除当前角色本身
+  const allies = getRolesWithUnlock(progress.bestLevel)
+    .filter((r) => r.unlocked && r.id !== role.id)
+    .sort((a, b) => Math.abs(a.unlockLevel - role.unlockLevel) - Math.abs(b.unlockLevel - role.unlockLevel))
+    .slice(0, 2);
+  // 怪兽队友：按索引取当前怪兽前后各一只，循环边界
+  const mIdx = MONSTERS.findIndex((m) => m.id === monster.id);
+  const mobs = [
+    MONSTERS[(mIdx - 1 + MONSTERS.length) % MONSTERS.length],
+    MONSTERS[(mIdx + 1) % MONSTERS.length]
+  ];
+
+  const figure = (src: string, alt: string, cls: string) =>
+    `<img class="showdown-figure ${cls}" src="${src}" alt="${escapeHtml(alt)}" loading="lazy" />`;
+
+  return `
+    <div class="hero-visual showdown" style="--hero-color:${cssColor(role.color)};--hero-accent:${cssColor(role.accent)}">
+      <div class="showdown-side showdown-heroes">
+        ${allies[0] ? figure(heroImageName(allies[0]), allies[0].name, 'flank left') : ''}
+        ${figure(heroImageName(role), role.name, 'lead')}
+        ${allies[1] ? figure(heroImageName(allies[1]), allies[1].name, 'flank right') : ''}
+      </div>
+      <div class="showdown-side showdown-monsters">
+        ${figure(monsterImageName(mobs[0]), mobs[0].name, 'flank left')}
+        ${figure(monsterImageName(monster), monster.name, 'lead')}
+        ${figure(monsterImageName(mobs[1]), mobs[1].name, 'flank right')}
+      </div>
+    </div>`;
+}
+
 function renderHome(): void {
   const status = getPlaytimeStatus();
   const role = getRole(user.role);
@@ -235,9 +276,7 @@ function renderHome(): void {
             <button class="btn" data-nav="reading">${icon('book', 20, 'btn-ic')}阅读解锁道具</button>
           </div>
         </div>
-        <div class="hero-visual" style="--hero-color:${cssColor(role.color)};--hero-accent:${cssColor(role.accent)}">
-          <img class="hero-figure" src="${heroImageName(role)}" alt="${escapeHtml(role.name)}" width="200" height="200" />
-        </div>
+        ${renderHeroShowdown(role)}
       </section>
       <section class="card info-card">
         <div>
@@ -1695,6 +1734,7 @@ function renderBattle(): void {
     return;
   }
   cleanupBattle();
+  audio.setBattle(true);
   const stage = getStage(progress.level);
   const monster = getMonster(progress.level);
   app.innerHTML = shell(`

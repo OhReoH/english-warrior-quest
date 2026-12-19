@@ -190,35 +190,38 @@ h1 .h-ic, h2 .h-ic { vertical-align: -5px; }
 .tabbar-item::before {
   content: '';
   position: absolute;
-  left: 50%; top: 50%;
-  width: 40px; height: 40px;
+  left: 50%; top: calc(50% - 8px);
+  width: 56px; height: 56px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: transparent;
 }
 /* 激活底色用暖米黄，配手绘图标的蜡笔色，不再用冷蓝 */
 .tabbar-item.active::before { background: #f6f1e2; }
-.tabbar-icon { position: relative; display: flex; align-items: center; justify-content: center; line-height: 1; }
-/* 未激活：蜡笔色块退成浅灰底、只留铅笔墨线；激活：整套换成橄榄墨线 + 蜡笔色 */
+/* 图标整体上移，让上沿突出菜单栏顶边；尺寸贴近栏高 */
+.tabbar-icon {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+  transform: translateY(-8px);
+}
+/* 未激活：明亮蜡笔色（五个图标都有饱和度），激活：墨线加深 + 放大作状态区分 */
 .tabbar-icon .ic {
-  --hand-ink: #8f9aa8;
-  --hand-ink-soft: #b1bbc6;
-  --ic-ochre: #ece4d8; --ic-mustard: #efe9da; --ic-mint: #dfe8e4; --ic-cream: #f5f3ec;
-  --ic-hatch-ochre: #cfd6de; --ic-hatch-mint: #ccd8d3;
-  opacity: 0.78;
+  width: 52px; height: 52px;
+  --hand-ink: #6b5638;
+  --hand-ink-soft: #9b8a68;
+  --ic-ochre: #f2a154; --ic-mustard: #fbd066; --ic-mint: #6fd7b0; --ic-cream: #fff6e2;
+  --ic-hatch-ochre: #c97b34; --ic-hatch-mint: #45ab87;
+  opacity: 0.95;
   transition: transform 0.15s ease, opacity 0.15s ease;
 }
 .tabbar-item.active .tabbar-icon .ic {
-  --hand-ink: #4f4c2e;
-  --hand-ink-soft: #8b8869;
-  --ic-ochre: #d79a55;
-  --ic-mustard: #f2cf83;
-  --ic-mint: #8ad4bc;
-  --ic-cream: #fdf8e9;
-  --ic-hatch-ochre: #b0763c;
-  --ic-hatch-mint: #5fae95;
+  --hand-ink: #3f3520;
+  --hand-ink-soft: #73684a;
+  --ic-ochre: #e88b34; --ic-mustard: #f5c43e; --ic-mint: #4fc99a; --ic-cream: #fff0c9;
+  --ic-hatch-ochre: #a85b1c; --ic-hatch-mint: #2f9a71;
   opacity: 1;
-  transform: scale(1.14);
+  transform: scale(1.12);
 }
 
 .card {
@@ -286,6 +289,66 @@ p { margin: 0 0 10px; line-height: 1.65; }
   filter: drop-shadow(0 6px 10px rgba(40, 70, 120, 0.18));
 }
 
+/* ===== 首页对峙展示区：勇士团队 vs 怪兽团队（蜡笔宇宙背景） =====
+   白色弧光只作用于本展示区的 .showdown-figure，不改任何原角色贴图。
+   背景由 tools/gen_showdown_bg.py 生成，不加 VS 圆牌。 */
+.hero-visual.showdown {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 8px 12px 6px;
+  box-sizing: border-box;
+  background: url('/backgrounds/showdown-space.svg') center center / cover no-repeat,
+    radial-gradient(circle at 50% 82%, #e3f0ff 0%, #d4e6fb 100%);
+}
+.showdown-side {
+  position: relative;
+  flex: 1 1 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.showdown-figure {
+  position: absolute;
+  bottom: 0;
+  height: 176px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  /* 白色弧光：白色描边 + 深色衬底，让角色在深色宇宙背景上也能分开 */
+  filter:
+    drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)
+    drop-shadow(0 0 5px #fff) drop-shadow(0 0 7px rgba(255, 255, 255, 0.92))
+    drop-shadow(0 0 10px rgba(28, 24, 74, 0.65))
+    drop-shadow(0 5px 8px rgba(12, 10, 40, 0.35));
+}
+.showdown-figure.lead {
+  height: 184px;
+  z-index: 3;
+  filter:
+    drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #fff)
+    drop-shadow(0 0 6px #fff) drop-shadow(0 0 9px rgba(255, 255, 255, 0.95))
+    drop-shadow(0 0 13px rgba(28, 24, 74, 0.7))
+    drop-shadow(0 6px 10px rgba(12, 10, 40, 0.4));
+}
+.showdown-figure.flank {
+  height: 132px;
+  z-index: 1;
+  opacity: 0.92;
+  filter:
+    drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #fff)
+    drop-shadow(0 0 6px rgba(255, 255, 255, 0.9))
+    drop-shadow(0 0 9px rgba(28, 24, 74, 0.6))
+    drop-shadow(0 4px 7px rgba(12, 10, 40, 0.3));
+}
+/* 勇士队朝右、怪兽队朝左：靠镜像让双方对视 */
+.showdown-heroes .showdown-figure.flank.left { left: 2%; transform: scaleX(-1) rotate(-4deg); }
+.showdown-heroes .showdown-figure.flank.right { right: 20%; transform: scaleX(-1) rotate(5deg); }
+.showdown-heroes .showdown-figure.lead { left: 18%; transform: scaleX(-1); }
+.showdown-monsters .showdown-figure.flank.left { left: 20%; transform: rotate(-5deg); }
+.showdown-monsters .showdown-figure.flank.right { right: 2%; transform: rotate(4deg); }
+.showdown-monsters .showdown-figure.lead { right: 12%; }
 .info-card, .setting-row {
   display: flex; align-items: center; justify-content: space-between; gap: 18px;
 }
@@ -671,6 +734,9 @@ p { margin: 0 0 10px; line-height: 1.65; }
   .weak-name, .growth-row > span:first-child { min-width: 64px; }
   .hero-card { grid-template-columns: 1fr; gap: 14px; }
   .hero-visual { height: 150px; }
+  .showdown-figure { height: 118px; }
+  .showdown-figure.lead { height: 132px; }
+  .showdown-figure.flank { height: 88px; }
   .stats { gap: 18px; }
   .profile-card { grid-template-columns: 56px minmax(0, 1fr); gap: 12px; }
   .profile-avatar { width: 56px; height: 56px; }
@@ -702,7 +768,9 @@ p { margin: 0 0 10px; line-height: 1.65; }
   .app-shell { padding: 0 12px 60px; }
   .tabbar { height: 44px; }
   .tabbar-item { min-height: 44px; }
-  .tabbar-icon { font-size: calc(1.25 * var(--fs-base)); }
+  .tabbar-icon { transform: translateY(-6px); }
+  .tabbar-icon .ic { width: 40px; height: 40px; }
+  .tabbar-item::before { top: calc(50% - 6px); width: 44px; height: 44px; }
   .toast { bottom: 60px; }
   .topbar { padding: 6px 0; }
   .brand { font-size: calc(1.0625 * var(--fs-base)); }

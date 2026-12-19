@@ -1,6 +1,21 @@
 const BGM_VOLUME = 0.35;
-const DUCK_VOLUME = 0.08;
+/** 闯关时的背景音量（约为首页的 1/3，不喧宾夺主） */
+const BGM_BATTLE_VOLUME = 0.12;
+/** 题目/选项音频播放期间背景音增益：0 = 完全关闭 */
+const BGM_VOICE_VOLUME = 0;
 const SFX_VOLUME = 0.5;
+
+/**
+ * BGM 音量状态：
+ * - 首页/其它页：BGM_VOLUME
+ * - 战斗页：BGM_BATTLE_VOLUME（自动降低）
+ * - 题目或选项音频播放中：BGM_VOICE_VOLUME（关闭）
+ * 用户总开关关闭时直接 pause()。
+ *
+ * iOS Safari 中 HTMLMediaElement.volume 是只读属性，设 0 不会静音，
+ * 因此分级音量统一通过 Web Audio 的 GainNode 控制。
+ */
+type BgmLevel = 'normal' | 'battle' | 'voice';
 
 /** WebAudio 程序化音效：不依赖任何音频素材，振荡器现场合成。 */
 interface SfxTone {
@@ -22,6 +37,10 @@ export class GameAudio {
   private enabled = true;
   private unlocked = false;
   private ctx: AudioContext | null = null;
+  /** BGM 经此增益节点输出；建立失败时为 null，降级到 volume 属性 */
+  private bgmGain: GainNode | null = null;
+  /** 是否正在战斗页（含阅读挑战），决定基础音量档 */
+  private inBattle = false;
 
   constructor() {
     this.bgm.loop = true;
@@ -32,6 +51,8 @@ export class GameAudio {
   unlock(): void {
     if (this.unlocked) return;
     this.unlocked = true;
+    // 必须在用户手势内建立音频图，否则 iOS 上 AudioContext 处于 suspended
+    this.connectBgm();
     if (this.enabled) void this.bgm.play().catch(() => undefined);
   }
 
@@ -50,14 +71,57 @@ export class GameAudio {
     return this.ctx;
   }
 
+  /**
+   * 把 BGM 接到 Web Audio 的增益节点，使音量在 iOS 上也可控。
+   * 一个 HTMLMediaElement 只能 createMediaElementSource 一次，故加保护。
+   */
+  private connectBgm(): void {
+    if (this.bgmGain) return;
+    const ctx = this.audioContext();
+    if (!ctx) return;
+    try {
+      const source = ctx.createMediaElementSource(this.bgm);
+      const gain = ctx.createGain();
+      gain.gain.value = this.enabled ? BGM_VOLUME : 0;
+      source.connect(gain).connect(ctx.destination);
+      this.bgmGain = gain;
+    } catch {
+      // 某些环境不支持 MediaElementSource：降级到 volume 属性（桌面可用）
+      this.bgmGain = null;
+    }
+  }
+
+  /** 应用当前 BGM 音量：优先走 GainNode，降级时用 volume。 */
+  private applyBgmLevel(level: BgmLevel): void {
+    const target = level === 'voice' ? BGM_VOICE_VOLUME
+      : level === 'battle' ? BGM_BATTLE_VOLUME
+      : BGM_VOLUME;
+    if (this.bgmGain && this.ctx) {
+      this.bgmGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.02);
+    } else {
+      this.bgm.volume = target;
+    }
+  }
+
+  /** 当前应有的 BGM 档位：语音播放中优先，其次战斗档。 */
+  private currentLevel(): BgmLevel {
+    if (this.question) return 'voice';
+    return this.inBattle ? 'battle' : 'normal';
+  }
+
+  /** 进入/离开战斗页：自动降低或恢复背景音量。 */
+  setBattle(active: boolean): void {
+    if (this.inBattle === active) return;
+    this.inBattle = active;
+    if (this.enabled) this.applyBgmLevel(this.currentLevel());
+  }
+
   /** 合成一组音：每个 SfxTone 起一个振荡器 + 指数衰减包络。 */
   private tones(list: SfxTone[]): void {
     if (!this.enabled) return;
     const ctx = this.audioContext();
     if (!ctx) return;
     const t0 = ctx.currentTime;
-    // 音效期间压低 BGM，播完自动恢复
-    this.bgm.volume = DUCK_VOLUME;
     let longest = 0;
     for (const tone of list) {
       const at = t0 + (tone.at ?? 0);
@@ -76,7 +140,7 @@ export class GameAudio {
       osc.start(at);
       osc.stop(at + dur + 0.05);
     }
-    window.setTimeout(() => this.endDuck(), longest * 1000);
+    void longest;
   }
 
   /** 答对：上行双音「叮-咚」 */
@@ -125,21 +189,34 @@ export class GameAudio {
 
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
-    this.bgm.volume = enabled ? BGM_VOLUME : 0;
-    if (!enabled) this.stopQuestion();
-    else if (this.unlocked) void this.bgm.play().catch(() => undefined);
+    if (!enabled) {
+      // iOS Safari 中 HTMLMediaElement.volume 是只读的，设 0 不会静音，
+      // 必须真正 pause() 才能关闭背景音（安卓/桌面亦通用）。
+      this.bgm.pause();
+      this.stopQuestion();
+      if (this.bgmGain && this.ctx) this.bgmGain.gain.value = 0;
+    } else {
+      this.applyBgmLevel(this.currentLevel());
+      if (this.unlocked) void this.bgm.play().catch(() => undefined);
+    }
   }
 
+  /** 题目/选项音频播放：期间背景音增益归零，播完按当前档位恢复。 */
   playQuestion(src: string): void {
     if (!this.enabled || !src) return;
     this.stopQuestion();
     const audio = new Audio(src);
     this.question = audio;
-    audio.onended = () => this.endDuck();
-    audio.onerror = () => this.endDuck();
-    void audio.play()
-      .then(() => { this.bgm.volume = DUCK_VOLUME; })
-      .catch(() => this.endDuck());
+    const finish = () => {
+      if (this.question === audio) this.question = null;
+      if (this.enabled) this.applyBgmLevel(this.currentLevel());
+    };
+    audio.onended = finish;
+    audio.onerror = finish;
+    // 播放失败也要恢复音量，否则背景音会一直静音
+    void audio.play().catch(finish);
+    // 立即静音：题目/选项音频播放期间背景音关闭
+    this.applyBgmLevel('voice');
   }
 
   stopQuestion(): void {
@@ -149,11 +226,7 @@ export class GameAudio {
       this.question.pause();
       this.question = null;
     }
-    this.endDuck();
-  }
-
-  private endDuck(): void {
-    this.bgm.volume = this.enabled ? BGM_VOLUME : 0;
+    if (this.enabled) this.applyBgmLevel(this.currentLevel());
   }
 
   vibrate(enabled: boolean): void {

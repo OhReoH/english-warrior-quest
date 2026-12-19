@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `public/audios/` | 听力题发音（字母 / 单词 / 句子，约 207 个 m4a） | `tools/tts_edge.py` + `tools/trim_audio.py` |
 | `public/characters/` | 76 张透明底蜡笔风角色贴图（40 勇士含 12 生肖 + 36 怪兽） | `tools/gen_characters.py` + `tools/gen_characters_png.py` |
-| `public/backgrounds/` | 场景背景图 | `tools/` 下的生成脚本 |
+| `public/backgrounds/` | 场景背景图（含首页对峙区蜡笔宇宙） | `tools/gen_showdown_bg.py`（对峙区），其余见 `tools/` 下脚本 |
 | `public/models/` | 16 个 Draco 压缩 GLB（仅完整版需要） | `tools/` 下的 Blender 管线脚本 |
 | `public/draco/` | Draco 解码器（WASM，仅完整版需要） | 随 `@gltf-transform` / three.js 提供 |
 | `public/icon.png` | PWA 图标 | 由仓库内置 SVG / 脚本生成 |
@@ -52,6 +52,15 @@ python3 tools/gen_characters_png.py    # SVG → 透明底 PNG（按内容裁切
 贴图全为儿童蜡笔手绘风：全折线无贝塞尔、构图歪斜不对称、轮廓不闭合收笔交叉、色块内有蜡笔痕。种子 = 角色 id，结果可复现。风格规则见 `tools/ICON_STYLE.md`，调参手册见 `web/tools/ICON_RUNBOOK.md`（若存在）。
 
 `tools/gen_characters_png.py` 依赖 Playwright 无头 Chromium 光栅化 SVG（透明底），这是唯一需要浏览器的步骤。
+
+## 2b. 首页对峙区背景（免费）
+
+```bash
+python3 tools/gen_showdown_bg.py   # 生成 public/backgrounds/showdown-space.svg
+python3 tools/showdown_1v1.py      # 可选：重新生成工作区根目录的 1v1 对比图
+```
+
+背景是儿童蜡笔风宇宙：歪斜行星、星星、火箭、轨道与星球地面，种子固定，结果可复现。首页 `.hero-visual.showdown` 引用该 SVG；VS 圆牌已移除。`tools/character_check.py` 会校验背景生效、无 VS 圆牌、贴图数量正确。
 
 ## 3. 界面图标（无需重建）
 

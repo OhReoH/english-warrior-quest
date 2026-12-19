@@ -100,9 +100,23 @@ with sync_playwright() as p:
                   for o in opaque if o.get("err") or max(o.get("corners") or [0]) > 16 or o.get("edgePct", 0) >= 60]
     check("char_png_transparent", not opaque_bad, json.dumps(opaque_bad, ensure_ascii=False))
 
-    # 2. 角色页 8 个勇士头像真的引用 /characters/hero-*.png
+    # 2. 首页对峙区：蜡笔宇宙背景、无 VS 圆牌、双方各显示 3 张贴图
     page.goto(BASE)
     page.wait_for_timeout(900)
+    scene = page.evaluate("""() => {
+      const el = document.querySelector('.hero-visual.showdown');
+      return {
+        bg: el ? getComputedStyle(el).backgroundImage : '',
+        vs: document.querySelectorAll('.showdown-vs').length,
+        figures: document.querySelectorAll('.showdown-figure').length
+      };
+    }""")
+    check("showdown_space_bg", 'showdown-space.svg' in scene['bg'], scene['bg'][:90])
+    check("showdown_no_vs", scene['vs'] == 0, f"{scene['vs']} VS badges")
+    # 默认进度只解锁 1 位勇士，因此是 1 勇士 + 3 怪兽 = 4 张
+    check("showdown_4_figures", scene['figures'] == 4, f"{scene['figures']} figures")
+
+    # 3. 角色页 8 个勇士头像真的引用 /characters/hero-*.png
     page.evaluate('document.querySelector(`.tabbar-item[data-nav="roles"]`).click()')
     page.wait_for_timeout(600)
     srcs = page.evaluate("() => [...document.querySelectorAll('.role-card img')].map(i => i.getAttribute('src'))")
