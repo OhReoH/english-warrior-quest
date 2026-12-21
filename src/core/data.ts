@@ -12,6 +12,7 @@ export type StageKey =
   | 'slang'
   | 'tense'
   | 'phonics'
+  | 'synonym'
   | 'mixed';
 
 export interface Stage {
@@ -37,7 +38,9 @@ export const STAGES: Record<StageKey, Stage> = {
   tense: { key: 'tense', name: '时态语法', range: '第 25 关起穿插', desc: '看时间标记，选出正确的动词形式' },
   // 拼读题同样只在综合池出现（综合挑战从第 23 关开始，拼读随之登场）
   phonics: { key: 'phonics', name: '自然拼读', range: '第 23 关起穿插', desc: '拼字母音、认词族，把单词读出来' },
-  mixed: { key: 'mixed', name: '综合挑战', range: '第 23 关起', desc: '所有题型随机混合，第 23 关起穿插拼读题、第 25 关起穿插时态题' }
+  // 近义词题只在综合池出现，与反义词题对应，第 23 关起穿插
+  synonym: { key: 'synonym', name: '近义词挑战', range: '第 23 关起穿插', desc: '选出意思相近的那个词' },
+  mixed: { key: 'mixed', name: '综合挑战', range: '第 23 关起', desc: '所有题型随机混合，第 23 关起穿插拼读与近义词题、第 25 关起穿插时态题' }
 };
 
 export const STAGE_ORDER: StageKey[] = [

@@ -78,6 +78,24 @@ export function scoreSpeech(target: string, recognized: string): SpeechScore {
   return { score, stars, matched, missed, extra };
 }
 
+/**
+ * 逐词命中热力图：按目标句的词序返回每个词是否读对。
+ * 与 scoreSpeech 用同一套匹配规则（识别词逐个消耗），但保留原句位置，
+ * 供界面给每个词上色（绿=读对、红=漏读），孩子能看清到底哪个词没读准。
+ */
+export function wordHeatmap(target: string, recognized: string): boolean[] {
+  const targetTokens = tokenize(target);
+  const pool = tokenize(recognized);
+  return targetTokens.map((word) => {
+    const at = pool.indexOf(word);
+    if (at >= 0) {
+      pool.splice(at, 1);
+      return true;
+    }
+    return false;
+  });
+}
+
 /** 从句子库随机挑一句（可排除上一句，避免连续重复） */
 export function pickSentence(avoidId?: string, random: () => number = Math.random): SpeakingSentence {
   const pool = SPEAKING_SENTENCES.filter((s) => s.id !== avoidId);

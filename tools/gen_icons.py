@@ -62,7 +62,7 @@ NAMES = [
     "bg-read10", "bg-readAll", "bg-review10", "bg-streak7", "bg-days30",
     "bg-heroesAll", "bg-slang", "bg-perfect", "bg-combo20", "bg-correct500",
     "bg-read20", "bg-review50", "bg-streak14", "bg-dailySlam", "bg-challenge",
-    "bg-vocab",
+    "bg-vocab", "bg-streak30", "bg-perfectWeek",
 ]
 
 ITEM_ICON = {
@@ -736,6 +736,30 @@ def BASE():
         + [K(letter_a, cls="bold", amp=1.2, over=1.8),
            K(letter_bar, cls="bold", amp=1.0, over=1.4)]
         + [F(circle(24.5, 5.5, 2.6, 5), "mustard", amp=0.9)]
+    )
+
+    # 一月不熄（连续 30 天）：大火焰 + 三十字样横幅 + 两颗火星
+    flame = [(16.0, 2.6), (21.0, 9.0), (19.4, 11.4), (22.6, 15.6),
+             (24.0, 22.0), (8.0, 22.0), (9.6, 14.0), (12.0, 11.0), (11.0, 7.0)]
+    flame_inner = [(16.0, 12.0), (19.0, 17.0), (17.4, 21.0), (13.4, 21.0), (12.6, 17.0)]
+    banner = [(6.0, 24.0), (26.0, 23.4), (26.4, 28.0), (6.4, 28.6)]
+    B["bg-streak30"] = (
+        pair(flame, "ochre", amp=1.6, over=2.0, hatch=2)
+        + pair(flame_inner, "mustard", amp=1.2, over=1.6, hatch=1)
+        + pair(banner, "cream", amp=1.2, over=1.5, hatch=1)
+        + [F(circle(25.0, 5.0, 1.8, 5), "mint", amp=0.8),
+           F(circle(6.0, 8.0, 1.5, 5), "mustard", amp=0.7)]
+    )
+
+    # 完美一周（连续 7 天高质量）：日历牌 + 七颗星围成圈
+    cal = [(6.0, 8.0), (26.0, 7.4), (26.6, 25.0), (6.6, 25.6)]
+    cal_top = [(6.0, 13.0), (26.2, 12.4)]
+    B["bg-perfectWeek"] = (
+        pair(cal, "cream", amp=1.8, over=2.2, hatch=3)
+        + [K(cal_top, cls="bold", amp=1.0, over=1.4)]
+        + [F(circle(x, y, 2.0, 5), "mustard", amp=0.7)
+           for x, y in ((11.0, 18.0), (16.0, 17.0), (21.0, 18.0),
+                        (12.0, 22.0), (20.0, 22.0))]
     )
 
     return B

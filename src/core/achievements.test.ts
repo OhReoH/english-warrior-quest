@@ -85,6 +85,41 @@ describe('成就徽章', () => {
     expect(broken.unlocked).toBe(false);
   });
 
+  it('隐藏成就：连续 30 天与完美一周按派生数据解锁', () => {
+    const days: Record<string, { answered: number; correct: number; review: number }> = {};
+    for (let i = 0; i < 30; i += 1) {
+      days[dayKey(daysAgo(i))] = { answered: 10, correct: 9, review: 0 };
+    }
+    const p: Progress = { ...defaultProgress(), daily: days };
+    const map = new Map(achievementStates(p, T0).map((s) => [s.def.id, s]));
+    const s30 = map.get('streak30')!;
+    expect(s30.def.hidden).toBe(true);
+    expect(s30.value).toBe(30);
+    expect(s30.unlocked).toBe(true);
+    const pw = map.get('perfectWeek')!;
+    expect(pw.def.hidden).toBe(true);
+    expect(pw.value).toBe(7);
+    expect(pw.unlocked).toBe(true);
+  });
+
+  it('完美一周：答对率不足或作答太少都不算高质量日', () => {
+    const days: Record<string, { answered: number; correct: number; review: number }> = {};
+    // 最近 3 天质量达标，第 4 天答对率 70%，更早的都达标
+    for (let i = 0; i < 10; i += 1) {
+      days[dayKey(daysAgo(i))] = { answered: 10, correct: i === 3 ? 7 : 9, review: 0 };
+    }
+    const p: Progress = { ...defaultProgress(), daily: days };
+    const pw = achievementStates(p, T0).find((s) => s.def.id === 'perfectWeek')!;
+    expect(pw.value).toBe(3); // 断在第 4 天
+    expect(pw.unlocked).toBe(false);
+
+    // 作答少于 5 题不算
+    const few: Record<string, { answered: number; correct: number; review: number }> = {};
+    for (let i = 0; i < 7; i += 1) few[dayKey(daysAgo(i))] = { answered: 3, correct: 3, review: 0 };
+    expect(achievementStates({ ...defaultProgress(), daily: few }, T0)
+      .find((s) => s.def.id === 'perfectWeek')!.value).toBe(0);
+  });
+
   it('recordNewAchievements 幂等：同一枚徽章不会二次返回', () => {
     const p: Progress = { ...defaultProgress(), bestLevel: 9, totalCorrect: 100 };
     const first = recordNewAchievements(p, T0);

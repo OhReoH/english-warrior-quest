@@ -99,8 +99,8 @@ with sync_playwright() as p:
     hits24 = seed_and_battle(page, 24, 15)
     check("level24_no_tense", hits24 == 0, f"hits={hits24}")
 
-    # 第 25 关：15 次抽样应至少出现 1 道时态题（20% 概率下几乎必然）
-    hits25 = seed_and_battle(page, 25, 15)
+    # 第 25 关：30 次抽样应至少出现 1 道时态题（20% 概率下 0.8^30≈0.1%，避免概率性误报）
+    hits25 = seed_and_battle(page, 25, 30)
     check("level25_has_tense", hits25 >= 1, f"hits={hits25}")
 
     check("no_console_errors", not errors, "; ".join(errors[:3]))

@@ -29,6 +29,19 @@
 
 * { box-sizing: border-box; }
 
+/* 键盘可见焦点：全站统一的清晰轮廓，键盘/读屏用户能看清当前位置 */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+
+/* 尊重系统「减少动态效果」偏好：关闭所有过渡与动画，避免眩晕 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* 字号档位：由设置页写入 <html data-font-scale>，全站 font-size 均以 --fs-base 为基准 */
 html[data-font-scale="large"] { --fs-base: 18.4px; }
 html[data-font-scale="xlarge"] { --fs-base: 20.8px; }
@@ -508,6 +521,36 @@ p { margin: 0 0 10px; line-height: 1.65; }
 .profile-rename .btn-ic, .profile-delete .btn-ic { margin-right: 0; }
 
 .reading-card { display: grid; gap: 6px; text-align: left; }
+.chapter-card { display: grid; gap: 10px; }
+.chapter-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.chapter-now { display: flex; align-items: center; gap: 12px; }
+.chapter-badge { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--chapter-color, #8ad4bc); color: #2b3a3f; flex-shrink: 0; }
+.chapter-progress, .chapter-mini-bar { height: 8px; background: #eef1f6; border-radius: 999px; overflow: hidden; }
+.chapter-progress span, .chapter-mini-bar span { display: block; height: 100%; background: var(--chapter-color, #8ad4bc); border-radius: 999px; }
+.chapter-grid { display: grid; gap: 8px; margin-top: 6px; }
+.chapter-grid[hidden] { display: none; }
+.chapter-node { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-left: 4px solid var(--chapter-color, #ccc); border-radius: 10px; }
+.chapter-node.current { background: #f3faf6; }
+.chapter-node.done { opacity: 0.7; }
+.chapter-node-icon { width: 32px; height: 32px; display: grid; place-items: center; background: var(--chapter-color, #eee); border-radius: 8px; flex-shrink: 0; }
+.chapter-node > div { flex: 1; min-width: 0; }
+.chapter-node .chapter-mini-bar { margin-top: 6px; height: 6px; }
+.chapter-state { font-size: calc(0.75 * var(--fs-base)); color: var(--muted); flex-shrink: 0; }
+.lang-group { display: flex; gap: 8px; }
+.lang-group .btn.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
+.pet-card { display: flex; align-items: center; gap: 16px; }
+.pet-avatar { width: 84px; height: 84px; object-fit: contain; flex-shrink: 0; }
+.pet-info { flex: 1; min-width: 0; }
+.pet-level { font-size: calc(0.75 * var(--fs-base)); color: var(--primary-dark); background: #eef4fd; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+.pet-exp { height: 10px; background: #eef1f6; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+.pet-exp span { display: block; height: 100%; background: #8ad4bc; border-radius: 999px; transition: width 0.3s; }
+.pet-skins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pet-skin { font-size: calc(0.75 * var(--fs-base)); padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; background: #f8fbff; color: var(--text); }
+.pet-skin.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
+.pet-skin.locked { opacity: 0.45; cursor: not-allowed; }
+.reading-stars { color: #e0a416; font-size: calc(0.9 * var(--fs-base)); letter-spacing: 1px; }
+.reading-recommend { display: flex; align-items: center; gap: 6px; font-size: calc(0.875 * var(--fs-base)); color: #8a5a00; background: #fff3d4; border-radius: 10px; padding: 8px 12px; margin: 10px 0; }
+.reading-detail h2 .reading-stars { font-size: calc(0.75 * var(--fs-base)); vertical-align: middle; margin-left: 6px; }
 .reading-detail { margin-top: 18px; }
 /* 阅读卡上的道具名与详情里的奖励说明 */
 .reading-item { font-size: calc(0.75 * var(--fs-base)); color: var(--primary-dark); }
@@ -617,6 +660,16 @@ p { margin: 0 0 10px; line-height: 1.65; }
   z-index: 20; overscroll-behavior: contain;
 }
 .overlay.hidden { display: none; }
+.parent-pin-overlay { z-index: 40; }
+.parent-pin-card { max-width: 340px; }
+.parent-pin-card h2 { display: flex; align-items: center; gap: 8px; justify-content: center; }
+.parent-pin-input {
+  width: 100%; max-width: 200px; margin: 10px auto 0; padding: 10px 12px;
+  font-size: calc(1.5 * var(--fs-base)); letter-spacing: 0.4em; text-align: center;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface, #fff); color: var(--text);
+}
+.pin-error { min-height: 1.2em; margin: 8px 0 0; font-size: calc(0.75 * var(--fs-base)); color: #c0392b; }
+.parent-pin-card .actions { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
 
 .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .item-card { display: grid; gap: 8px; text-align: left; border-left: 4px solid var(--item-color); }
@@ -694,6 +747,7 @@ p { margin: 0 0 10px; line-height: 1.65; }
   font-size: calc(0.6875 * var(--fs-base)); font-weight: 600; color: var(--primary-dark);
   background: #eef4fd; border-radius: 999px; padding: 2px 8px; margin-right: 6px;
 }
+.variant-tag { color: #8a5a00; background: #fff3d4; }
 .review-practice-item { display: grid; gap: 8px; margin-top: 12px; }
 .review-stage { font-size: calc(0.75 * var(--fs-base)); color: var(--muted); margin: 0; }
 .review-practice-card #review-practice .options { margin: 0; }
@@ -825,6 +879,10 @@ p { margin: 0 0 10px; line-height: 1.65; }
 }
 .speak-stars { font-size: calc(2.125 * var(--fs-base)); letter-spacing: 4px; color: #e8a317; line-height: 1.2; }
 .speak-result strong { display: block; font-size: calc(1.25 * var(--fs-base)); margin: 4px 0 8px; color: var(--primary-dark); }
+.speak-heatmap { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+.heat-word { font-size: calc(1 * var(--fs-base)); padding: 4px 9px; border-radius: 8px; font-weight: 600; }
+.heat-word.hit { background: #e3f5e8; color: #226b3a; }
+.heat-word.miss { background: #ffe0d8; color: #a83a1c; text-decoration: underline wavy; }
 .speak-words { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .speak-miss, .speak-extra { font-size: calc(0.8125 * var(--fs-base)); padding: 3px 9px; border-radius: 10px; }
 .speak-miss { background: #fff0ec; color: #b3502f; }
@@ -1058,4 +1116,21 @@ p { margin: 0 0 10px; line-height: 1.65; }
   .tabbar-item { min-height: 52px; }
   .tabbar-item::before { top: calc(50% - 6px); width: 48px; height: 48px; }
   .toast { bottom: 66px; }
+}
+
+/* 能力雷达图 */
+.radar-card .radar-wrap { display: flex; justify-content: center; margin: 8px 0 4px; }
+.radar-svg { width: min(100%, 340px); height: auto; overflow: visible; }
+.radar-grid { fill: none; stroke: var(--border, #d8e2ef); stroke-width: 1; }
+.radar-axis { stroke: var(--border, #d8e2ef); stroke-width: 1; }
+.radar-area { fill: rgba(59, 125, 221, .18); stroke: var(--primary, #3b7ddd); stroke-width: 2; stroke-linejoin: round; }
+.radar-dot { fill: var(--primary-dark, #1f5fc4); stroke: var(--ic-cream, #fdf8e9); stroke-width: 1.5; }
+.radar-label { fill: var(--ink, #4f4c2e); font-size: calc(0.75 * var(--fs-base)); font-weight: 600; }
+.radar-legend { display: grid; gap: 6px; margin-top: 10px; }
+.radar-legend-row { display: grid; grid-template-columns: 76px 1fr 44px 48px; align-items: center; gap: 8px; font-size: calc(0.8125 * var(--fs-base)); }
+.radar-legend-name { color: var(--ink, #4f4c2e); }
+.radar-legend-val { text-align: right; font-weight: 700; color: var(--primary-dark, #1f5fc4); }
+.radar-legend-cnt { text-align: right; color: var(--muted, #6b7280); }
+@media (max-width: 700px) {
+  .radar-legend-row { grid-template-columns: 64px 1fr 40px 42px; gap: 6px; }
 }

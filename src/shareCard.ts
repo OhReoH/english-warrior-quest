@@ -41,8 +41,8 @@ function handFrame(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.restore();
 }
 
-/** 返回 PNG dataURL。所有数据来自 reportSummary / trendDays 的派生结果。 */
-export function drawReportCard(summary: ReportSummary, trend: TrendDay[], now = new Date()): string {
+/** 返回图片 dataURL；format 可选 jpeg（供 PDF 导出），默认 png。数据来自 reportSummary / trendDays。 */
+export function drawReportCard(summary: ReportSummary, trend: TrendDay[], now = new Date(), format: 'png' | 'jpeg' = 'png'): string {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -176,7 +176,7 @@ export function drawReportCard(summary: ReportSummary, trend: TrendDay[], now = 
   ctx.font = '22px sans-serif';
   ctx.fillText('每天进步一点点 · 英语勇士', W / 2, H - 56);
 
-  return canvas.toDataURL('image/png');
+  return canvas.toDataURL(format === 'jpeg' ? 'image/jpeg' : 'image/png', format === 'jpeg' ? 0.92 : undefined);
 }
 
 /** 家长周报分享卡：近 7 天数据 + 鼓励语，输出 750x1200 PNG dataURL。 */

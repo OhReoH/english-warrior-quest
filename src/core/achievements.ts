@@ -1,7 +1,7 @@
 import type { IconName } from '../icons';
 import { ROLES } from './data';
 import readingsData from './readings.json';
-import { daysLearnedTotal, reviewMastered, streakDays } from './review';
+import { DAY_MS, dayKey, daysLearnedTotal, reviewMastered, streakDays } from './review';
 import type { Progress } from './store';
 
 interface ReadingLite { id: string; itemId: string }
@@ -22,6 +22,8 @@ export interface AchievementDef {
   goal: number;
   /** 从进度计算当前值（封顶到 goal，避免进度条超界） */
   value: (progress: Progress, now: number) => number;
+  /** 隐藏成就：未解锁时界面不暴露名称与条件，只显示「???」 */
+  hidden?: boolean;
 }
 
 const clamp = (n: number, goal: number) => Math.max(0, Math.min(n, goal));
@@ -194,8 +196,48 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: 'bg-vocab',
     goal: 1,
     value: (p) => (p.vocabDone ? 1 : 0)
+  },
+  {
+    id: 'streak30',
+    name: '一月不熄',
+    desc: '连续打卡学习 30 天',
+    icon: 'bg-streak30',
+    goal: 30,
+    hidden: true,
+    value: (p, now) => clamp(streakDays(p, now), 30)
+  },
+  {
+    id: 'perfectWeek',
+    name: '完美一周',
+    desc: '连续 7 天每天答对率都达到 80%',
+    icon: 'bg-perfectWeek',
+    goal: 7,
+    hidden: true,
+    value: (p, now) => clamp(perfectStreak(p, now), 7)
   }
 ];
+
+/**
+ * 连续「高质量学习日」天数：当天作答≥5 题且答对率≥80%。
+ * 今天若还不达标，从昨天往前数（与 streakDays 节奏一致，不因当天未学而清零）。
+ */
+function perfectStreak(progress: Progress, now: number): number {
+  const daily = progress.daily ?? {};
+  const good = (key: string) => {
+    const stat = daily[key];
+    return !!stat && stat.answered >= 5 && stat.correct / stat.answered >= 0.8;
+  };
+  let cursor = now;
+  if (!good(dayKey(cursor))) cursor -= DAY_MS;
+  if (!good(dayKey(cursor))) return 0;
+  let streak = 0;
+  while (good(dayKey(cursor))) {
+    streak += 1;
+    cursor -= DAY_MS;
+    if (streak > 3650) break;
+  }
+  return streak;
+}
 
 /** 已读短文数：新存档记短文 id，老存档可能只有道具 id，两代 key 都要数。 */
 function countReadArticles(progress: Progress): number {

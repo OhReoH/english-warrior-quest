@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeSpeech, tokenize, scoreSpeech, pickSentence, SPEAKING_SENTENCES } from './speaking';
+import { normalizeSpeech, tokenize, scoreSpeech, pickSentence, wordHeatmap, SPEAKING_SENTENCES } from './speaking';
 
 describe('口语跟读 core', () => {
   it('句子库：80 句、id 唯一、都有音频与文本', () => {
@@ -80,5 +80,12 @@ describe('口语跟读 core', () => {
     expect(picked.id).not.toBe(prev);
     expect(pickSentence(undefined, () => 0).id).toBe(SPEAKING_SENTENCES[0].id);
     expect(pickSentence(undefined, () => 0.999).id).toBe(SPEAKING_SENTENCES[SPEAKING_SENTENCES.length - 1].id);
+  });
+
+  it('逐词热力图按目标句位置标记命中', () => {
+    expect(wordHeatmap('I have a new bike', 'i have a new bike')).toEqual([true, true, true, true, true]);
+    expect(wordHeatmap('I have a new bike', 'i have a old bike')).toEqual([true, true, true, false, true]);
+    expect(wordHeatmap('cat cat dog', 'cat dog')).toEqual([true, false, true]);
+    expect(wordHeatmap('hello world', '')).toEqual([false, false]);
   });
 });

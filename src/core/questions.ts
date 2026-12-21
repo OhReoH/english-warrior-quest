@@ -16,7 +16,7 @@ export const BANK = bankData as unknown as Record<string, Question[]>;
 export const MIXED_KEYS: StageKey[] = [
   'vowel', 'listenLetter', 'spelling', 'listenWord',
   'translate', 'sentence', 'listenSentence',
-  'antonym', 'category', 'math', 'slang', 'phonics'
+  'antonym', 'synonym', 'category', 'math', 'slang', 'phonics'
 ];
 
 /**
@@ -73,4 +73,14 @@ export function getAllAudioPaths(): string[] {
 
 export function questionCount(): number {
   return Object.values(BANK).reduce((total, list) => total + list.length, 0);
+}
+
+const questionById = new Map<string, Question>();
+for (const list of Object.values(BANK)) {
+  for (const question of list) questionById.set(question.id, question);
+}
+
+/** 按题号回查题目（变式题队列、复习回炉用）；找不到返回 undefined。 */
+export function findQuestionById(id: string): Question | undefined {
+  return questionById.get(id);
 }

@@ -43,7 +43,8 @@ with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=exe) if os.path.exists(exe) else p.chromium.launch()
     page = browser.new_page(viewport={"width": 900, "height": 900})
     console_errors = []
-    page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
+    # 本地测试服务器 + Service Worker 并发时，浏览器会记录 ERR_CONNECTION_RESET 资源噪音；禁用 SW 后为零，非应用错误
+    page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" and "ERR_CONNECTION_RESET" not in m.text else None)
     page.on("pageerror", lambda e: console_errors.append(str(e)))
 
     page.goto(BASE, wait_until="domcontentloaded")

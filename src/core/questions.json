@@ -19067,5 +19067,1207 @@
       ],
       "answer": 2
     }
+  ],
+  "synonym": [
+    {
+      "id": "sy001",
+      "prompt": "\"big\" 的近义词是？",
+      "hint": "large = 大的；近义词就是意思相近的词",
+      "options": [
+        "large",
+        "sleepy",
+        "pretty",
+        "fast"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy002",
+      "prompt": "\"small\" 的近义词是？",
+      "hint": "little = 小的；近义词就是意思相近的词",
+      "options": [
+        "correct",
+        "little",
+        "cheap",
+        "costly"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy003",
+      "prompt": "\"happy\" 的近义词是？",
+      "hint": "glad = 高兴的；近义词就是意思相近的词",
+      "options": [
+        "rich",
+        "strong",
+        "glad",
+        "quick"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy004",
+      "prompt": "\"sad\" 的近义词是？",
+      "hint": "unhappy = 难过的；近义词就是意思相近的词",
+      "options": [
+        "mad",
+        "high",
+        "cheap",
+        "unhappy"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy005",
+      "prompt": "\"fast\" 的近义词是？",
+      "hint": "quick = 快的；近义词就是意思相近的词",
+      "options": [
+        "quick",
+        "happy",
+        "angry",
+        "youthful"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy006",
+      "prompt": "\"brave\" 的近义词是？",
+      "hint": "bold = 勇敢的；近义词就是意思相近的词",
+      "options": [
+        "sad",
+        "bold",
+        "thin",
+        "inexpensive"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy007",
+      "prompt": "\"hot\" 的近义词是？",
+      "hint": "warm = 热的；近义词就是意思相近的词",
+      "options": [
+        "fast",
+        "cheap",
+        "warm",
+        "funny"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy008",
+      "prompt": "\"cold\" 的近义词是？",
+      "hint": "cool = 冷的；近义词就是意思相近的词",
+      "options": [
+        "quick",
+        "funny",
+        "common",
+        "cool"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy009",
+      "prompt": "\"tired\" 的近义词是？",
+      "hint": "sleepy = 疲倦的；近义词就是意思相近的词",
+      "options": [
+        "sleepy",
+        "lengthy",
+        "humorous",
+        "right"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy010",
+      "prompt": "\"smart\" 的近义词是？",
+      "hint": "clever = 聪明的；近义词就是意思相近的词",
+      "options": [
+        "glad",
+        "clever",
+        "small",
+        "easy"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy011",
+      "prompt": "\"difficult\" 的近义词是？",
+      "hint": "hard = 困难的；近义词就是意思相近的词",
+      "options": [
+        "humorous",
+        "quiet",
+        "hard",
+        "bold"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy012",
+      "prompt": "\"easy\" 的近义词是？",
+      "hint": "simple = 容易的；近义词就是意思相近的词",
+      "options": [
+        "lengthy",
+        "unhappy",
+        "beautiful",
+        "simple"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy013",
+      "prompt": "\"angry\" 的近义词是？",
+      "hint": "mad = 生气的；近义词就是意思相近的词",
+      "options": [
+        "mad",
+        "loud",
+        "funny",
+        "timid"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy014",
+      "prompt": "\"beautiful\" 的近义词是？",
+      "hint": "pretty = 美丽的；近义词就是意思相近的词",
+      "options": [
+        "angry",
+        "pretty",
+        "warm",
+        "fast"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy015",
+      "prompt": "\"rich\" 的近义词是？",
+      "hint": "wealthy = 富有的；近义词就是意思相近的词",
+      "options": [
+        "youthful",
+        "smart",
+        "wealthy",
+        "genuine"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy016",
+      "prompt": "\"loud\" 的近义词是？",
+      "hint": "noisy = 吵闹的；近义词就是意思相近的词",
+      "options": [
+        "peaceful",
+        "incorrect",
+        "happy",
+        "noisy"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy017",
+      "prompt": "\"quiet\" 的近义词是？",
+      "hint": "silent = 安静的；近义词就是意思相近的词",
+      "options": [
+        "silent",
+        "easy",
+        "small",
+        "real"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy018",
+      "prompt": "\"strong\" 的近义词是？",
+      "hint": "powerful = 强壮的；近义词就是意思相近的词",
+      "options": [
+        "long",
+        "powerful",
+        "noisy",
+        "rich"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy019",
+      "prompt": "\"old\" 的近义词是？",
+      "hint": "aged = 年老的；近义词就是意思相近的词",
+      "options": [
+        "right",
+        "cheap",
+        "aged",
+        "sad"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy020",
+      "prompt": "\"tall\" 的近义词是？",
+      "hint": "high = 高的；近义词就是意思相近的词",
+      "options": [
+        "usual",
+        "shiny",
+        "common",
+        "high"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy021",
+      "prompt": "\"thin\" 的近义词是？",
+      "hint": "slim = 瘦的；近义词就是意思相近的词",
+      "options": [
+        "slim",
+        "aged",
+        "difficult",
+        "quiet"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy022",
+      "prompt": "\"clean\" 的近义词是？",
+      "hint": "tidy = 干净的；近义词就是意思相近的词",
+      "options": [
+        "genuine",
+        "tidy",
+        "cheap",
+        "happy"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy023",
+      "prompt": "\"dirty\" 的近义词是？",
+      "hint": "messy = 脏的；近义词就是意思相近的词",
+      "options": [
+        "long",
+        "peaceful",
+        "messy",
+        "small"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy024",
+      "prompt": "\"bright\" 的近义词是？",
+      "hint": "shiny = 明亮的；近义词就是意思相近的词",
+      "options": [
+        "cool",
+        "glad",
+        "genuine",
+        "shiny"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy025",
+      "prompt": "\"dark\" 的近义词是？",
+      "hint": "dim = 黑暗的；近义词就是意思相近的词",
+      "options": [
+        "dim",
+        "aged",
+        "large",
+        "beautiful"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy026",
+      "prompt": "\"expensive\" 的近义词是？",
+      "hint": "costly = 昂贵的；近义词就是意思相近的词",
+      "options": [
+        "wide",
+        "costly",
+        "nice",
+        "young"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy027",
+      "prompt": "\"cheap\" 的近义词是？",
+      "hint": "inexpensive = 便宜的；近义词就是意思相近的词",
+      "options": [
+        "kind",
+        "cold",
+        "inexpensive",
+        "right"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy028",
+      "prompt": "\"kind\" 的近义词是？",
+      "hint": "nice = 善良的；近义词就是意思相近的词",
+      "options": [
+        "small",
+        "warm",
+        "shy",
+        "nice"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy029",
+      "prompt": "\"correct\" 的近义词是？",
+      "hint": "right = 正确的；近义词就是意思相近的词",
+      "options": [
+        "right",
+        "sleepy",
+        "inexpensive",
+        "youthful"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy030",
+      "prompt": "\"wrong\" 的近义词是？",
+      "hint": "incorrect = 错误的；近义词就是意思相近的词",
+      "options": [
+        "cold",
+        "incorrect",
+        "wealthy",
+        "dirty"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy031",
+      "prompt": "\"real\" 的近义词是？",
+      "hint": "genuine = 真的；近义词就是意思相近的词",
+      "options": [
+        "cold",
+        "costly",
+        "genuine",
+        "young"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy032",
+      "prompt": "\"common\" 的近义词是？",
+      "hint": "usual = 常见的；近义词就是意思相近的词",
+      "options": [
+        "bright",
+        "cool",
+        "difficult",
+        "usual"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy033",
+      "prompt": "\"rare\" 的近义词是？",
+      "hint": "uncommon = 稀有的；近义词就是意思相近的词",
+      "options": [
+        "uncommon",
+        "bright",
+        "hot",
+        "real"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy034",
+      "prompt": "\"calm\" 的近义词是？",
+      "hint": "peaceful = 平静的；近义词就是意思相近的词",
+      "options": [
+        "young",
+        "peaceful",
+        "big",
+        "smart"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy035",
+      "prompt": "\"funny\" 的近义词是？",
+      "hint": "humorous = 有趣的；近义词就是意思相近的词",
+      "options": [
+        "shy",
+        "cheap",
+        "humorous",
+        "costly"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy036",
+      "prompt": "\"serious\" 的近义词是？",
+      "hint": "grave = 严肃的；近义词就是意思相近的词",
+      "options": [
+        "sleepy",
+        "dirty",
+        "inexpensive",
+        "grave"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy037",
+      "prompt": "\"shy\" 的近义词是？",
+      "hint": "timid = 害羞的；近义词就是意思相近的词",
+      "options": [
+        "timid",
+        "sleepy",
+        "thin",
+        "funny"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy038",
+      "prompt": "\"young\" 的近义词是？",
+      "hint": "youthful = 年轻的；近义词就是意思相近的词",
+      "options": [
+        "dim",
+        "youthful",
+        "small",
+        "long"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy039",
+      "prompt": "\"long\" 的近义词是？",
+      "hint": "lengthy = 长的；近义词就是意思相近的词",
+      "options": [
+        "sad",
+        "incorrect",
+        "lengthy",
+        "serious"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy040",
+      "prompt": "\"wide\" 的近义词是？",
+      "hint": "broad = 宽的；近义词就是意思相近的词",
+      "options": [
+        "noisy",
+        "bold",
+        "slim",
+        "broad"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy041",
+      "prompt": "\"begin\" 的近义词是？",
+      "hint": "start = 开始；近义词就是意思相近的词",
+      "options": [
+        "start",
+        "murmur",
+        "watch",
+        "purchase"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy042",
+      "prompt": "\"finish\" 的近义词是？",
+      "hint": "end = 完成；近义词就是意思相近的词",
+      "options": [
+        "run",
+        "end",
+        "hate",
+        "dislike"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy043",
+      "prompt": "\"help\" 的近义词是？",
+      "hint": "assist = 帮助；近义词就是意思相近的词",
+      "options": [
+        "murmur",
+        "stay",
+        "assist",
+        "recall"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy044",
+      "prompt": "\"answer\" 的近义词是？",
+      "hint": "reply = 回答；近义词就是意思相近的词",
+      "options": [
+        "run",
+        "purchase",
+        "offer",
+        "reply"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy045",
+      "prompt": "\"say\" 的近义词是？",
+      "hint": "speak = 说；近义词就是意思相近的词",
+      "options": [
+        "speak",
+        "repair",
+        "murmur",
+        "jog"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy046",
+      "prompt": "\"run\" 的近义词是？",
+      "hint": "jog = 跑步；近义词就是意思相近的词",
+      "options": [
+        "assist",
+        "jog",
+        "enjoy",
+        "watch"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy047",
+      "prompt": "\"jump\" 的近义词是？",
+      "hint": "leap = 跳；近义词就是意思相近的词",
+      "options": [
+        "end",
+        "whisper",
+        "leap",
+        "remain"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy048",
+      "prompt": "\"sleep\" 的近义词是？",
+      "hint": "rest = 睡觉；近义词就是意思相近的词",
+      "options": [
+        "jump",
+        "remember",
+        "jog",
+        "rest"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy049",
+      "prompt": "\"make\" 的近义词是？",
+      "hint": "create = 制作；近义词就是意思相近的词",
+      "options": [
+        "create",
+        "say",
+        "give",
+        "help"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy050",
+      "prompt": "\"build\" 的近义词是？",
+      "hint": "construct = 建造；近义词就是意思相近的词",
+      "options": [
+        "take",
+        "construct",
+        "jog",
+        "depart"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy051",
+      "prompt": "\"break\" 的近义词是？",
+      "hint": "smash = 打碎；近义词就是意思相近的词",
+      "options": [
+        "pick",
+        "remain",
+        "smash",
+        "instruct"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy052",
+      "prompt": "\"fix\" 的近义词是？",
+      "hint": "repair = 修理；近义词就是意思相近的词",
+      "options": [
+        "remain",
+        "comprehend",
+        "suppose",
+        "repair"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy053",
+      "prompt": "\"choose\" 的近义词是？",
+      "hint": "pick = 选择；近义词就是意思相近的词",
+      "options": [
+        "pick",
+        "repair",
+        "think",
+        "rest"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy054",
+      "prompt": "\"give\" 的近义词是？",
+      "hint": "offer = 给；近义词就是意思相近的词",
+      "options": [
+        "take",
+        "offer",
+        "enjoy",
+        "dislike"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy055",
+      "prompt": "\"take\" 的近义词是？",
+      "hint": "grab = 拿；近义词就是意思相近的词",
+      "options": [
+        "like",
+        "reply",
+        "grab",
+        "hate"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy056",
+      "prompt": "\"think\" 的近义词是？",
+      "hint": "believe = 认为；近义词就是意思相近的词",
+      "options": [
+        "leave",
+        "whisper",
+        "murmur",
+        "believe"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy057",
+      "prompt": "\"hope\" 的近义词是？",
+      "hint": "wish = 希望；近义词就是意思相近的词",
+      "options": [
+        "wish",
+        "shout",
+        "help",
+        "break"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy058",
+      "prompt": "\"like\" 的近义词是？",
+      "hint": "enjoy = 喜欢；近义词就是意思相近的词",
+      "options": [
+        "start",
+        "enjoy",
+        "leap",
+        "suppose"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy059",
+      "prompt": "\"love\" 的近义词是？",
+      "hint": "adore = 爱；近义词就是意思相近的词",
+      "options": [
+        "smash",
+        "sleep",
+        "adore",
+        "take"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy060",
+      "prompt": "\"hate\" 的近义词是？",
+      "hint": "dislike = 讨厌；近义词就是意思相近的词",
+      "options": [
+        "build",
+        "learn",
+        "finish",
+        "dislike"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy061",
+      "prompt": "\"shout\" 的近义词是？",
+      "hint": "yell = 喊叫；近义词就是意思相近的词",
+      "options": [
+        "yell",
+        "assist",
+        "think",
+        "instruct"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy062",
+      "prompt": "\"leave\" 的近义词是？",
+      "hint": "depart = 离开；近义词就是意思相近的词",
+      "options": [
+        "grab",
+        "depart",
+        "believe",
+        "pick"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy063",
+      "prompt": "\"stay\" 的近义词是？",
+      "hint": "remain = 停留；近义词就是意思相近的词",
+      "options": [
+        "learn",
+        "inform",
+        "remain",
+        "believe"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy064",
+      "prompt": "\"find\" 的近义词是？",
+      "hint": "discover = 发现；近义词就是意思相近的词",
+      "options": [
+        "take",
+        "watch",
+        "answer",
+        "discover"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy065",
+      "prompt": "\"learn\" 的近义词是？",
+      "hint": "study = 学习；近义词就是意思相近的词",
+      "options": [
+        "study",
+        "create",
+        "yell",
+        "begin"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy066",
+      "prompt": "\"teach\" 的近义词是？",
+      "hint": "instruct = 教；近义词就是意思相近的词",
+      "options": [
+        "build",
+        "instruct",
+        "watch",
+        "love"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy067",
+      "prompt": "\"remember\" 的近义词是？",
+      "hint": "recall = 记得；近义词就是意思相近的词",
+      "options": [
+        "tell",
+        "smash",
+        "recall",
+        "murmur"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy068",
+      "prompt": "\"protect\" 的近义词是？",
+      "hint": "defend = 保护；近义词就是意思相近的词",
+      "options": [
+        "grab",
+        "remember",
+        "help",
+        "defend"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy069",
+      "prompt": "\"look\" 的近义词是？",
+      "hint": "watch = 看；近义词就是意思相近的词",
+      "options": [
+        "watch",
+        "create",
+        "protect",
+        "instruct"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy070",
+      "prompt": "\"buy\" 的近义词是？",
+      "hint": "purchase = 买；近义词就是意思相近的词",
+      "options": [
+        "dislike",
+        "purchase",
+        "teach",
+        "give"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy071",
+      "prompt": "\"walk\" 的近义词是？",
+      "hint": "stroll = 散步；近义词就是意思相近的词",
+      "options": [
+        "smash",
+        "break",
+        "stroll",
+        "tell"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy072",
+      "prompt": "\"tell\" 的近义词是？",
+      "hint": "inform = 告诉；近义词就是意思相近的词",
+      "options": [
+        "look",
+        "assist",
+        "wish",
+        "inform"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy073",
+      "prompt": "\"understand\" 的近义词是？",
+      "hint": "comprehend = 理解；近义词就是意思相近的词",
+      "options": [
+        "comprehend",
+        "offer",
+        "teach",
+        "learn"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy074",
+      "prompt": "\"guess\" 的近义词是？",
+      "hint": "suppose = 猜测；近义词就是意思相近的词",
+      "options": [
+        "build",
+        "suppose",
+        "rest",
+        "walk"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy075",
+      "prompt": "\"whisper\" 的近义词是？",
+      "hint": "murmur = 低语；近义词就是意思相近的词",
+      "options": [
+        "guess",
+        "defend",
+        "murmur",
+        "grab"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy076",
+      "prompt": "\"home\" 的近义词是？",
+      "hint": "house = 家；近义词就是意思相近的词",
+      "options": [
+        "job",
+        "tale",
+        "globe",
+        "house"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy077",
+      "prompt": "\"road\" 的近义词是？",
+      "hint": "street = 道路；近义词就是意思相近的词",
+      "options": [
+        "street",
+        "hat",
+        "instructor",
+        "issue"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy078",
+      "prompt": "\"job\" 的近义词是？",
+      "hint": "work = 工作；近义词就是意思相近的词",
+      "options": [
+        "story",
+        "work",
+        "hat",
+        "problem"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy079",
+      "prompt": "\"child\" 的近义词是？",
+      "hint": "kid = 孩子；近义词就是意思相近的词",
+      "options": [
+        "story",
+        "bag",
+        "kid",
+        "house"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy080",
+      "prompt": "\"mother\" 的近义词是？",
+      "hint": "mom = 妈妈；近义词就是意思相近的词",
+      "options": [
+        "journey",
+        "tale",
+        "drink",
+        "mom"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy081",
+      "prompt": "\"father\" 的近义词是？",
+      "hint": "dad = 爸爸；近义词就是意思相近的词",
+      "options": [
+        "dad",
+        "response",
+        "clothing",
+        "problem"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy082",
+      "prompt": "\"doctor\" 的近义词是？",
+      "hint": "physician = 医生；近义词就是意思相近的词",
+      "options": [
+        "gift",
+        "physician",
+        "trip",
+        "reply"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy083",
+      "prompt": "\"car\" 的近义词是？",
+      "hint": "automobile = 汽车；近义词就是意思相近的词",
+      "options": [
+        "child",
+        "teacher",
+        "automobile",
+        "cap"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy084",
+      "prompt": "\"bag\" 的近义词是？",
+      "hint": "sack = 袋子；近义词就是意思相近的词",
+      "options": [
+        "physician",
+        "error",
+        "clothing",
+        "sack"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy085",
+      "prompt": "\"teacher\" 的近义词是？",
+      "hint": "instructor = 老师；近义词就是意思相近的词",
+      "options": [
+        "instructor",
+        "present",
+        "road",
+        "journey"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy086",
+      "prompt": "\"student\" 的近义词是？",
+      "hint": "pupil = 学生；近义词就是意思相近的词",
+      "options": [
+        "dinner",
+        "pupil",
+        "mom",
+        "instructor"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy087",
+      "prompt": "\"story\" 的近义词是？",
+      "hint": "tale = 故事；近义词就是意思相近的词",
+      "options": [
+        "present",
+        "money",
+        "tale",
+        "physician"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy088",
+      "prompt": "\"image\" 的近义词是？",
+      "hint": "picture = 图像；近义词就是意思相近的词",
+      "options": [
+        "response",
+        "automobile",
+        "job",
+        "picture"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy089",
+      "prompt": "\"reply\" 的近义词是？",
+      "hint": "response = 回答；近义词就是意思相近的词",
+      "options": [
+        "response",
+        "story",
+        "sack",
+        "clothes"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy090",
+      "prompt": "\"problem\" 的近义词是？",
+      "hint": "issue = 问题；近义词就是意思相近的词",
+      "options": [
+        "globe",
+        "issue",
+        "party",
+        "child"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy091",
+      "prompt": "\"mistake\" 的近义词是？",
+      "hint": "error = 错误；近义词就是意思相近的词",
+      "options": [
+        "supper",
+        "issue",
+        "error",
+        "home"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy092",
+      "prompt": "\"trip\" 的近义词是？",
+      "hint": "journey = 旅行；近义词就是意思相近的词",
+      "options": [
+        "issue",
+        "drink",
+        "gift",
+        "journey"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy093",
+      "prompt": "\"gift\" 的近义词是？",
+      "hint": "present = 礼物；近义词就是意思相近的词",
+      "options": [
+        "present",
+        "dad",
+        "home",
+        "mom"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy094",
+      "prompt": "\"party\" 的近义词是？",
+      "hint": "celebration = 聚会；近义词就是意思相近的词",
+      "options": [
+        "journey",
+        "celebration",
+        "father",
+        "mistake"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy095",
+      "prompt": "\"dinner\" 的近义词是？",
+      "hint": "supper = 晚餐；近义词就是意思相近的词",
+      "options": [
+        "street",
+        "drink",
+        "supper",
+        "picture"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy096",
+      "prompt": "\"drink\" 的近义词是？",
+      "hint": "beverage = 饮料；近义词就是意思相近的词",
+      "options": [
+        "error",
+        "dad",
+        "father",
+        "beverage"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "sy097",
+      "prompt": "\"clothes\" 的近义词是？",
+      "hint": "clothing = 衣服；近义词就是意思相近的词",
+      "options": [
+        "clothing",
+        "job",
+        "physician",
+        "dinner"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "sy098",
+      "prompt": "\"hat\" 的近义词是？",
+      "hint": "cap = 帽子；近义词就是意思相近的词",
+      "options": [
+        "bag",
+        "cap",
+        "problem",
+        "student"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "sy099",
+      "prompt": "\"money\" 的近义词是？",
+      "hint": "cash = 钱；近义词就是意思相近的词",
+      "options": [
+        "mom",
+        "supper",
+        "cash",
+        "drink"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "sy100",
+      "prompt": "\"world\" 的近义词是？",
+      "hint": "globe = 世界；近义词就是意思相近的词",
+      "options": [
+        "mom",
+        "reply",
+        "beverage",
+        "globe"
+      ],
+      "answer": 3
+    }
   ]
 }

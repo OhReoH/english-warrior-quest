@@ -79,7 +79,18 @@ export interface Progress {
   vocabDone?: boolean;
   /** 生词本：战斗答错的题自动收录的生词（en 去重），见 core/store.ts WordEntry */
   wordBook?: WordEntry[];
+  /** 按题型的作答/答对累计，见 core/ability.ts（能力雷达图数据源） */
+  typeStats?: Record<string, { answered: number; correct: number }>;
+  /** 错题举一反三待练队列：题目 id，答错时由 core/variants.ts 生成，见 core/battle.ts */
+  variantQueue?: string[];
+  /** 学习伙伴养成状态：答对喂养、升级解锁外观，见 core/pet.ts */
+  pet?: { exp: number; level: number; skin: string };
+  /** 存档结构版本，供 migrateProgress 按版本升级；老档缺失视为 1 */
+  schemaVersion?: number;
 }
+
+/** 当前存档结构版本。新增字段/迁移逻辑时 +1。 */
+export const PROGRESS_SCHEMA_VERSION = 2;
 
 export type FontScale = 'normal' | 'large' | 'xlarge';
 
@@ -256,18 +267,25 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
-export function loadProgress(): Progress {
-  const progress = readJson<Progress>(PROGRESS_KEY, defaultProgress());
+/**
+ * 存档结构迁移：把任意旧版/脏数据补成当前 Progress 结构。
+ * 纯函数（除跨日道具清零用当前日期），可独立单测；新增字段时在此追加升级步骤并递增
+ * PROGRESS_SCHEMA_VERSION。迁移是幂等的：已符合当前结构的存档不会被改动数据。
+ */
+export function migrateProgress(raw: unknown, today = dayKey()): Progress {
+  const base = defaultProgress();
+  const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw as Partial<Progress> : {};
+  const progress: Progress = { ...base, ...src };
   progress.level = Math.max(1, Number(progress.level) || 1);
   progress.bestLevel = Math.max(progress.level, Number(progress.bestLevel) || 1);
-  progress.inventory = { ...defaultProgress().inventory, ...progress.inventory };
+  progress.inventory = { ...base.inventory, ...progress.inventory };
   // 道具当天有效：跨日（过夜）加载时清空库存；unlocked 徽标保留
-  if (progress.itemDay !== dayKey()) {
-    const empty = defaultProgress().inventory;
+  if (progress.itemDay !== today) {
+    const empty = base.inventory;
     progress.inventory = Object.fromEntries(
       Object.keys(progress.inventory).map((k) => [k, empty[k] ?? 0])
     );
-    progress.itemDay = dayKey();
+    progress.itemDay = today;
   }
   if (!Array.isArray(progress.unlocked)) progress.unlocked = [];
   if (!Array.isArray(progress.readArticles)) progress.readArticles = [];
@@ -287,7 +305,28 @@ export function loadProgress(): Progress {
   progress.wordBook = progress.wordBook.filter(
     (entry) => entry && typeof entry.en === 'string' && entry.en.trim() && typeof entry.zh === 'string'
   );
+  if (!progress.typeStats || typeof progress.typeStats !== 'object' || Array.isArray(progress.typeStats)) {
+    progress.typeStats = {};
+  }
+  for (const [key, stat] of Object.entries(progress.typeStats)) {
+    if (!stat || !Number.isFinite(stat.answered) || !Number.isFinite(stat.correct)) delete progress.typeStats[key];
+  }
+  if (!Array.isArray(progress.variantQueue)) progress.variantQueue = [];
+  progress.variantQueue = progress.variantQueue.filter((id) => typeof id === 'string').slice(-12);
+  if (!progress.pet || typeof progress.pet !== 'object' || !Number.isFinite(progress.pet.exp)) {
+    progress.pet = { exp: 0, level: 1, skin: 'chick' };
+  }
+  progress.schemaVersion = PROGRESS_SCHEMA_VERSION;
   return progress;
+}
+
+export function loadProgress(): Progress {
+  const raw = browserStorage.get(profileKey(PROGRESS_KEY, activeProfileId()));
+  let parsed: unknown = null;
+  if (raw) {
+    try { parsed = JSON.parse(raw); } catch { parsed = null; }
+  }
+  return migrateProgress(parsed);
 }
 
 export function saveProgress(progress: Progress): void {

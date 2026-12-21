@@ -20,15 +20,18 @@ export default defineConfig({
   build: {
     target: 'es2020',
     chunkSizeWarningLimit: 600,
-    rollupOptions: no3d
-      ? {}
-      : {
-          output: {
-            // three 单独成包：业务代码改动时不必重新下载引擎。
-            // 不单独拆 loaders——DRACOLoader 内联的解码器资源会随引用打包，
-            // 拆包反而造成 wasm 出现两份副本。
-            manualChunks: { three: ['three'] },
-          },
-        },
+    rollupOptions: {
+      output: {
+        // 瘦包：把体积大且稳定的模块拆成独立 chunk，浏览器并行下载、长期缓存，
+        // 业务代码改动时无需重下图标与场景引擎。shareCard 已改为动态 import。
+        // 完整版：three 单独成包（不拆 loaders，避免 wasm 双份）。
+        manualChunks: no3d
+          ? {
+              icons: ['src/icons.ts'],
+              scene2d: ['src/scene/battle-scene-2d.ts']
+            }
+          : { three: ['three'] },
+      },
+    },
   },
 });

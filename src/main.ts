@@ -3,10 +3,16 @@ import { GameAudio } from './audio';
 import { Battle, isBossLevel, BOSS_HP_MULTIPLIER, PLAYER_MAX_HP, WRONG_DAMAGE } from './core/battle';
 import { achievementStates, recordNewAchievements } from './core/achievements';
 import { claimDailyTask, dailyTaskStates } from './core/dailyTasks';
-import { pickSentence, scoreSpeech, SPEAKING_SENTENCES, type SpeakingSentence } from './core/speaking';
+import { pickSentence, scoreSpeech, wordHeatmap, SPEAKING_SENTENCES, type SpeakingSentence } from './core/speaking';
 import { monthCalendar, reportSummary, trendDays, weakTypes } from './core/report';
-import { drawBattleCard, drawReportCard, drawWeeklyCard } from './shareCard';
 import { weeklyReport } from './core/weekly';
+import { buildImagePdf, jpegDataUrlToBytes, pdfBlob } from './core/pdf';
+import { readingStars, recommendedStars, starsLabel } from './core/readingLevel';
+import { currentSkin, defaultPet, expInLevel, PET_SKINS, selectSkin, unlockedSkins } from './core/pet';
+import { CHAPTERS, chapterCleared, chapterCurrent, chapterOfLevel, chapterProgress } from './core/chapters';
+import { t, setUiLang, getUiLang, loadUiLang, UI_LANG_KEY, type UiLang } from './core/i18n';
+import { abilityStats, hasAbilityData } from './core/ability';
+import { radarSvg } from './radar';
 import {
   getMonster, getRole, getRolesWithUnlock, getStage, getItem, ITEMS,
   MONSTERS, cssColor, type Role, type Monster
@@ -36,6 +42,10 @@ import {
   reviewLearning, reviewMastered, reviewStats,
   streakDays, todayStat, type ReviewEntry
 } from './core/review';
+import {
+  hasParentLock, setParentPin, disableParentLock, verifyPin, unlockParent,
+  isParentUnlocked, lockParent, isValidPin
+} from './core/parental';
 import { BattleScene, preloadModel, onModelProgress, offModelProgress, isWebGLAvailable } from './scene/battle-scene-bridge';
 import { BattleScene2D } from './scene/battle-scene-2d';
 import { heroImageName, monsterImageName, preloadCharacterImage } from './scene/character-images';
@@ -55,6 +65,9 @@ interface BattleRenderer {
 }
 
 const RENDER_MODE_KEY = 'english_warrior_render_mode_v1';
+
+/** 界面语言：启动时读取偏好；学习题内容不随此切换。 */
+loadUiLang({ get: (key) => browserStorage.get(key) });
 
 /** 构建开关：VITE_NO_3D=1 时整作只保留 2.5D 蜡笔立绘，不加载任何 3D 模型（瘦包发布用）。 */
 const NO_3D = import.meta.env.VITE_NO_3D === '1';
@@ -82,6 +95,7 @@ interface Reading {
   translation: string;
   words: Array<{ en: string; zh: string }>;
   questions: ReadingQuestion[];
+  level?: string;
 }
 
 const READINGS = readingsData as Reading[];
@@ -146,6 +160,83 @@ function toast(message: string): void {
 }
 
 /**
+ * 弹出 PIN 输入框，返回输入的 4 位数字（取消返回 null）。
+ * validate 提供时按其结果决定能否提交，用于「验证旧密码」与「设置新密码」两种场景。
+ */
+function askPinValue(title: string, hint: string, validate?: (pin: string) => boolean): Promise<string | null> {
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay parent-pin-overlay';
+    overlay.innerHTML = `
+      <div class="overlay-card parent-pin-card">
+        <h2>${icon('shield', 22, 'h-ic')}${escapeHtml(title)}</h2>
+        <p class="muted">${escapeHtml(hint)}</p>
+        <input type="tel" inputmode="numeric" maxlength="4" class="parent-pin-input"
+               placeholder="••••" aria-label="家长密码" autocomplete="off" />
+        <p class="pin-error" aria-live="polite"></p>
+        <div class="actions">
+          <button class="btn" data-pin-cancel>取消</button>
+          <button class="btn primary" data-pin-ok>确定</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const input = overlay.querySelector<HTMLInputElement>('.parent-pin-input')!;
+    const error = overlay.querySelector<HTMLElement>('.pin-error')!;
+    const close = (value: string | null) => {
+      overlay.remove();
+      resolve(value);
+    };
+    const submit = () => {
+      const pin = input.value.trim();
+      if (!isValidPin(pin)) {
+        error.textContent = '请输入 4 位数字';
+        return;
+      }
+      if (validate && !validate(pin)) {
+        error.textContent = '密码不正确，请重试';
+        input.value = '';
+        input.focus();
+        return;
+      }
+      close(pin);
+    };
+    overlay.querySelector('[data-pin-cancel]')?.addEventListener('click', () => close(null));
+    overlay.querySelector('[data-pin-ok]')?.addEventListener('click', submit);
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/\D/g, '').slice(0, 4);
+      error.textContent = '';
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') submit();
+      if (event.key === 'Escape') close(null);
+    });
+    input.focus();
+  });
+}
+
+/** 验证家长 PIN：正确则解锁本次会话并返回 true。 */
+function askParentPin(): Promise<boolean> {
+  return askPinValue('家长验证', '此操作需要家长密码（4 位数字）', (pin) => unlockParent(pin))
+    .then((pin) => pin !== null);
+}
+
+/** 设置新 PIN 的通用流程。 */
+function askNewPin(title: string, onSet: (pin: string) => void): void {
+  void askPinValue(title, '请输入 4 位数字，请记牢', (pin) => isValidPin(pin)).then((pin) => {
+    if (pin) onSet(pin);
+  });
+}
+
+/** 敏感操作守卫：无锁或已解锁直接执行；否则先验证 PIN。拒绝时可选回滚。 */
+function guardParent(action: () => void, onDeny?: () => void): void {
+  if (!hasParentLock() || isParentUnlocked()) {
+    action();
+    return;
+  }
+  void askParentPin().then((ok) => { if (ok) action(); else onDeny?.(); });
+}
+
+/**
  * 检查新达成的徽章：写入档案并逐个弹提示。
  * silent 用于启动时——老存档早已达标的徽章只记录、不弹提示。
  */
@@ -180,11 +271,11 @@ type TabKey = 'profile' | 'shop' | 'home' | 'ranking' | 'settings';
 
 /** 底部常驻菜单：顺序与小程序版一致，只显示图标，文字放进无障碍标签。 */
 const TABS: Array<{ key: TabKey; nav: string; icon: IconName; label: string }> = [
-  { key: 'profile', nav: 'roles', icon: 'profile', label: '用户信息' },
-  { key: 'shop', nav: 'shop', icon: 'shop', label: '商店' },
-  { key: 'home', nav: 'home', icon: 'home', label: '主页' },
-  { key: 'ranking', nav: 'scores', icon: 'ranking', label: '排行榜' },
-  { key: 'settings', nav: 'settings', icon: 'settings', label: '设置' }
+  { key: 'profile', nav: 'roles', icon: 'profile', label: 'nav.profile' },
+  { key: 'shop', nav: 'shop', icon: 'shop', label: 'nav.shop' },
+  { key: 'home', nav: 'home', icon: 'home', label: 'nav.home' },
+  { key: 'ranking', nav: 'scores', icon: 'ranking', label: 'nav.ranking' },
+  { key: 'settings', nav: 'settings', icon: 'settings', label: 'nav.settings' }
 ];
 
 /** 五个页面各自的轻松可爱风背景图（SVG，随页面切换）。 */
@@ -265,7 +356,7 @@ function shell(content: string, active: TabKey = 'home'): string {
       <nav class="tabbar" aria-label="底部菜单">
         ${TABS.map((tab) => `
           <button class="tabbar-item ${tab.key === active ? 'active' : ''}" data-nav="${tab.nav}"
-            aria-label="${tab.label}" title="${tab.label}" ${tab.key === active ? 'aria-current="page"' : ''}>
+            aria-label="${t(tab.label)}" title="${t(tab.label)}" ${tab.key === active ? 'aria-current="page"' : ''}>
             <span class="tabbar-icon" aria-hidden="true">${icon(tab.icon, 26)}</span>
           </button>`).join('')}
       </nav>
@@ -311,6 +402,44 @@ function renderHeroShowdown(role: Role): string {
     </div>`;
 }
 
+/** 章节地图：当前章节进度 + 可展开的全部章节列表。 */
+function renderChapterMap(): string {
+  const current = chapterOfLevel(progress.level);
+  const pct = Math.round(chapterProgress(current, progress.level) * 100);
+  const cleared = CHAPTERS.filter((ch) => chapterCleared(ch, progress.bestLevel)).length;
+  return `
+    <section class="card chapter-card" id="chapter-card">
+      <div class="chapter-head">
+        <div class="chapter-now" style="--chapter-color:${current.color}">
+          <span class="chapter-badge">${icon(current.iconName as IconName, 20, 'h-ic')}</span>
+          <div>
+            <p class="eyebrow">第 ${current.index} 章 · ${cleared}/${CHAPTERS.length} 已通关</p>
+            <strong>${escapeHtml(current.name)}</strong>
+            <p class="muted">${escapeHtml(current.subtitle)} · 第 ${current.from}–${current.to} 关</p>
+          </div>
+        </div>
+        <button class="btn small" id="chapter-toggle">${icon('magnifier', 15, 'btn-ic')}${t('chapter.map')}</button>
+      </div>
+      <div class="chapter-progress"><span style="width:${pct}%"></span></div>
+      <div class="chapter-grid" id="chapter-grid" hidden>
+        ${CHAPTERS.map((ch) => {
+          const done = chapterCleared(ch, progress.bestLevel);
+          const now = chapterCurrent(ch, progress.level);
+          const p = Math.round(chapterProgress(ch, progress.bestLevel) * 100);
+          return `<div class="chapter-node ${done ? 'done' : ''} ${now ? 'current' : ''}" style="--chapter-color:${ch.color}">
+            <span class="chapter-node-icon">${icon(ch.iconName as IconName, 18, 'h-ic')}</span>
+            <div>
+              <strong>第 ${ch.index} 章 · ${escapeHtml(ch.name)}</strong>
+              <p class="muted">${escapeHtml(ch.subtitle)}</p>
+              <div class="chapter-mini-bar"><span style="width:${p}%"></span></div>
+            </div>
+            <span class="chapter-state">${done ? '已通关' : now ? '进行中' : '未开始'}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </section>`;
+}
+
 function renderHome(): void {
   const status = getPlaytimeStatus();
   const role = getRole(user.role);
@@ -320,11 +449,16 @@ function renderHome(): void {
   const streak = streakDays(progress);
   const totalItems = ITEMS.reduce((sum, item) => sum + (progress.inventory[item.id] ?? 0), 0);
   const tasks = dailyTaskStates(progress);
+  const pet = progress.pet ?? defaultPet();
+  const petSkin = currentSkin(pet);
+  const petExp = expInLevel(pet.exp);
+  const petRole = getRole(petSkin.roleId);
   app.innerHTML = shell(`
     <main class="screen home-screen">
+      ${renderChapterMap()}
       <section class="hero-card card">
         <div class="hero-copy">
-          <p class="eyebrow">当前进度</p>
+          <p class="eyebrow">${t('home.progress')}</p>
           <h1>第 ${progress.level} 关 · ${escapeHtml(getStage(progress.level).name)}</h1>
           <p class="muted">${escapeHtml(getStage(progress.level).desc)}。答对英语题，击败怪物，解锁新角色。</p>
           <div class="stats">
@@ -333,8 +467,8 @@ function renderHome(): void {
             <div><strong>${progress.totalWrong}</strong><span>答错题数</span></div>
           </div>
           <div class="actions">
-            <button class="btn primary" data-nav="battle">${icon('sword', 20, 'btn-ic')}开始冒险</button>
-            <button class="btn" data-nav="reading">${icon('book', 20, 'btn-ic')}阅读解锁道具</button>
+            <button class="btn primary" data-nav="battle">${icon('sword', 20, 'btn-ic')}${t('home.start')}</button>
+            <button class="btn" data-nav="reading">${icon('book', 20, 'btn-ic')}${t('home.read')}</button>
           </div>
         </div>
         ${renderHeroShowdown(role)}
@@ -342,10 +476,29 @@ function renderHome(): void {
       ${installHintHtml()}
       <section class="card info-card">
         <div>
-          <h2>${icon('speaker', 22, 'h-ic')}口语跟读</h2>
-          <p class="muted">听标准音，开口读一读，测测读得像不像</p>
+          <h2>${icon('speaker', 22, 'h-ic')}${t('home.speaking')}</h2>
+          <p class="muted">${t('home.speakingDesc')}</p>
         </div>
-        <button class="btn small" data-nav="speaking">${icon('speaker', 16, 'btn-ic')}去练习</button>
+        <button class="btn small" data-nav="speaking">${icon('speaker', 16, 'btn-ic')}${t('home.go')}</button>
+      </section>
+      <section class="card pet-card" id="pet-card">
+        <img class="pet-avatar" src="${heroImageName(petRole)}" alt="${escapeHtml(petSkin.name)}" />
+        <div class="pet-info">
+          <h2>${icon('star', 20, 'h-ic')}${t('home.pet')} · ${escapeHtml(petSkin.name)} <span class="pet-level">Lv.${pet.level}</span></h2>
+          <p class="muted">每答对一题就长经验，升级解锁新伙伴</p>
+          <div class="pet-exp"><span style="width:${petExp.need ? Math.round(petExp.current / petExp.need * 100) : 100}%"></span></div>
+          <p class="muted">${petExp.need ? `${petExp.current} / ${petExp.need} 经验` : '已满级'}</p>
+          <div class="pet-skins">
+            ${PET_SKINS.map((skin) => {
+              const unlocked = skin.unlockLevel <= pet.level;
+              const active = skin.id === pet.skin;
+              return `<button class="pet-skin ${active ? 'active' : ''} ${unlocked ? '' : 'locked'}"
+                        data-pet-skin="${skin.id}" ${unlocked ? '' : 'disabled'}
+                        title="${unlocked ? escapeHtml(skin.name) : `Lv.${skin.unlockLevel} 解锁`}">
+                        ${escapeHtml(skin.name)}</button>`;
+            }).join('')}
+          </div>
+        </div>
       </section>
       <section class="card daily-card">
         <h2>${icon('flag', 22, 'h-ic')}今日任务</h2>
@@ -367,7 +520,7 @@ function renderHome(): void {
       </section>
       <section class="card info-card">
         <div>
-          <h2>${icon('cube', 22, 'h-ic')}百宝箱</h2>
+          <h2>${icon('cube', 22, 'h-ic')}${t('home.toolbox')}</h2>
           <p class="muted">词汇量测试 · 单位对照 · 数字读法 · 动词表 · 常用口语</p>
         </div>
         <button class="btn small" data-nav="toolbox">${icon('cube', 16, 'btn-ic')}打开百宝箱</button>
@@ -388,21 +541,21 @@ function renderHome(): void {
       </section>
       <section class="card info-card">
         <div>
-          <h2>${icon('chart', 22, 'h-ic')}我的成绩</h2>
+          <h2>${icon('chart', 22, 'h-ic')}${t('home.scores')}</h2>
           <p class="muted">最高连对 ${board.bestCombo} · 答对率 ${board.accuracy}% · 数据只存本机</p>
         </div>
         <button class="btn small" data-nav="scores">${icon('chart', 16, 'btn-ic')}查看成绩</button>
       </section>
       <section class="card info-card">
         <div>
-          <h2>${icon('chart', 22, 'h-ic')}学习报告</h2>
+          <h2>${icon('chart', 22, 'h-ic')}${t('home.report')}</h2>
           <p class="muted">答题趋势 · 打卡日历 · 薄弱题型，一眼看懂进步</p>
         </div>
         <button class="btn small" data-nav="report">${icon('chart', 16, 'btn-ic')}查看报告</button>
       </section>
       <section class="card info-card review-card">
         <div>
-          <h2>${icon('magnifier', 22, 'h-ic')}错题本</h2>
+          <h2>${icon('magnifier', 22, 'h-ic')}${t('home.review')}</h2>
           <p class="muted">今天作答 ${daily.answered} 题 · 连续打卡 ${streak} 天 · 已学 ${daysLearnedTotal(progress)} 天</p>
           <p class="review-due">${rv.due > 0
             ? `有 ${rv.due} 道错题到期待复习，闯关时会优先回炉`
@@ -414,7 +567,7 @@ function renderHome(): void {
       </section>
       <section class="card info-card">
         <div>
-          <h2>${icon('clock', 22, 'h-ic')}今日时长</h2>
+          <h2>${icon('clock', 22, 'h-ic')}${t('home.time')}</h2>
           <p class="muted">${status.unlimited ? `当前档案不限制时长（每日限时设在设置里）` : `当前档案剩余约 ${status.remainMin} 分钟（每日 ${status.limitMin} 分钟，每个档案独立计算）`}</p>
         </div>
         <button class="btn small" data-nav="settings">${icon('settings', 16, 'btn-ic')}设置</button>
@@ -422,6 +575,24 @@ function renderHome(): void {
     </main>`);
   bindNav();
   bindInstallHint();
+  app.querySelector<HTMLButtonElement>('#chapter-toggle')?.addEventListener('click', () => {
+    const grid = document.querySelector<HTMLElement>('#chapter-grid');
+    if (!grid) return;
+    grid.hidden = !grid.hidden;
+    const btn = document.querySelector<HTMLButtonElement>('#chapter-toggle');
+    if (btn) btn.innerHTML = `${icon('magnifier', 15, 'btn-ic')}${grid.hidden ? t('chapter.map') : t('chapter.collapse')}`;
+  });
+  app.querySelectorAll<HTMLButtonElement>('[data-pet-skin]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!progress.pet) progress.pet = defaultPet();
+      const skinId = button.dataset.petSkin ?? '';
+      if (selectSkin(progress.pet, skinId)) {
+        saveProgress(progress);
+        renderHome();
+        toast(`伙伴换成「${PET_SKINS.find((s) => s.id === skinId)?.name ?? ''}」`);
+      }
+    });
+  });
   app.querySelectorAll<HTMLButtonElement>('[data-claim]').forEach((button) => {
     button.addEventListener('click', () => {
       const id = button.dataset.claim ?? '';
@@ -523,16 +694,19 @@ function renderRoles(): void {
       <section class="card">
         <h2>${icon('star', 20, 'h-ic')}成就徽章 <span class="badge-count">${unlockedCount}/${achievements.length}</span></h2>
         <div class="badge-grid">
-          ${achievements.map((state) => `
-            <div class="badge ${state.unlocked ? 'unlocked' : ''}" title="${escapeHtml(state.def.desc)}">
+          ${achievements.map((state) => {
+            const secret = state.def.hidden && !state.unlocked;
+            return `
+            <div class="badge ${state.unlocked ? 'unlocked' : ''} ${secret ? 'secret' : ''}" title="${secret ? '神秘成就 · 达成后揭晓' : escapeHtml(state.def.desc)}">
               <span class="medal">
                 <span class="medal-ring"></span>
-                <span class="medal-ic">${icon(state.unlocked ? state.def.icon : 'lock', 24)}</span>
+                <span class="medal-ic">${icon(secret || !state.unlocked ? 'lock' : state.def.icon, 24)}</span>
                 <span class="medal-ribbon"></span>
               </span>
-              <strong>${escapeHtml(state.def.name)}</strong>
-              <span class="badge-progress">${state.value}/${state.def.goal}</span>
-            </div>`).join('')}
+              <strong>${secret ? '???' : escapeHtml(state.def.name)}</strong>
+              <span class="badge-progress">${secret ? '???' : `${state.value}/${state.def.goal}`}</span>
+            </div>`;
+          }).join('')}
         </div>
         <div class="actions"><button class="btn small collapse-toggle" id="badges-collapse" hidden>展开全部</button></div>
       </section>
@@ -571,6 +745,24 @@ function renderSettings(): void {
         <h1>设置</h1>
         <button class="btn small back-btn" data-nav="home">${icon('back', 15, 'btn-ic')}返回</button>
       </div>
+      <section class="card setting-row parent-lock-row">
+        <div class="setting-title">${icon('shield', 24, 'h-ic')}<span><strong>家长锁</strong><p class="muted">${hasParentLock()
+          ? '已开启：修改限时、重置进度、导入存档、删除档案需输入家长密码'
+          : '开启后，修改限时等敏感操作需输入 4 位家长密码'}</p></span></div>
+        <div class="actions">
+          ${hasParentLock()
+            ? `<button class="btn small" id="parent-change-pin">${icon('pen', 14, 'btn-ic')}修改密码</button>
+               <button class="btn small" id="parent-disable">${icon('back', 14, 'btn-ic')}关闭</button>`
+            : `<button class="btn small" id="parent-enable">${icon('shield', 14, 'btn-ic')}开启</button>`}
+        </div>
+      </section>
+      <section class="card setting-row">
+        <div class="setting-title">${icon('book', 24, 'h-ic')}<span><strong>界面语言</strong><p class="muted">只切换菜单与按钮文字，学习内容不变</p></span></div>
+        <div class="lang-group" role="group" aria-label="界面语言">
+          <button class="btn small ${getUiLang() === 'zh' ? 'active' : ''}" data-ui-lang="zh" aria-pressed="${getUiLang() === 'zh'}">中文</button>
+          <button class="btn small ${getUiLang() === 'en' ? 'active' : ''}" data-ui-lang="en" aria-pressed="${getUiLang() === 'en'}">English</button>
+        </div>
+      </section>
       <section class="card setting-row">
         <div class="setting-title">${icon('speaker', 24, 'h-ic')}<span><strong>背景音乐与音效</strong><p class="muted">首次点击页面后浏览器才允许播放音频</p></span></div>
         <button class="toggle" data-toggle="sound" aria-pressed="${user.sound}">${user.sound ? '开启' : '关闭'}</button>
@@ -646,9 +838,22 @@ function renderSettings(): void {
     if (label) label.textContent = minutes === 0 ? '不限' : `${minutes} 分钟`;
   });
   app.querySelector<HTMLInputElement>('#time-limit-range')?.addEventListener('change', (event) => {
-    const minutes = normalizeTimeLimit((event.target as HTMLInputElement).value);
-    user = updateUser({ timeLimitMin: minutes });
-    toast(minutes === 0 ? '当前档案已取消时长限制' : `当前档案每日限时 ${minutes} 分钟`);
+    const slider = event.target as HTMLInputElement;
+    const minutes = normalizeTimeLimit(slider.value);
+    const oldMinutes = user.timeLimitMin;
+    guardParent(() => {
+      user = updateUser({ timeLimitMin: minutes });
+      toast(minutes === 0 ? '当前档案已取消时长限制' : `当前档案每日限时 ${minutes} 分钟`);
+    }, () => { slider.value = String(oldMinutes); });
+  });
+  app.querySelectorAll<HTMLButtonElement>('[data-ui-lang]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const lang = button.dataset.uiLang === 'en' ? 'en' : 'zh';
+      setUiLang(lang);
+      browserStorage.set(UI_LANG_KEY, lang);
+      renderSettings();
+      toast(lang === 'en' ? 'Interface language: English' : '界面语言：中文');
+    });
   });
   app.querySelectorAll<HTMLButtonElement>('[data-font-scale]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -666,10 +871,12 @@ function renderSettings(): void {
     toast(`默认画面：${renderMode === '3d' ? '真实 3D' : '2.5D 手绘'}`);
   });
   app.querySelector<HTMLButtonElement>('#reset-progress')?.addEventListener('click', () => {
-    if (!window.confirm('确定重置全部进度吗？此操作不可恢复。')) return;
-    progress = resetProgress();
-    toast('进度已重置');
-    renderSettings();
+    guardParent(() => {
+      if (!window.confirm('确定重置全部进度吗？此操作不可恢复。')) return;
+      progress = resetProgress();
+      toast('进度已重置');
+      renderSettings();
+    });
   });
 
   /* 存档备份与恢复 */
@@ -700,19 +907,21 @@ function renderSettings(): void {
     const status = document.querySelector<HTMLElement>('#backup-status');
     const reader = new FileReader();
     reader.onload = () => {
-      if (!window.confirm('导入会用备份覆盖本机全部档案，确定继续吗？')) return;
-      try {
-        const count = importBackup(String(reader.result));
-        progress = loadProgress();
-        user = loadUser();
-        audio.setEnabled(user.sound);
-        applyAccessibility();
-        renderSettings();
-        toast(`已恢复 ${count} 个档案`);
-        if (status) status.textContent = '';
-      } catch (error) {
-        if (status) status.textContent = `导入失败：${error instanceof Error ? error.message : '文件不可用'}`;
-      }
+      guardParent(() => {
+        if (!window.confirm('导入会用备份覆盖本机全部档案，确定继续吗？')) return;
+        try {
+          const count = importBackup(String(reader.result));
+          progress = loadProgress();
+          user = loadUser();
+          audio.setEnabled(user.sound);
+          applyAccessibility();
+          renderSettings();
+          toast(`已恢复 ${count} 个档案`);
+          if (status) status.textContent = '';
+        } catch (error) {
+          if (status) status.textContent = `导入失败：${error instanceof Error ? error.message : '文件不可用'}`;
+        }
+      });
     };
     reader.onerror = () => {
       if (status) status.textContent = '读取文件失败，请重试。';
@@ -762,16 +971,47 @@ function renderSettings(): void {
   });
   app.querySelectorAll<HTMLButtonElement>('[data-profile-delete]').forEach((button) => {
     button.addEventListener('click', () => {
-      const id = button.dataset.profileDelete!;
-      const target = listProfiles().find((p) => p.id === id);
-      if (!target) return;
-      if (!window.confirm(`删除档案「${target.name}」？该玩家的关卡、错题本和打卡将全部清除，不可恢复。`)) return;
-      deleteProfile(id);
-      progress = loadProgress();
-      user = loadUser();
-      applyAccessibility();
+      guardParent(() => {
+        const id = button.dataset.profileDelete!;
+        const target = listProfiles().find((p) => p.id === id);
+        if (!target) return;
+        if (!window.confirm(`删除档案「${target.name}」？该玩家的关卡、错题本和打卡将全部清除，不可恢复。`)) return;
+        deleteProfile(id);
+        progress = loadProgress();
+        user = loadUser();
+        applyAccessibility();
+        renderSettings();
+        toast('档案已删除');
+      });
+    });
+  });
+
+  /* 家长锁开关：首次设置不需验证；修改/关闭需先验证当前 PIN */
+  app.querySelector<HTMLButtonElement>('#parent-enable')?.addEventListener('click', () => {
+    askNewPin('设置家长密码', (pin) => {
+      setParentPin(pin);
+      lockParent();
       renderSettings();
-      toast('档案已删除');
+      toast('家长锁已开启，请记住密码');
+    });
+  });
+  app.querySelector<HTMLButtonElement>('#parent-change-pin')?.addEventListener('click', () => {
+    void askPinValue('验证当前密码', '请输入当前家长密码', (pin) => verifyPin(pin)).then((oldPin) => {
+      if (!oldPin) return;
+      askNewPin('设置新密码', (pin) => {
+        setParentPin(pin);
+        lockParent();
+        toast('家长密码已修改');
+      });
+    });
+  });
+  app.querySelector<HTMLButtonElement>('#parent-disable')?.addEventListener('click', () => {
+    void askPinValue('关闭家长锁', '请输入当前家长密码', (pin) => verifyPin(pin)).then((pin) => {
+      if (!pin) return;
+      if (!disableParentLock(pin)) { toast('密码不正确'); return; }
+      lockParent();
+      renderSettings();
+      toast('家长锁已关闭');
     });
   });
 }
@@ -1624,12 +1864,26 @@ function renderSpeaking(): void {
     const stars = '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars);
     const missed = r.missed.length ? `<span class="speak-miss">漏读：${r.missed.map(escapeHtml).join(' · ')}</span>` : '';
     const extra = r.extra.length ? `<span class="speak-extra">多读：${r.extra.map(escapeHtml).join(' · ')}</span>` : '';
+    // 逐词热力图：绿=读对、红=漏读，一眼看清哪个词没读准
+    const heat = wordHeatmap(current.text, heard);
+    const rawWords = current.text.trim().split(/\s+/);
+    const heatmap = rawWords.map((word, i) =>
+      `<span class="heat-word ${heat[i] ? 'hit' : 'miss'}" title="${heat[i] ? '读对了' : '没读准'}">${escapeHtml(word)}</span>`
+    ).join(' ');
+    const replay = lastAudioUrl
+      ? `<button class="btn small" id="speak-play-mine">${icon('speaker', 15, 'btn-ic')}播放我的录音</button>`
+      : '';
     resultEl.hidden = false;
     resultEl.innerHTML = `
       <div class="speak-stars" aria-label="${r.stars} 星">${stars}</div>
       <strong>${r.score} 分</strong>
+      <div class="speak-heatmap" aria-label="逐词发音热力图">${heatmap}</div>
       <div class="speak-words">${missed}${extra}</div>
-      <p class="muted">识别到：${escapeHtml(heard || '（没听清）')}</p>`;
+      <p class="muted">识别到：${escapeHtml(heard || '（没听清）')}</p>
+      ${replay ? `<div class="speak-actions">${replay}</div>` : ''}`;
+    document.querySelector('#speak-play-mine')?.addEventListener('click', () => {
+      if (lastAudioUrl) new Audio(lastAudioUrl).play().catch(() => undefined);
+    });
     setStatus(r.stars >= 3 ? '太棒了，读得非常像！' : r.stars >= 2 ? '不错，再试一次会更像！' : '别灰心，多听几遍再来！');
   }
 
@@ -1780,6 +2034,8 @@ function renderReport(): void {
   const maxAnswered = Math.max(1, ...trend.map((d) => d.stat.answered));
   const maxWeeklyAnswered = Math.max(1, ...weekly.days.map((d) => d.stat.answered));
   const weakMax = Math.max(1, ...weak.map((t) => t.count));
+  const abilities = abilityStats(progress);
+  const radarReady = hasAbilityData(progress);
   const d = new Date();
   const monthLabel = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月`;
   const readPct = summary.readTotal ? Math.round(summary.readCount / summary.readTotal * 100) : 0;
@@ -1818,6 +2074,23 @@ function renderReport(): void {
           }).join('')}
         </div>
         <p class="muted">柱子越高表示当天作答越多；绿色越深表示答对率越高。</p>
+      </section>
+
+      <section class="card radar-card">
+        <h2>${icon('chart', 20, 'h-ic')}能力雷达图</h2>
+        ${radarReady ? `
+          <div class="radar-wrap">${radarSvg(abilities)}</div>
+          <div class="radar-legend">
+            ${abilities.map((dim) => `
+              <div class="radar-legend-row">
+                <span class="radar-legend-name">${dim.name}</span>
+                <div class="weak-track"><div class="weak-fill" style="width:${dim.accuracy}%"></div></div>
+                <span class="radar-legend-val">${dim.accuracy}%</span>
+                <span class="radar-legend-cnt">${dim.answered} 题</span>
+              </div>`).join('')}
+          </div>
+          <p class="muted">六个方向覆盖全部题型；越靠外表示答对率越高。想补哪一块，就去对应关卡多练几题。</p>` : `
+          <p class="muted">还没有足够的答题数据。累计作答几题后，这里会显示你在字母、单词、听力、词汇、语法和数学六个方向的能力分布。</p>`}
       </section>
 
       <section class="card">
@@ -1896,16 +2169,18 @@ function renderReport(): void {
         <p class="muted">把这份学习报告保存成图片，发给家人朋友看看吧</p>
         <div class="speak-actions">
           <button class="btn primary" id="export-image">${icon('plus', 17, 'btn-ic')}保存为图片</button>
-          <button class="btn" id="export-print">${icon('book', 17, 'btn-ic')}打印 / 存 PDF</button>
+          <button class="btn" id="export-pdf">${icon('book', 17, 'btn-ic')}下载 PDF</button>
+          <button class="btn" id="export-print">${icon('book', 17, 'btn-ic')}打印</button>
         </div>
         <p class="muted" id="export-status" role="status"></p>
       </section>
     </main>`, 'ranking');
   bindNav();
-  document.querySelector('#export-image')?.addEventListener('click', () => {
+  document.querySelector('#export-image')?.addEventListener('click', async () => {
     const status = document.querySelector<HTMLElement>('#export-status');
     if (status) status.textContent = '正在生成图片…';
     try {
+      const { drawReportCard } = await import('./shareCard');
       const dataUrl = drawReportCard(summary, trend);
       const link = document.createElement('a');
       link.href = dataUrl;
@@ -1918,11 +2193,33 @@ function renderReport(): void {
       if (status) status.textContent = '生成图片失败，请换用「打印 / 存 PDF」。';
     }
   });
+  document.querySelector('#export-pdf')?.addEventListener('click', async () => {
+    const status = document.querySelector<HTMLElement>('#export-status');
+    if (status) status.textContent = '正在生成 PDF…';
+    try {
+      const { drawReportCard } = await import('./shareCard');
+      const jpegUrl = drawReportCard(summary, trend, new Date(), 'jpeg');
+      const jpeg = jpegDataUrlToBytes(jpegUrl);
+      const pdf = buildImagePdf(jpeg, 750, 1200);
+      const url = URL.createObjectURL(pdfBlob(pdf));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `英语勇士学习报告-${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 15000);
+      if (status) status.textContent = 'PDF 已下载，可直接发给家人。';
+    } catch {
+      if (status) status.textContent = '生成 PDF 失败，请改用「保存为图片」。';
+    }
+  });
   document.querySelector('#export-print')?.addEventListener('click', () => window.print());
-  document.querySelector('#export-weekly')?.addEventListener('click', () => {
+  document.querySelector('#export-weekly')?.addEventListener('click', async () => {
     const status = document.querySelector<HTMLElement>('#export-status');
     if (status) status.textContent = '正在生成周报图片…';
     try {
+      const { drawWeeklyCard } = await import('./shareCard');
       const dataUrl = drawWeeklyCard(weekly);
       const link = document.createElement('a');
       link.href = dataUrl;
@@ -2223,6 +2520,15 @@ function renderReview(): void {
 
 function renderReading(): void {
   const readCount = READINGS.filter((article) => progress.readArticles.includes(article.id) || progress.readArticles.includes(article.itemId)).length;
+  const recommend = recommendedStars(progress.level);
+  // 按星级升序排，同星级把「已读完」的放后面，优先推荐当前关卡适合的难度
+  const ordered = [...READINGS].sort((a, b) => {
+    const sa = readingStars(a), sb = readingStars(b);
+    if (sa !== sb) return sa - sb;
+    const da = progress.readArticles.includes(a.id) ? 1 : 0;
+    const db = progress.readArticles.includes(b.id) ? 1 : 0;
+    return da - db;
+  });
   app.innerHTML = shell(`
     <main class="screen">
       <div class="page-head">
@@ -2230,14 +2536,18 @@ function renderReading(): void {
         <button class="btn small back-btn" data-nav="home">${icon('back', 15, 'btn-ic')}返回</button>
       </div>
       <p class="muted">读完短文并答对全部问题，即可获得对应道具各 3 个。共 ${READINGS.length} 篇，已读完 ${readCount} 篇。</p>
+      <p class="reading-recommend">${icon('star', 15, 'h-ic')}第 ${progress.level} 关推荐：${starsLabel(recommend)}左右，从低星开始读更轻松</p>
       <div class="reading-grid">
-        ${READINGS.map((article) => {
+        ${ordered.map((article) => {
           const done = progress.readArticles.includes(article.id) || progress.readArticles.includes(article.itemId);
           const unlocked = progress.unlocked.includes(article.itemId);
           const state = done ? '已读完 · 可重读' : unlocked ? '可重读' : '点击阅读并答题';
           const item = getItem(article.itemId);
+          const stars = readingStars(article);
+          const starIcons = Array.from({ length: 5 }, (_, i) => i < stars ? '★' : '☆').join('');
           return `
-            <button class="card reading-card" data-reading="${article.id}">
+            <button class="card reading-card" data-reading="${article.id}" data-stars="${stars}">
+              <span class="reading-stars" aria-label="${starsLabel(stars)}难度">${starIcons}</span>
               <span class="reading-emblem">${icon(ITEM_ICON[article.itemId] ?? 'book', 26)}</span>
               <strong>${escapeHtml(article.title)}</strong>
               <span class="muted">${escapeHtml(state)}</span>
@@ -2265,7 +2575,7 @@ function renderReadingDetail(article: Reading): void {
   const item = getItem(article.itemId);
   detail.innerHTML = `
     <section class="card reading-detail">
-      <h2>${escapeHtml(article.title)}</h2>
+      <h2>${escapeHtml(article.title)} <span class="reading-stars" aria-label="${starsLabel(readingStars(article))}难度">${Array.from({ length: 5 }, (_, i) => i < readingStars(article) ? '★' : '☆').join('')}</span></h2>
       <p class="reading-target">${icon(ITEM_ICON[article.itemId] ?? 'book', 20, 'h-ic')}答对全部 ${article.questions.length} 题，获得「${escapeHtml(item?.name ?? article.itemId)}」×3</p>
       <p>${escapeHtml(article.passage)}</p>
       <p class="translation">${escapeHtml(article.translation)}</p>
@@ -2534,11 +2844,12 @@ function showQuestion(question: Question): void {
   const label = question.prompt.startsWith('🔊')
     ? `${icon('speaker', 18, 'h-ic')}${escapeHtml(question.prompt.replace(/^🔊\s*/, ''))}`
     : escapeHtml(question.prompt);
-  // 错题回炉的题标一下，让孩子知道这是复习而不是新内容
+  // 错题回炉 / 举一反三的题标一下，让孩子知道这是换方式再练而不是新内容
   const reviewTag = battle.currentIsReview ? `<span class="review-tag">${icon('magnifier', 14, 'h-ic')}复习</span>` : '';
+  const variantTag = battle.currentIsVariant ? `<span class="review-tag variant-tag">${icon('star', 14, 'h-ic')}举一反三</span>` : '';
   area.innerHTML = `
     <div class="question-top">
-      <p class="question-label">${reviewTag}${label}</p>
+      <p class="question-label">${variantTag}${reviewTag}${label}</p>
       ${question.audio ? `<button class="btn small" id="replay-audio">${icon('speaker', 15, 'btn-ic')}重听发音</button>` : ''}
     </div>
     ${battle.translateActive ? `<p class="translation">${escapeHtml(question.hint)}</p>` : ''}
@@ -2579,9 +2890,11 @@ function selectOption(index: number): void {
         ? ' · 复习成功，下次间隔更长'
         : ' · 这道错题重新排期'
       : '';
+    const variantNote = result.correct && result.variant ? ' · 举一反三成功' : '';
+    const queuedNote = result.variantsQueued ? ' · 稍后会换个方式再考你' : '';
     feedback.textContent = result.correct
-      ? `答对了！造成 ${result.damage} 点伤害${result.crit ? '（三连暴击）' : ''}${reviewNote}`
-      : `${result.result === 'defeat' ? '生命值归零，挑战失败' : `答错了，已记入错题本${reviewNote}`}${result.newWord ? ` · 生词已收录：${result.newWord.en}（${result.newWord.zh}）` : ''}`;
+      ? `答对了！造成 ${result.damage} 点伤害${result.crit ? '（三连暴击）' : ''}${reviewNote}${variantNote}`
+      : `${result.result === 'defeat' ? '生命值归零，挑战失败' : `答错了，已记入错题本${reviewNote}${queuedNote}`}${result.newWord ? ` · 生词已收录：${result.newWord.en}（${result.newWord.zh}）` : ''}`;
     feedback.className = `feedback ${result.correct ? 'good' : 'bad'}`;
   }
 
@@ -2666,9 +2979,10 @@ function useItem(id: string): void {
 }
 
 /** 结算面板里的战绩图导出；数据来自当前 Battle 实例，失败时也可保存。 */
-function shareBattleCard(victory: boolean): void {
+async function shareBattleCard(victory: boolean): Promise<void> {
   if (!battle) return;
   try {
+    const { drawBattleCard } = await import('./shareCard');
     const dataUrl = drawBattleCard({
       level: battle.level,
       correct: battle.correctCount,
