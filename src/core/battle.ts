@@ -7,6 +7,7 @@ import {
   reviewInjectionChance
 } from './review';
 import { getQuestion, stageKeyForPick, type Question } from './questions';
+import { collectWordFromQuestion } from './wordbook';
 import { consumeItem, type Progress } from './store';
 
 export const PLAYER_MAX_HP = 100;
@@ -16,6 +17,14 @@ export const CRIT_COMBO = 3;
 export const CRIT_DAMAGE = 40;
 export const WRONG_DAMAGE = 15;
 export const HEAL_AMOUNT = 30;
+
+/** Boss 关：每 7 关（7/14/21…）出现一次，怪兽血量翻倍。 */
+export const BOSS_EVERY = 7;
+export const BOSS_HP_MULTIPLIER = 2;
+
+export function isBossLevel(level: number): boolean {
+  return level > 0 && level % BOSS_EVERY === 0;
+}
 
 export type BattleResult = 'none' | 'victory' | 'defeat';
 
@@ -32,6 +41,8 @@ export interface AnswerResult {
   review: boolean;
   /** 复习题答对且已升到下一间隔（掌握进度 +1） */
   reviewAdvanced: boolean;
+  /** 答错时若从题面派生出英文生词，已自动收进生词本，这里回传词条供界面提示 */
+  newWord?: { en: string; zh: string };
 }
 
 export interface ItemResult {
@@ -44,6 +55,8 @@ export class Battle {
   readonly level: number;
   readonly stageKey: ReturnType<typeof getStageKey>;
   readonly monsterMaxHp: number;
+  /** 本关是否为 Boss 关（每 7 关一次，血量翻倍） */
+  readonly isBoss: boolean;
   monsterHp: number;
   playerHp = PLAYER_MAX_HP;
   combo = 0;
@@ -64,7 +77,8 @@ export class Battle {
   constructor(level: number, private readonly progress: Progress) {
     this.level = Math.max(1, level);
     this.stageKey = getStageKey(this.level);
-    this.monsterMaxHp = 30 + this.level * 10;
+    this.isBoss = isBossLevel(this.level);
+    this.monsterMaxHp = (30 + this.level * 10) * (this.isBoss ? BOSS_HP_MULTIPLIER : 1);
     this.monsterHp = this.monsterMaxHp;
   }
 
@@ -98,6 +112,7 @@ export class Battle {
     const correct = index === question.answer;
     const isReview = this.currentIsReview;
     let reviewAdvanced = false;
+    let newWord: { en: string; zh: string } | undefined;
     this.answeredCount += 1;
     let damage = 0;
     let crit = false;
@@ -126,6 +141,9 @@ export class Battle {
       this.progress.totalWrong += 1;
       // 答错就进错题本：1 天后再见，不会在本局反复考同一题
       recordWrong(this.progress, question);
+      // 答错的题若能派生出「英文词 + 中文」，自动收进生词本供翻阅
+      const word = collectWordFromQuestion(this.progress, question);
+      if (word) newWord = { en: word.en, zh: word.zh };
     }
 
     if (this.monsterHp <= 0) this.result = 'victory';
@@ -141,7 +159,8 @@ export class Battle {
       result: this.result,
       correctIndex: question.answer,
       review: isReview,
-      reviewAdvanced
+      reviewAdvanced,
+      newWord
     };
   }
 

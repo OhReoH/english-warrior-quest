@@ -42,6 +42,16 @@ export interface RunRecord {
   date: number;
 }
 
+/** 生词本条目：答错题目时收录题面里的主词（小写去重）。 */
+export interface WordEntry {
+  en: string;
+  zh: string;
+  /** 收录时间 */
+  addedAt: number;
+  /** 收录来源题目 id */
+  sourceId: string;
+}
+
 export interface Progress {
   level: number;
   bestLevel: number;
@@ -67,6 +77,8 @@ export interface Progress {
   challengesDone?: number;
   /** 是否在百宝箱完成过一次词汇量测试（徽章「词汇新星」用） */
   vocabDone?: boolean;
+  /** 生词本：战斗答错的题自动收录的生词（en 去重），见 core/store.ts WordEntry */
+  wordBook?: WordEntry[];
 }
 
 export type FontScale = 'normal' | 'large' | 'xlarge';
@@ -271,6 +283,10 @@ export function loadProgress(): Progress {
   if (!progress.dailyTasks || typeof progress.dailyTasks !== 'object' || Array.isArray(progress.dailyTasks)) {
     progress.dailyTasks = {};
   }
+  if (!Array.isArray(progress.wordBook)) progress.wordBook = [];
+  progress.wordBook = progress.wordBook.filter(
+    (entry) => entry && typeof entry.en === 'string' && entry.en.trim() && typeof entry.zh === 'string'
+  );
   return progress;
 }
 
@@ -372,4 +388,90 @@ export function buildScoreBoard(progress: Progress): ScoreBoard {
     runs: runs.slice(0, 10),
     fastests
   };
+}
+
+/* ============ 存档备份与恢复（换机/防误删） ============
+ * 导出：把全部档案的进度 + 设置打包成一段 JSON 文本（用户自行保存成文件）。
+ * 导入：校验结构后整包替换本机档案。导入会覆盖现有全部档案，界面上必须先确认。
+ */
+export const BACKUP_APP = 'english-warrior';
+export const BACKUP_VERSION = 1;
+
+export interface BackupProfile {
+  id: string;
+  name: string;
+  createdAt: number;
+  progress: unknown;
+  user: unknown;
+}
+
+export interface BackupFile {
+  app: typeof BACKUP_APP;
+  version: number;
+  exportedAt: number;
+  profiles: BackupProfile[];
+}
+
+export function exportBackup(): string {
+  const profiles: BackupProfile[] = listProfiles().map((p) => ({
+    id: p.id,
+    name: p.name,
+    createdAt: p.createdAt,
+    progress: JSON.parse(browserStorage.get(profileKey(PROGRESS_KEY, p.id)) ?? 'null'),
+    user: JSON.parse(browserStorage.get(profileKey(USER_KEY, p.id)) ?? 'null')
+  }));
+  return JSON.stringify({ app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: Date.now(), profiles });
+}
+
+/** 备份文件名建议：带日期，便于家长整理。 */
+export function backupFileName(now = Date.now()): string {
+  const d = new Date(now);
+  const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  return `english-warrior-backup-${stamp}.json`;
+}
+
+/** 把导出的 JSON 文本导回本机：整包替换现有档案。返回恢复的档案数；结构非法时抛错且不写任何数据。 */
+export function importBackup(raw: string): number {
+  let parsed: BackupFile;
+  try {
+    parsed = JSON.parse(raw) as BackupFile;
+  } catch {
+    throw new Error('文件不是有效的 JSON');
+  }
+  if (!parsed || parsed.app !== BACKUP_APP || !Array.isArray(parsed.profiles) || parsed.profiles.length === 0) {
+    throw new Error('不是英语勇士的存档备份文件');
+  }
+  // 先全部校验并清洗，全部通过后才落盘，避免半套档案
+  const cleaned: BackupProfile[] = [];
+  const seen = new Set<string>();
+  for (const entry of parsed.profiles) {
+    if (!entry || typeof entry.id !== 'string') continue;
+    const id = entry.id === 'default' ? 'default' : entry.id.replace(/[^A-Za-z0-9_-]/g, '');
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    cleaned.push({
+      id,
+      name: typeof entry.name === 'string' && entry.name.trim() ? entry.name.trim() : `玩家 ${cleaned.length + 1}`,
+      createdAt: Number.isFinite(entry.createdAt) ? entry.createdAt : Date.now(),
+      progress: entry.progress,
+      user: entry.user
+    });
+  }
+  if (cleaned.length === 0) throw new Error('备份里没有可恢复的档案');
+  // 清掉本机现有档案数据，再写入备份内容
+  for (const p of listProfiles()) {
+    browserStorage.remove(profileKey(PROGRESS_KEY, p.id));
+    browserStorage.remove(profileKey(USER_KEY, p.id));
+  }
+  for (const entry of cleaned) {
+    if (entry.progress && typeof entry.progress === 'object') {
+      browserStorage.set(profileKey(PROGRESS_KEY, entry.id), JSON.stringify(entry.progress));
+    }
+    if (entry.user && typeof entry.user === 'object') {
+      browserStorage.set(profileKey(USER_KEY, entry.id), JSON.stringify(entry.user));
+    }
+  }
+  cachedIndex = { active: cleaned[0].id, list: cleaned.map(({ id, name, createdAt }) => ({ id, name, createdAt })) };
+  writeProfileIndex(cachedIndex);
+  return cleaned.length;
 }

@@ -141,7 +141,7 @@ with sync_playwright() as p:
           width: r.querySelector('.weak-fill')?.style.width ?? ''
         }))"""
     )
-    check("report_growth_rows", len(growth) == 2 and growth[0]["count"] == "1/40"
+    check("report_growth_rows", len(growth) == 2 and growth[0]["count"] == f"1/{len(READINGS)}"
           and growth[1]["count"] == f"2/{BADGE_TOTAL}", json.dumps(growth, ensure_ascii=False))
 
     # —— 成绩页加入口，且可来回跳转 ——

@@ -16,8 +16,9 @@
  *   v10：题库扩容到 1000 题、阅读 40 篇 + 每日任务系统
  *   v11：学习报告看板（答题趋势 / 打卡日历 / 错题分布）
  *   v12：口语跟读（识别打分 + 录音自评降级）/ 报告导出分享图 / 字号无障碍 / 角色扩到 64 张（28 勇士 + 36 怪兽）
+ *   v23：存档备份恢复 / 自然拼读 100 题 / 生词本 / Boss 关 / 家长周报 / 结算战绩图 / 阅读 80 篇 / PWA 安装引导 / iPad 适配
  */
-const CACHE = 'english-warrior-v22';
+const CACHE = 'english-warrior-v23';
 const RUNTIME_PREFIXES = ['/models/', '/audios/', '/draco/', '/assets/', '/characters/', '/backgrounds/'];
 
 self.addEventListener('install', () => {

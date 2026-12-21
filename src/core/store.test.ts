@@ -6,10 +6,13 @@ import {
   __resetProfileCacheForTest,
   activeProfileId,
   activeProfileName,
+  backupFileName,
   browserStorage,
   createProfile,
   defaultProgress,
   deleteProfile,
+  exportBackup,
+  importBackup,
   listProfiles,
   loadProgress,
   loadUser,
@@ -165,5 +168,55 @@ describe('多档案（一机多孩子）', () => {
     grantItem(reloaded, 'hint', 1);
     saveProgress(reloaded);
     expect(loadProgress().inventory.hint).toBe(1);
+  });
+});
+
+describe('存档备份与恢复', () => {
+  beforeEach(wipe);
+
+  it('导出包含全部档案的进度与设置', () => {
+    saveProgress({ ...defaultProgress(), level: 6, totalCorrect: 88 });
+    const second = createProfile('二宝');
+    saveProgress({ ...defaultProgress(), level: 2 });
+    const text = exportBackup();
+    const parsed = JSON.parse(text);
+    expect(parsed.app).toBe('english-warrior');
+    expect(parsed.version).toBe(1);
+    expect(parsed.profiles.length).toBe(2);
+    const first = parsed.profiles.find((p: { id: string }) => p.id === 'default');
+    expect(first.progress.level).toBe(6);
+    expect(parsed.profiles.find((p: { id: string }) => p.id === second.id).progress.level).toBe(2);
+  });
+
+  it('导入整包替换现有档案，进度与名字都回来', () => {
+    saveProgress({ ...defaultProgress(), level: 6, totalCorrect: 88 });
+    createProfile('二宝');
+    saveProgress({ ...defaultProgress(), level: 2 });
+    const text = exportBackup();
+
+    // 本机清空并随便造数据
+    wipe();
+    saveProgress({ ...defaultProgress(), level: 99 });
+
+    const count = importBackup(text);
+    expect(count).toBe(2);
+    expect(listProfiles().map((p) => p.name)).toEqual(['玩家 1', '二宝']);
+    expect(activeProfileId()).toBe('default');
+    expect(loadProgress().level).toBe(6);
+    switchProfile('p2');
+    expect(loadProgress().level).toBe(2);
+  });
+
+  it('非法文件抛错且不写任何数据', () => {
+    saveProgress({ ...defaultProgress(), level: 5 });
+    expect(() => importBackup('not json')).toThrow();
+    expect(() => importBackup(JSON.stringify({ hello: 1 }))).toThrow();
+    expect(() => importBackup(JSON.stringify({ app: 'other', profiles: [] }))).toThrow();
+    expect(loadProgress().level).toBe(5);
+  });
+
+  it('文件名带日期且合法', () => {
+    const name = backupFileName(new Date('2026-01-05T10:00:00').getTime());
+    expect(name).toBe('english-warrior-backup-20260105.json');
   });
 });

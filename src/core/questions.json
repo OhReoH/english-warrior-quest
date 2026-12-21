@@ -17865,5 +17865,1207 @@
       ],
       "answer": 3
     }
+  ],
+  "phonics": [
+    {
+      "id": "ph001",
+      "prompt": "r-e-d 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "pet",
+        "sun",
+        "jet",
+        "red"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph002",
+      "prompt": "h-o-t 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "sip",
+        "pig",
+        "sad",
+        "hot"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph003",
+      "prompt": "t-a-p 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "tap",
+        "mop",
+        "jet",
+        "rub"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph004",
+      "prompt": "g-o-t 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "fat",
+        "got",
+        "nap",
+        "hut"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph005",
+      "prompt": "s-e-t 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "set",
+        "tap",
+        "fan",
+        "rug"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph006",
+      "prompt": "n-o-t 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "not",
+        "tan",
+        "fog",
+        "tip"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph007",
+      "prompt": "m-a-n 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "hot",
+        "man",
+        "bad",
+        "rub"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph008",
+      "prompt": "d-e-n 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "den",
+        "sun",
+        "pad",
+        "peg"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph009",
+      "prompt": "m-o-p 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "mop",
+        "led",
+        "set",
+        "pad"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph010",
+      "prompt": "d-a-d 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "dad",
+        "cap",
+        "pin",
+        "wig"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph011",
+      "prompt": "b-u-g 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "bug",
+        "rub",
+        "bun",
+        "sin"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph012",
+      "prompt": "r-u-g 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "fin",
+        "rug",
+        "hop",
+        "hug"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph013",
+      "prompt": "b-i-g 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "ram",
+        "ban",
+        "big",
+        "gun"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph014",
+      "prompt": "f-i-t 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "nut",
+        "hid",
+        "fit",
+        "gut"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph015",
+      "prompt": "r-a-g 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "pig",
+        "rag",
+        "sip",
+        "log"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph016",
+      "prompt": "c-a-n 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "can",
+        "net",
+        "bit",
+        "lip"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph017",
+      "prompt": "r-u-n 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "net",
+        "mix",
+        "gut",
+        "run"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph018",
+      "prompt": "g-u-n 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "hid",
+        "gun",
+        "zap",
+        "hog"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph019",
+      "prompt": "r-a-t 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "rat",
+        "sat",
+        "hat",
+        "hid"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph020",
+      "prompt": "h-e-n 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "dad",
+        "rap",
+        "gut",
+        "hen"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph021",
+      "prompt": "p-a-n 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "lag",
+        "bed",
+        "pin",
+        "pan"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph022",
+      "prompt": "s-u-b 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "sub",
+        "wed",
+        "leg",
+        "sip"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph023",
+      "prompt": "b-i-n 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "pop",
+        "bin",
+        "sub",
+        "cut"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph024",
+      "prompt": "d-a-m 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "dam",
+        "log",
+        "rap",
+        "ten"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph025",
+      "prompt": "r-a-n 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "dip",
+        "ran",
+        "fit",
+        "bun"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph026",
+      "prompt": "d-o-g 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "dog",
+        "pen",
+        "gut",
+        "wig"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph027",
+      "prompt": "k-i-t 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "top",
+        "kit",
+        "zap",
+        "pad"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph028",
+      "prompt": "p-e-g 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "peg",
+        "hit",
+        "ten",
+        "pen"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph029",
+      "prompt": "t-e-n 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "dad",
+        "ten",
+        "fan",
+        "bug"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph030",
+      "prompt": "g-a-p 拼起来是哪个单词？",
+      "hint": "先读出每个音，再把它们连起来",
+      "options": [
+        "hit",
+        "log",
+        "gap",
+        "six"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph031",
+      "prompt": "nap / map / tap 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -ap",
+      "options": [
+        "zap",
+        "bun",
+        "dot",
+        "flag"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph032",
+      "prompt": "dad / mad / bad 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -ad",
+      "options": [
+        "tan",
+        "sad",
+        "got",
+        "rig"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph033",
+      "prompt": "gut / nut / hut 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -ut",
+      "options": [
+        "zap",
+        "cut",
+        "flip",
+        "gun"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph034",
+      "prompt": "lag / bag / rag 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -ag",
+      "options": [
+        "tag",
+        "mad",
+        "nut",
+        "dip"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph035",
+      "prompt": "hot / dot / not 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -ot",
+      "options": [
+        "got",
+        "top",
+        "wed",
+        "hen"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph036",
+      "prompt": "slop / drop / mop 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -op",
+      "options": [
+        "mix",
+        "sun",
+        "hop",
+        "flip"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph037",
+      "prompt": "sip / dip / tip 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -ip",
+      "options": [
+        "lip",
+        "fin",
+        "bin",
+        "hut"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph038",
+      "prompt": "hog / jog / fog 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -og",
+      "options": [
+        "log",
+        "jug",
+        "ban",
+        "tug"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph039",
+      "prompt": "dam / ram / jam 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -am",
+      "options": [
+        "zap",
+        "mad",
+        "bad",
+        "ham"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph040",
+      "prompt": "van / tan / fan 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -an",
+      "options": [
+        "tin",
+        "bag",
+        "pin",
+        "can"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph041",
+      "prompt": "cub / sub / rub 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -ub",
+      "options": [
+        "stub",
+        "wet",
+        "gun",
+        "tip"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph042",
+      "prompt": "jet / wet / set 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -et",
+      "options": [
+        "dog",
+        "stop",
+        "rat",
+        "let"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph043",
+      "prompt": "flip / drip / clip 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -ip2",
+      "options": [
+        "ham",
+        "fed",
+        "slip",
+        "sin"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph044",
+      "prompt": "fed / wed / bed 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -ed",
+      "options": [
+        "set",
+        "man",
+        "cub",
+        "red"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph045",
+      "prompt": "spun / bun / sun 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -un",
+      "options": [
+        "rat",
+        "gun",
+        "red",
+        "fit"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph046",
+      "prompt": "hat / mat / cat 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -at",
+      "options": [
+        "tag",
+        "hit",
+        "rat",
+        "rig"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph047",
+      "prompt": "sit / bit / kit 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -it",
+      "options": [
+        "lot",
+        "wrap",
+        "fit",
+        "ten"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph048",
+      "prompt": "bug / mug / jug 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -ug",
+      "options": [
+        "hug",
+        "den",
+        "mix",
+        "red"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph049",
+      "prompt": "win / fin / pin 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -in",
+      "options": [
+        "rat",
+        "spun",
+        "sin",
+        "stub"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph050",
+      "prompt": "pig / wig / dig 都属于同一家人，下面哪个也是这一家的？",
+      "hint": "它们的结尾都是 -ig",
+      "options": [
+        "ram",
+        "jig",
+        "sap",
+        "pad"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph051",
+      "prompt": "下面哪个单词以 /l/ 音开头？",
+      "hint": "答案是开头发音为 l 的那个词",
+      "options": [
+        "sap",
+        "bad",
+        "hen",
+        "lag"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph052",
+      "prompt": "下面哪个单词以 /s/ 音开头？",
+      "hint": "答案是开头发音为 s 的那个词",
+      "options": [
+        "ran",
+        "dot",
+        "sit",
+        "fun"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph053",
+      "prompt": "下面哪个单词以 /z/ 音开头？",
+      "hint": "答案是开头发音为 z 的那个词",
+      "options": [
+        "lot",
+        "tan",
+        "zap",
+        "flag"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph054",
+      "prompt": "下面哪个单词以 /j/ 音开头？",
+      "hint": "答案是开头发音为 j 的那个词",
+      "options": [
+        "jet",
+        "keg",
+        "cap",
+        "rag"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph055",
+      "prompt": "下面哪个单词以 /t/ 音开头？",
+      "hint": "答案是开头发音为 t 的那个词",
+      "options": [
+        "spun",
+        "ham",
+        "tan",
+        "red"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph056",
+      "prompt": "下面哪个单词以 /b/ 音开头？",
+      "hint": "答案是开头发音为 b 的那个词",
+      "options": [
+        "gut",
+        "ram",
+        "bun",
+        "cut"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph057",
+      "prompt": "下面哪个单词以 /f/ 音开头？",
+      "hint": "答案是开头发音为 f 的那个词",
+      "options": [
+        "wig",
+        "fit",
+        "peg",
+        "pad"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph058",
+      "prompt": "下面哪个单词以 /n/ 音开头？",
+      "hint": "答案是开头发音为 n 的那个词",
+      "options": [
+        "mug",
+        "drag",
+        "slip",
+        "nut"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph059",
+      "prompt": "下面哪个单词以 /v/ 音开头？",
+      "hint": "答案是开头发音为 v 的那个词",
+      "options": [
+        "van",
+        "tin",
+        "mad",
+        "sin"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph060",
+      "prompt": "下面哪个单词以 /d/ 音开头？",
+      "hint": "答案是开头发音为 d 的那个词",
+      "options": [
+        "dog",
+        "bag",
+        "nut",
+        "hit"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph061",
+      "prompt": "下面哪个单词以 /h/ 音开头？",
+      "hint": "答案是开头发音为 h 的那个词",
+      "options": [
+        "hat",
+        "flip",
+        "win",
+        "fed"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph062",
+      "prompt": "下面哪个单词以 /r/ 音开头？",
+      "hint": "答案是开头发音为 r 的那个词",
+      "options": [
+        "rag",
+        "slug",
+        "hop",
+        "net"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph063",
+      "prompt": "下面哪个单词以 /m/ 音开头？",
+      "hint": "答案是开头发音为 m 的那个词",
+      "options": [
+        "mix",
+        "bad",
+        "fan",
+        "hit"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph064",
+      "prompt": "下面哪个单词以 /w/ 音开头？",
+      "hint": "答案是开头发音为 w 的那个词",
+      "options": [
+        "tug",
+        "ten",
+        "wig",
+        "sit"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph065",
+      "prompt": "下面哪个单词以 /g/ 音开头？",
+      "hint": "答案是开头发音为 g 的那个词",
+      "options": [
+        "can",
+        "wren",
+        "let",
+        "gut"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph066",
+      "prompt": "下面哪个单词以 /k/ 音开头？",
+      "hint": "答案是开头发音为 k 的那个词",
+      "options": [
+        "nut",
+        "kid",
+        "flip",
+        "bun"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph067",
+      "prompt": "下面哪个单词以 /p/ 音开头？",
+      "hint": "答案是开头发音为 p 的那个词",
+      "options": [
+        "flip",
+        "pad",
+        "hut",
+        "flop"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph068",
+      "prompt": "下面哪个单词以 /c/ 音开头？",
+      "hint": "答案是开头发音为 c 的那个词",
+      "options": [
+        "hut",
+        "bug",
+        "cap",
+        "not"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph069",
+      "prompt": "下面哪个单词以 /l/ 音开头？",
+      "hint": "答案是开头发音为 l 的那个词",
+      "options": [
+        "tin",
+        "lip",
+        "wet",
+        "fan"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph070",
+      "prompt": "下面哪个单词以 /s/ 音开头？",
+      "hint": "答案是开头发音为 s 的那个词",
+      "options": [
+        "run",
+        "tip",
+        "sat",
+        "fat"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph071",
+      "prompt": "下面哪个单词以 /d/ 音结尾？",
+      "hint": "答案是结尾发音为 d 的那个词",
+      "options": [
+        "lag",
+        "led",
+        "dig",
+        "wrap"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph072",
+      "prompt": "下面哪个单词以 /x/ 音结尾？",
+      "hint": "答案是结尾发音为 x 的那个词",
+      "options": [
+        "bin",
+        "mix",
+        "flag",
+        "keg"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph073",
+      "prompt": "下面哪个单词以 /b/ 音结尾？",
+      "hint": "答案是结尾发音为 b 的那个词",
+      "options": [
+        "nut",
+        "rub",
+        "sip",
+        "flag"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph074",
+      "prompt": "下面哪个单词以 /g/ 音结尾？",
+      "hint": "答案是结尾发音为 g 的那个词",
+      "options": [
+        "drag",
+        "kid",
+        "bin",
+        "pan"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph075",
+      "prompt": "下面哪个单词以 /n/ 音结尾？",
+      "hint": "答案是结尾发音为 n 的那个词",
+      "options": [
+        "red",
+        "zap",
+        "fan",
+        "hug"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph076",
+      "prompt": "下面哪个单词以 /m/ 音结尾？",
+      "hint": "答案是结尾发音为 m 的那个词",
+      "options": [
+        "ten",
+        "jam",
+        "man",
+        "slug"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph077",
+      "prompt": "下面哪个单词以 /t/ 音结尾？",
+      "hint": "答案是结尾发音为 t 的那个词",
+      "options": [
+        "bin",
+        "ran",
+        "led",
+        "hit"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph078",
+      "prompt": "下面哪个单词以 /p/ 音结尾？",
+      "hint": "答案是结尾发音为 p 的那个词",
+      "options": [
+        "dip",
+        "ban",
+        "pig",
+        "lag"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph079",
+      "prompt": "下面哪个单词以 /d/ 音结尾？",
+      "hint": "答案是结尾发音为 d 的那个词",
+      "options": [
+        "rap",
+        "leg",
+        "sad",
+        "jet"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph080",
+      "prompt": "下面哪个单词以 /x/ 音结尾？",
+      "hint": "答案是结尾发音为 x 的那个词",
+      "options": [
+        "pig",
+        "red",
+        "fix",
+        "mug"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph081",
+      "prompt": "下面哪个单词以 /b/ 音结尾？",
+      "hint": "答案是结尾发音为 b 的那个词",
+      "options": [
+        "ban",
+        "tub",
+        "sap",
+        "bed"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph082",
+      "prompt": "下面哪个单词以 /g/ 音结尾？",
+      "hint": "答案是结尾发音为 g 的那个词",
+      "options": [
+        "leg",
+        "can",
+        "pad",
+        "rap"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph083",
+      "prompt": "下面哪个单词以 /n/ 音结尾？",
+      "hint": "答案是结尾发音为 n 的那个词",
+      "options": [
+        "wig",
+        "mug",
+        "tin",
+        "hop"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph084",
+      "prompt": "下面哪个单词以 /m/ 音结尾？",
+      "hint": "答案是结尾发音为 m 的那个词",
+      "options": [
+        "mat",
+        "ram",
+        "rub",
+        "cat"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph085",
+      "prompt": "下面哪个单词以 /t/ 音结尾？",
+      "hint": "答案是结尾发音为 t 的那个词",
+      "options": [
+        "leg",
+        "lip",
+        "tag",
+        "rat"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph086",
+      "prompt": "下面哪个单词以 /p/ 音结尾？",
+      "hint": "答案是结尾发音为 p 的那个词",
+      "options": [
+        "hug",
+        "sip",
+        "bag",
+        "big"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph087",
+      "prompt": "下面哪个单词以 /d/ 音结尾？",
+      "hint": "答案是结尾发音为 d 的那个词",
+      "options": [
+        "rat",
+        "pad",
+        "hit",
+        "can"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph088",
+      "prompt": "把「cat」开头的 c 换成 h，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "jam",
+        "jig",
+        "fog",
+        "hat"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph089",
+      "prompt": "把「cat」开头的 c 换成 b，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "cap",
+        "cat",
+        "sit",
+        "bat"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph090",
+      "prompt": "把「man」开头的 m 换成 f，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "fan",
+        "ran",
+        "map",
+        "bun"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph091",
+      "prompt": "把「pan」开头的 p 换成 v，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "slug",
+        "dam",
+        "van",
+        "jog"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph092",
+      "prompt": "把「cap」开头的 c 换成 m，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "men",
+        "dig",
+        "map",
+        "sub"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph093",
+      "prompt": "把「bag」开头的 b 换成 r，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "rag",
+        "cap",
+        "spun",
+        "tug"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph094",
+      "prompt": "把「pig」开头的 p 换成 d，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "mug",
+        "ham",
+        "flip",
+        "dig"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph095",
+      "prompt": "把「pin」开头的 p 换成 f，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "fog",
+        "clip",
+        "fin",
+        "pig"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "ph096",
+      "prompt": "把「kit」开头的 k 换成 b，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "run",
+        "bit",
+        "mix",
+        "bid"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph097",
+      "prompt": "把「dog」开头的 d 换成 l，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "log",
+        "bit",
+        "man",
+        "leg"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "ph098",
+      "prompt": "把「mop」开头的 m 换成 t，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "wrap",
+        "top",
+        "hot",
+        "ran"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "ph099",
+      "prompt": "把「bug」开头的 b 换成 h，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "tan",
+        "ham",
+        "wren",
+        "hug"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "ph100",
+      "prompt": "把「sun」开头的 s 换成 b，变成哪个单词？",
+      "hint": "只换开头那个音，后面的音不动",
+      "options": [
+        "hop",
+        "jog",
+        "bun",
+        "hat"
+      ],
+      "answer": 2
+    }
   ]
 }

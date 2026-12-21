@@ -1,11 +1,12 @@
 import './style.css';
 import { GameAudio } from './audio';
-import { Battle, PLAYER_MAX_HP, WRONG_DAMAGE } from './core/battle';
+import { Battle, isBossLevel, BOSS_HP_MULTIPLIER, PLAYER_MAX_HP, WRONG_DAMAGE } from './core/battle';
 import { achievementStates, recordNewAchievements } from './core/achievements';
 import { claimDailyTask, dailyTaskStates } from './core/dailyTasks';
 import { pickSentence, scoreSpeech, SPEAKING_SENTENCES, type SpeakingSentence } from './core/speaking';
 import { monthCalendar, reportSummary, trendDays, weakTypes } from './core/report';
-import { drawReportCard } from './shareCard';
+import { drawBattleCard, drawReportCard, drawWeeklyCard } from './shareCard';
+import { weeklyReport } from './core/weekly';
 import {
   getMonster, getRole, getRolesWithUnlock, getStage, getItem, ITEMS,
   MONSTERS, cssColor, type Role, type Monster
@@ -20,11 +21,13 @@ import {
   VOCAB_QUESTIONS_PER_LEVEL, type TenseQuestion, type VocabQuestion
 } from './core/toolbox';
 import { BANK, type Question } from './core/questions';
+import { listWords, removeWord, clearWordBook, MAX_WORDS } from './core/wordbook';
 import {
   loadProgress, loadUser, recordRun, resetProgress, saveProgress, unlockItem, updateUser,
   buildScoreBoard, browserStorage,
   listProfiles, activeProfileId, activeProfileName, createProfile, switchProfile,
   renameProfile, deleteProfile, normalizeFontScale, normalizeTimeLimit,
+  exportBackup, importBackup, backupFileName,
   MAX_PROFILES, TIME_LIMIT_MAX, type FontScale
 } from './core/store';
 import {
@@ -86,7 +89,7 @@ const READINGS = readingsData as Reading[];
 /** 每通过多少关设置一次阅读挑战（第 4、8、12…关胜利后须读完一篇短文才能进下一关）。 */
 const CHALLENGE_EVERY = 4;
 
-/** 第 n 次挑战（n = 通关数/4）对应的短文，按顺序循环 40 篇。 */
+/** 第 n 次挑战（n = 通关数/4）对应的短文，按顺序循环全部短文。 */
 function challengeArticle(clearedLevel: number): Reading {
   const index = (Math.floor(clearedLevel / CHALLENGE_EVERY) - 1) % READINGS.length;
   return READINGS[index];
@@ -193,6 +196,63 @@ const PAGE_BG: Record<TabKey, string> = {
   settings: '/backgrounds/settings.svg'
 };
 
+/** PWA 安装引导：Chrome/Edge 走 beforeinstallprompt，iOS Safari 走手动说明。 */
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+let deferredInstallPrompt: InstallPromptEvent | null = null;
+const INSTALL_DISMISS_KEY = 'ew-install-dismissed';
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event as InstallPromptEvent;
+});
+
+function isStandaloneMode(): boolean {
+  return window.matchMedia('(display-mode: standalone)').matches
+    || (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
+function installHintHtml(): string {
+  if (isStandaloneMode() || browserStorage.get(INSTALL_DISMISS_KEY) === '1') return '';
+  const canInstall = deferredInstallPrompt !== null;
+  const ua = navigator.userAgent;
+  const isIOS = /iPad|iPhone|iPod/.test(ua)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const tip = canInstall
+    ? '点一下就能把英语勇士放到桌面，下次打开更方便。'
+    : isIOS
+      ? '在 Safari 点「分享」→「添加到主屏幕」，就能像 App 一样打开。'
+      : '在浏览器菜单选择「安装应用」或「添加到主屏幕」，即可离线打开。';
+  return `
+    <section class="card install-card" id="install-card">
+      <div>
+        <h2>${icon('plus', 22, 'h-ic')}装到桌面</h2>
+        <p class="muted">${tip}</p>
+      </div>
+      <div class="actions">
+        ${canInstall ? '<button class="btn small primary" id="install-accept">立即安装</button>' : ''}
+        <button class="btn small" id="install-dismiss">不再提示</button>
+      </div>
+    </section>`;
+}
+
+function bindInstallHint(): void {
+  document.querySelector('#install-accept')?.addEventListener('click', async () => {
+    const prompt = deferredInstallPrompt;
+    if (!prompt) return;
+    await prompt.prompt();
+    await prompt.userChoice;
+    deferredInstallPrompt = null;
+    document.querySelector('#install-card')?.classList.add('hidden');
+  });
+  document.querySelector('#install-dismiss')?.addEventListener('click', () => {
+    browserStorage.set(INSTALL_DISMISS_KEY, '1');
+    document.querySelector('#install-card')?.classList.add('hidden');
+  });
+}
+
 function shell(content: string, active: TabKey = 'home'): string {
   document.body.style.setProperty('--page-bg', `url('${PAGE_BG[active]}')`);
   return `
@@ -279,6 +339,7 @@ function renderHome(): void {
         </div>
         ${renderHeroShowdown(role)}
       </section>
+      ${installHintHtml()}
       <section class="card info-card">
         <div>
           <h2>${icon('speaker', 22, 'h-ic')}口语跟读</h2>
@@ -360,6 +421,7 @@ function renderHome(): void {
       </section>
     </main>`);
   bindNav();
+  bindInstallHint();
   app.querySelectorAll<HTMLButtonElement>('[data-claim]').forEach((button) => {
     button.addEventListener('click', () => {
       const id = button.dataset.claim ?? '';
@@ -535,7 +597,7 @@ function renderSettings(): void {
               ${listProfiles().length > 1 ? `<button class="profile-delete" data-profile-delete="${p.id}" title="删除档案">${icon('trash', 13, 'btn-ic')}</button>` : ''}
             </div>`).join('')}
         </div>
-        ${listProfiles().length < 6 ? `<button class="btn small" id="profile-add">${icon('plus', 14, 'btn-ic')}新建档案</button>` : ''}
+        ${listProfiles().length < MAX_PROFILES ? `<button class="btn small" id="profile-add">${icon('plus', 14, 'btn-ic')}新建档案</button>` : ''}
       </section>
       <section class="card setting-row accessibility-row">
         <div class="setting-title">${icon('book', 24, 'h-ic')}<span><strong>字体大小</strong><p class="muted">看不清题目时可调大，全站立即生效</p></span></div>
@@ -552,6 +614,15 @@ function renderSettings(): void {
         <div class="setting-title">${icon('cube', 24, 'h-ic')}<span><strong>画面模式</strong><p class="muted">3D 为真实模型；2.5D 为 Canvas 手绘分层。战斗中也可随时切换对比</p></span></div>
         <button class="toggle" data-toggle-render aria-pressed="${renderMode === '2.5d'}">${renderMode === '2.5d' ? '2.5D' : '3D'}</button>
       </section>`}
+      <section class="card setting-row backup-row">
+        <div class="setting-title">${icon('shield', 24, 'h-ic')}<span><strong>存档备份与恢复</strong><p class="muted">换手机或担心误删时，先把全部档案导出保存；导入会覆盖本机现有档案</p></span></div>
+        <div class="actions">
+          <button class="btn small" id="backup-export">${icon('plus', 15, 'btn-ic')}导出存档</button>
+          <button class="btn small" id="backup-import">${icon('back', 15, 'btn-ic')}导入存档</button>
+        </div>
+        <input type="file" id="backup-file" accept="application/json,.json" hidden />
+        <p class="muted" id="backup-status" role="status"></p>
+      </section>
       <section class="card setting-row">
         <div class="setting-title">${icon('trash', 24, 'h-ic')}<span><strong>重置进度</strong><p class="muted">清空关卡、道具与统计数据，不可恢复</p></span></div>
         <button class="btn danger" id="reset-progress">重置</button>
@@ -599,6 +670,54 @@ function renderSettings(): void {
     progress = resetProgress();
     toast('进度已重置');
     renderSettings();
+  });
+
+  /* 存档备份与恢复 */
+  app.querySelector<HTMLButtonElement>('#backup-export')?.addEventListener('click', () => {
+    try {
+      const text = exportBackup();
+      const link = document.createElement('a');
+      link.href = `data:application/json;charset=utf-8,${encodeURIComponent(text)}`;
+      link.download = backupFileName();
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      const status = document.querySelector<HTMLElement>('#backup-status');
+      if (status) status.textContent = `已导出 ${listProfiles().length} 个档案，请把文件收好（微信收藏/网盘都行）。`;
+    } catch {
+      const status = document.querySelector<HTMLElement>('#backup-status');
+      if (status) status.textContent = '导出失败，请重试或换用浏览器打开。';
+    }
+  });
+  app.querySelector<HTMLButtonElement>('#backup-import')?.addEventListener('click', () => {
+    document.querySelector<HTMLInputElement>('#backup-file')?.click();
+  });
+  app.querySelector<HTMLInputElement>('#backup-file')?.addEventListener('change', (event) => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const status = document.querySelector<HTMLElement>('#backup-status');
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (!window.confirm('导入会用备份覆盖本机全部档案，确定继续吗？')) return;
+      try {
+        const count = importBackup(String(reader.result));
+        progress = loadProgress();
+        user = loadUser();
+        audio.setEnabled(user.sound);
+        applyAccessibility();
+        renderSettings();
+        toast(`已恢复 ${count} 个档案`);
+        if (status) status.textContent = '';
+      } catch (error) {
+        if (status) status.textContent = `导入失败：${error instanceof Error ? error.message : '文件不可用'}`;
+      }
+    };
+    reader.onerror = () => {
+      if (status) status.textContent = '读取文件失败，请重试。';
+    };
+    reader.readAsText(file);
   });
 
   /* 档案管理 */
@@ -672,7 +791,8 @@ const TOOLBOX_ENTRIES: Array<{ id: string; name: string; desc: string; icon: Ico
   { id: 'converter', name: '单位换算器', desc: '输入数字，英制公制即时互转', icon: 'cube' },
   { id: 'themes', name: '主题词图鉴', desc: '按动物、颜色、食物翻阅分类词', icon: 'star' },
   { id: 'affixes', name: '词根词缀卡', desc: 'un-、-ful 等前后缀一卡一讲', icon: 'book' },
-  { id: 'milestones', name: '学习里程碑', desc: '看看你解锁了多少成长目标', icon: 'flag' }
+  { id: 'milestones', name: '学习里程碑', desc: '看看你解锁了多少成长目标', icon: 'flag' },
+  { id: 'wordbook', name: '我的生词本', desc: '闯关答错的单词自动收在这里', icon: 'book' }
 ];
 
 function renderToolbox(): void {
@@ -725,6 +845,7 @@ function renderToolboxEntry(id: string): void {
   else if (id === 'themes') renderThemes();
   else if (id === 'affixes') renderAffixes();
   else if (id === 'milestones') renderMilestones();
+  else if (id === 'wordbook') renderWordBook();
   else renderToolbox();
 }
 
@@ -1357,6 +1478,40 @@ function renderMilestones(): void {
     </div>`);
 }
 
+/** 生词本：闯关答错时自动收录的单词，按收录时间倒序翻阅，可逐条删除或一键清空。 */
+function renderWordBook(): void {
+  const words = listWords(progress);
+  toolboxShell('我的生词本', `
+    <div class="result-banner"><strong>共收录 ${words.length}/${MAX_WORDS} 个生词</strong><br>
+      <span class="muted">闯关答错的题里能认出「英文词 + 中文意思」的，会自动收进这里（每个档案各记各的）。</span></div>
+    ${words.length ? `
+      <div class="wordbook-grid">
+        ${words.map((entry) => `
+          <section class="card word-card">
+            <strong>${escapeHtml(entry.en)}</strong>
+            <span class="muted">${escapeHtml(entry.zh)}</span>
+            <button class="btn tiny word-remove" data-word-remove="${escapeHtml(entry.en)}" title="删除这个生词">${icon('trash', 13, 'btn-ic')}</button>
+          </section>`).join('')}
+      </div>
+      <div class="actions">
+        <button class="btn small danger" id="wordbook-clear">${icon('trash', 15, 'btn-ic')}清空生词本</button>
+      </div>` : '<p class="muted">生词本还是空的。答错题别灰心，认识的词越答越多，生词本就越丰富。</p>'}`);
+  app.querySelectorAll<HTMLButtonElement>('[data-word-remove]').forEach((button) => {
+    button.addEventListener('click', () => {
+      removeWord(progress, button.dataset.wordRemove ?? '');
+      saveProgress(progress);
+      renderWordBook();
+    });
+  });
+  app.querySelector<HTMLButtonElement>('#wordbook-clear')?.addEventListener('click', () => {
+    if (!window.confirm('确定清空生词本吗？')) return;
+    clearWordBook(progress);
+    saveProgress(progress);
+    renderWordBook();
+    toast('生词本已清空');
+  });
+}
+
 function renderShop(): void {
   // 道具全部由阅读理解解锁，没有金币系统：商店页只做持有量与获取来源的说明
   const sourceByItem = new Map<string, string>();
@@ -1619,9 +1774,11 @@ function renderSpeaking(): void {
 function renderReport(): void {
   const summary = reportSummary(progress);
   const trend = trendDays(progress, 14);
+  const weekly = weeklyReport(progress);
   const calendar = monthCalendar(progress);
   const weak = weakTypes(progress);
   const maxAnswered = Math.max(1, ...trend.map((d) => d.stat.answered));
+  const maxWeeklyAnswered = Math.max(1, ...weekly.days.map((d) => d.stat.answered));
   const weakMax = Math.max(1, ...weak.map((t) => t.count));
   const d = new Date();
   const monthLabel = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月`;
@@ -1705,6 +1862,35 @@ function renderReport(): void {
         </div>
       </section>
 
+      <section class="card weekly-card">
+        <h2>${icon('flag', 20, 'h-ic')}家长周报</h2>
+        <p class="muted">最近 7 天的小结：既有进度，也有给家长的建议。</p>
+        <div class="score-grid weekly-grid">
+          <div class="score-tile"><strong>${weekly.answered}</strong><span>本周作答</span></div>
+          <div class="score-tile"><strong>${weekly.accuracy}%</strong><span>本周答对率</span></div>
+          <div class="score-tile"><strong>${weekly.daysLearned}</strong><span>学习天数</span></div>
+          <div class="score-tile"><strong>${weekly.newWords}</strong><span>新增生词</span></div>
+        </div>
+        <div class="trend-chart weekly-trend">
+          ${weekly.days.map((day) => {
+            const answered = day.stat.answered;
+            const height = answered ? Math.max(6, Math.round(answered / maxWeeklyAnswered * 100)) : 0;
+            const rate = answered ? Math.round(day.stat.correct / answered * 100) : 0;
+            return `<div class="weekly-col" title="${day.key} · 作答 ${answered} 题${answered ? ` · 答对 ${day.stat.correct} 题（${rate}%）` : ''}">
+              <div class="trend-bar-wrap">
+                <div class="trend-bar ${answered === 0 ? 'empty' : rate >= 80 ? 'high' : rate >= 55 ? 'mid' : 'low'}" style="height:${height}%"></div>
+              </div>
+              <span class="trend-label">${day.label}</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <p class="weekly-comment">${escapeHtml(weekly.comment)}</p>
+        <p class="muted">复习 ${weekly.reviewCount} 题 · 阅读 ${weekly.readCount} 篇 · 比上个 7 天${weekly.answeredDelta >= 0 ? '多' : '少'} ${Math.abs(weekly.answeredDelta)} 题</p>
+        <div class="speak-actions">
+          <button class="btn primary" id="export-weekly">${icon('plus', 17, 'btn-ic')}保存周报图片</button>
+        </div>
+      </section>
+
       <section class="card export-card">
         <h2>${icon('star', 20, 'h-ic')}分享进步</h2>
         <p class="muted">把这份学习报告保存成图片，发给家人朋友看看吧</p>
@@ -1733,6 +1919,22 @@ function renderReport(): void {
     }
   });
   document.querySelector('#export-print')?.addEventListener('click', () => window.print());
+  document.querySelector('#export-weekly')?.addEventListener('click', () => {
+    const status = document.querySelector<HTMLElement>('#export-status');
+    if (status) status.textContent = '正在生成周报图片…';
+    try {
+      const dataUrl = drawWeeklyCard(weekly);
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = `英语勇士家长周报-${new Date().toISOString().slice(0, 10)}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      if (status) status.textContent = '周报图片已保存，可以发给家人啦！';
+    } catch {
+      if (status) status.textContent = '生成周报图片失败，请换用「打印 / 存 PDF」。';
+    }
+  });
 }
 
 function renderScores(): void {
@@ -2228,15 +2430,18 @@ function renderBattle(): void {
   audio.setBattle(true);
   const stage = getStage(progress.level);
   const monster = getMonster(progress.level);
+  const boss = isBossLevel(progress.level);
+  const monsterMaxHp = (30 + progress.level * 10) * (boss ? BOSS_HP_MULTIPLIER : 1);
   app.innerHTML = shell(`
     <main class="screen battle-screen">
       <div class="battle-head">
         <div>
           <p class="eyebrow">第 ${progress.level} 关 · ${escapeHtml(stage.name)}</p>
-          <h1>${escapeHtml(monster.name)}</h1>
+          <h1>${boss ? `<span class="boss-tag">${icon('shield', 18, 'h-ic')}BOSS</span>` : ''}${escapeHtml(monster.name)}</h1>
         </div>
         <button class="btn small" id="leave-battle">返回首页</button>
       </div>
+      ${boss ? `<div class="boss-banner card">这是 BOSS 关！怪兽血量翻倍，答对更多题才能击败它。</div>` : ''}
       <div class="hp-row">
         <div class="hp-block">
           <span>勇士</span>
@@ -2246,7 +2451,7 @@ function renderBattle(): void {
         <div class="hp-block">
           <span>怪物</span>
           <div class="hp-track"><div id="monster-hp" class="hp-fill monster"></div></div>
-          <b id="monster-hp-text">${30 + progress.level * 10}</b>
+          <b id="monster-hp-text">${monsterMaxHp}</b>
         </div>
       </div>
       <div class="scene-wrap">
@@ -2376,7 +2581,7 @@ function selectOption(index: number): void {
       : '';
     feedback.textContent = result.correct
       ? `答对了！造成 ${result.damage} 点伤害${result.crit ? '（三连暴击）' : ''}${reviewNote}`
-      : result.result === 'defeat' ? '生命值归零，挑战失败' : `答错了，已记入错题本${reviewNote}`;
+      : `${result.result === 'defeat' ? '生命值归零，挑战失败' : `答错了，已记入错题本${reviewNote}`}${result.newWord ? ` · 生词已收录：${result.newWord.en}（${result.newWord.zh}）` : ''}`;
     feedback.className = `feedback ${result.correct ? 'good' : 'bad'}`;
   }
 
@@ -2460,6 +2665,32 @@ function useItem(id: string): void {
   renderItems();
 }
 
+/** 结算面板里的战绩图导出；数据来自当前 Battle 实例，失败时也可保存。 */
+function shareBattleCard(victory: boolean): void {
+  if (!battle) return;
+  try {
+    const dataUrl = drawBattleCard({
+      level: battle.level,
+      correct: battle.correctCount,
+      wrong: Math.max(0, battle.answeredCount - battle.correctCount),
+      maxCombo: battle.maxCombo,
+      seconds: Math.max(1, Math.round((Date.now() - battleStartedAt) / 1000)),
+      victory,
+      isBoss: battle.isBoss,
+      monsterName: getMonster(battle.level).name
+    });
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = `英语勇士第${battle.level}关战绩-${new Date().toISOString().slice(0, 10)}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    toast('战绩图已保存');
+  } catch {
+    toast('战绩图生成失败，请稍后再试');
+  }
+}
+
 function showOverlay(title: string, message: string, actions: Array<{ label: string; id: string; primary?: boolean; icon?: IconName }>): void {
   const overlay = document.querySelector<HTMLElement>('#battle-overlay');
   if (!overlay) return;
@@ -2512,23 +2743,29 @@ function showVictory(): void {
     if (needChallenge) {
       showOverlay('阅读挑战', `第 ${cleared} 关通过！完成一篇阅读挑战，才能进入第 ${next} 关。`, [
         { id: 'go-challenge', label: '去完成挑战', primary: true, icon: 'book' },
+        { id: 'share-run', label: '保存战绩图', icon: 'star' },
         { id: 'overlay-home', label: '返回首页', icon: 'home' }
       ]);
       document.querySelector('#go-challenge')?.addEventListener('click', () => {
         hideOverlay();
         openReadingChallenge();
       });
+      document.querySelector('#share-run')?.addEventListener('click', () => shareBattleCard(true));
       document.querySelector('#overlay-home')?.addEventListener('click', goHome);
       return;
     }
-    showOverlay('挑战成功', `进入第 ${next} 关，新怪物正在等你。`, [
+    const bossVictory = battle?.isBoss;
+    showOverlay(bossVictory ? 'BOSS 击败！' : '挑战成功',
+      bossVictory ? `太强了！你打败了第 ${cleared} 关的 BOSS，进入第 ${next} 关。` : `进入第 ${next} 关，新怪物正在等你。`, [
       { id: 'next-level', label: '继续下一关', primary: true, icon: 'star' },
+      { id: 'share-run', label: '保存战绩图', icon: 'plus' },
       { id: 'overlay-home', label: '返回首页', icon: 'home' }
     ]);
     document.querySelector('#next-level')?.addEventListener('click', () => {
       hideOverlay();
       renderBattle();
     });
+    document.querySelector('#share-run')?.addEventListener('click', () => shareBattleCard(true));
     document.querySelector('#overlay-home')?.addEventListener('click', goHome);
   }, 900);
 }
@@ -2540,12 +2777,14 @@ function showDefeat(): void {
   syncAchievements();
   showOverlay('挑战失败', '答对更多题目就能击败怪物。', [
     { id: 'retry-level', label: '再试一次', primary: true, icon: 'sword' },
+    { id: 'share-run', label: '保存战绩图', icon: 'plus' },
     { id: 'overlay-home', label: '返回首页', icon: 'home' }
   ]);
   document.querySelector('#retry-level')?.addEventListener('click', () => {
     hideOverlay();
     renderBattle();
   });
+  document.querySelector('#share-run')?.addEventListener('click', () => shareBattleCard(false));
   document.querySelector('#overlay-home')?.addEventListener('click', goHome);
 }
 

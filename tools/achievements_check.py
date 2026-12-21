@@ -113,7 +113,10 @@ with sync_playwright() as p:
     check("badge_new_slang_shown", bool(slang), slang)
     import re as _re
     header = page.locator("h2 .badge-count").last.inner_text()
-    check("badge_count_header", bool(_re.search(r"1/\d{2}", header)), header)
+    # 徽章解锁基数会随题库/阅读扩容变化，只校验「至少 1 枚已解锁」且总数合理
+    m_before = _re.search(r"(\d+)/(\d+)", header)
+    badge_before = int(m_before.group(1)) if m_before else -1
+    check("badge_count_header", bool(m_before) and badge_before >= 1 and int(m_before.group(2)) >= 10, header)
 
     # 已解锁 vs 未解锁的样式差异（.unlocked 类 + 图标不是挂锁）
     stage5_cls = page.evaluate(
@@ -172,7 +175,8 @@ with sync_playwright() as p:
         nav(page, "roles")
         page.wait_for_selector(".badge-grid", timeout=8000)
         header2 = page.locator("h2 .badge-count").last.inner_text()
-        check("badge_count_after_unlock", bool(_re.search(r"2/\d{2}", header2)), header2)
+        m_after = _re.search(r"(\d+)/(\d+)", header2)
+        check("badge_count_after_unlock", bool(m_after) and int(m_after.group(1)) == badge_before + 1, header2)
         cls2 = page.evaluate(
             """() => [...document.querySelectorAll('.badge')].find(b => b.textContent.includes('百题斩'))?.className ?? ''"""
         )

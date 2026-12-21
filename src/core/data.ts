@@ -11,6 +11,7 @@ export type StageKey =
   | 'math'
   | 'slang'
   | 'tense'
+  | 'phonics'
   | 'mixed';
 
 export interface Stage {
@@ -34,7 +35,9 @@ export const STAGES: Record<StageKey, Stage> = {
   slang: { key: 'slang', name: '俚语小达人', range: '第 21–22 关', desc: '看懂英语俚语，选出正确的中文意思' },
   // 时态题不作为独立关卡阶段，仅在第 25 关起的综合池里穿插出现
   tense: { key: 'tense', name: '时态语法', range: '第 25 关起穿插', desc: '看时间标记，选出正确的动词形式' },
-  mixed: { key: 'mixed', name: '综合挑战', range: '第 23 关起', desc: '所有题型随机混合，第 25 关起穿插时态题' }
+  // 拼读题同样只在综合池出现（综合挑战从第 23 关开始，拼读随之登场）
+  phonics: { key: 'phonics', name: '自然拼读', range: '第 23 关起穿插', desc: '拼字母音、认词族，把单词读出来' },
+  mixed: { key: 'mixed', name: '综合挑战', range: '第 23 关起', desc: '所有题型随机混合，第 23 关起穿插拼读题、第 25 关起穿插时态题' }
 };
 
 export const STAGE_ORDER: StageKey[] = [

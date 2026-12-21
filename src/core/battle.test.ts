@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { Battle, CRIT_DAMAGE, PLAYER_MAX_HP, WRONG_DAMAGE } from './battle';
+import {
+  Battle, BOSS_EVERY, BOSS_HP_MULTIPLIER, CRIT_DAMAGE, isBossLevel, PLAYER_MAX_HP, WRONG_DAMAGE
+} from './battle';
 import { defaultProgress } from './store';
 import { BANK, questionCount } from './questions';
 import { DAY_MS, reviewDue } from './review';
@@ -71,5 +73,35 @@ describe('战斗规则', () => {
     battle.monsterHp = 10;
     battle.nextQuestion();
     expect(battle.answer(battle.question!.answer).result).toBe('victory');
+  });
+});
+
+describe('Boss 战', () => {
+  it('每 7 关是 Boss 关，其余不是', () => {
+    for (let level = 1; level <= 35; level++) {
+      expect(isBossLevel(level)).toBe(level % BOSS_EVERY === 0);
+    }
+    expect(isBossLevel(0)).toBe(false);
+  });
+
+  it('Boss 关怪兽血量翻倍', () => {
+    const normal = new Battle(8, defaultProgress());
+    const boss = new Battle(14, defaultProgress());
+    expect(boss.isBoss).toBe(true);
+    expect(boss.monsterMaxHp).toBe((30 + 14 * 10) * BOSS_HP_MULTIPLIER);
+    expect(normal.isBoss).toBe(false);
+    expect(normal.monsterMaxHp).toBe(30 + 8 * 10);
+  });
+
+  it('第 23 关起能抽到拼读题', () => {
+    const seen = new Set<string>();
+    const battle = new Battle(23, defaultProgress());
+    for (let i = 0; i < 160; i++) {
+      battle.nextQuestion();
+      if (battle.question && BANK.phonics.some((q) => q.id === battle.question!.id)) {
+        seen.add(battle.question.id);
+      }
+    }
+    expect(seen.size).toBeGreaterThan(2);
   });
 });
