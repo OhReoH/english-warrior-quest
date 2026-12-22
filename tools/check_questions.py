@@ -59,13 +59,18 @@ for type_name, questions in bank.items():
         errors.append(f"{type_name}: 题干+选项集完全重复 {len(dup)} 组，如 {dup[0][0][:30]!r}")
 
 # 5) 听力题音频文件存在
+#    注意：public/audios/ 不进仓库（素材由脚本重建），CI checkout 后目录为空，
+#    此时只校验 audio 字段存在，跳过文件存在性检查（本机开发时仍全量校验）。
+audio_dir_ready = AUDIO_DIR.is_dir() and any(AUDIO_DIR.iterdir())
+if not audio_dir_ready:
+    warnings.append("public/audios/ 不存在或为空（CI 环境），跳过音频文件存在性检查")
 for type_name, questions in bank.items():
     for question in questions:
         if question.get("type") == "audio":
             audio = question.get("audio", "")
             if not audio:
                 errors.append(f"{question['id']}: 听力题缺 audio 字段")
-            elif not (AUDIO_DIR / audio.split("/")[-1]).exists():
+            elif audio_dir_ready and not (AUDIO_DIR / audio.split("/")[-1]).exists():
                 errors.append(f"{question['id']}: 音频文件不存在 {audio}")
 
 # 6) 阅读判断题约束
