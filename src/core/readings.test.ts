@@ -6,6 +6,8 @@ interface ReadingQuestion {
   prompt: string;
   options: string[];
   answer: number;
+  /** 判断题标记（tools/add_reading_tf.py 生成） */
+  tf?: boolean;
 }
 interface Reading {
   id: string;
@@ -99,6 +101,17 @@ describe('阅读短文', () => {
         if (/moral|lesson|learn from|mean/i.test(question.prompt)) return;
         // 中文题干的词汇题（如「苹果」的英文是哪一个）本身不依赖短文
         if (/[\u3400-\u9fff]/.test(question.prompt)) return;
+        // 判断题（tf）的选项是 True/False，出处校验对象是题干里引用的句子
+        if (question.tf) {
+          const quoted = (question.prompt.match(/"([^"]+)"/) ?? [])[1] ?? '';
+          const quotedWords = (quoted.toLowerCase().match(/[a-z']+/g) ?? [])
+            .filter((word) => word.length >= 3 && !STOP.has(word) && word !== 'not' && word !== 'never' && word !== 'does');
+          const hits = quotedWords.filter((word) => text.includes(word) || vocab.includes(word)).length;
+          if (quotedWords.length > 0 && hits === 0) {
+            weak.push(`${item.id} 第 ${index + 1} 题：判断句「${quoted}」与短文无共同关键词`);
+          }
+          return;
+        }
         const answerWords = (question.options[question.answer].toLowerCase().match(/[a-z']+/g) ?? [])
           .filter((word) => word.length >= 3 && !STOP.has(word));
         const hits = answerWords.filter((word) => text.includes(word) || vocab.includes(word)).length;

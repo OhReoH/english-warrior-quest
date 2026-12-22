@@ -20,7 +20,7 @@
  *   v24：能力雷达图 / 连续打卡隐藏成就
  *   v25：近义词题型 / 错题举一反三 / 家长 PIN 锁 / 报告导出 PDF / 章节地图 / 分级阅读 / 伙伴养成 / 口语逐词热力图 / 代码分包 / 存档版本迁移 / 无障碍增强 / 中英双语界面
  */
-const CACHE = 'english-warrior-v25';
+const CACHE = 'english-warrior-v26';
 const RUNTIME_PREFIXES = ['/models/', '/audios/', '/draco/', '/assets/', '/characters/', '/backgrounds/'];
 
 self.addEventListener('install', () => {

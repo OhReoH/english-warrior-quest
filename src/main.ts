@@ -9,8 +9,17 @@ import { weeklyReport } from './core/weekly';
 import { buildImagePdf, jpegDataUrlToBytes, pdfBlob } from './core/pdf';
 import { readingStars, recommendedStars, starsLabel } from './core/readingLevel';
 import { currentSkin, defaultPet, expInLevel, PET_SKINS, selectSkin, unlockedSkins } from './core/pet';
-import { CHAPTERS, chapterCleared, chapterCurrent, chapterOfLevel, chapterProgress } from './core/chapters';
+import { CHAPTERS, chapterCleared, chapterCurrent, chapterOfLevel, chapterProgress, newlyClearedChapter } from './core/chapters';
 import { t, setUiLang, getUiLang, loadUiLang, UI_LANG_KEY, type UiLang } from './core/i18n';
+import {
+  notificationsSupported,
+  reminderEnabled,
+  reminderHour,
+  requestReminderPermission,
+  setReminderEnabled,
+  setReminderHour,
+  startReminderTimer
+} from './core/reminder';
 import { abilityStats, hasAbilityData } from './core/ability';
 import { radarSvg } from './radar';
 import {
@@ -26,6 +35,9 @@ import {
   ORAL_PHRASES, TIME_GROUPS, TIME_TIPS, UNIT_GROUPS, VOCAB_LEVELS, VOCAB_PASS_MIN,
   VOCAB_QUESTIONS_PER_LEVEL, type TenseQuestion, type VocabQuestion
 } from './core/toolbox';
+import { buildAffixQuiz } from './core/affixQuiz';
+import { buildCsvReport } from './core/csvReport';
+import { buildDictationRound, checkDictation, dictationAudio, dictationVerdict, type DictationWord } from './core/dictation';
 import { BANK, type Question } from './core/questions';
 import { listWords, removeWord, clearWordBook, MAX_WORDS } from './core/wordbook';
 import {
@@ -85,6 +97,8 @@ interface ReadingQuestion {
   prompt: string;
   options: string[];
   answer: number;
+  /** 判断题标记：tools/add_reading_tf.py 生成，v26 起 */
+  tf?: boolean;
 }
 
 interface Reading {
@@ -768,6 +782,20 @@ function renderSettings(): void {
         <button class="toggle" data-toggle="sound" aria-pressed="${user.sound}">${user.sound ? '开启' : '关闭'}</button>
       </section>
       <section class="card setting-row">
+        <div class="setting-title">${icon('speaker', 24, 'h-ic')}<span><strong>听力语速</strong><p class="muted">慢速适合刚启蒙的孩子，答对率上来了再调快</p></span></div>
+        <div class="lang-group" role="group" aria-label="听力语速">
+          ${[['0.8', '慢速'], ['1', '正常'], ['1.2', '快速']].map(([v, label]) => `
+            <button class="btn small ${String(user.speechRate ?? 1) === v ? 'active' : ''}" data-speech-rate="${v}" aria-pressed="${String(user.speechRate ?? 1) === v}">${label}</button>`).join('')}
+        </div>
+      </section>
+      <section class="card setting-row">
+        <div class="setting-title">${icon('clock', 24, 'h-ic')}<span><strong>每日闯关提醒</strong><p class="muted">${notificationsSupported() ? `每天固定时间提醒打卡（当前设定 ${reminderHour()} 点），安装到桌面后效果最佳` : '当前浏览器不支持通知，可先安装到桌面再试'}</p></span></div>
+        <div class="reminder-group">
+          <button class="toggle" id="reminder-toggle" aria-pressed="${reminderEnabled()}">${reminderEnabled() ? '开启' : '关闭'}</button>
+          ${reminderEnabled() ? `<select id="reminder-hour" aria-label="提醒时刻">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === reminderHour() ? 'selected' : ''}>${h} 点</option>`).join('')}</select>` : ''}
+        </div>
+      </section>
+      <section class="card setting-row">
         <div class="setting-title">${icon('vibrate', 24, 'h-ic')}<span><strong>受击震动</strong><p class="muted">仅在支持震动 API 的设备上生效</p></span></div>
         <button class="toggle" data-toggle="vibrate" aria-pressed="${user.vibrate}">${user.vibrate ? '开启' : '关闭'}</button>
       </section>
@@ -855,6 +883,37 @@ function renderSettings(): void {
       toast(lang === 'en' ? 'Interface language: English' : '界面语言：中文');
     });
   });
+  app.querySelectorAll<HTMLButtonElement>('[data-speech-rate]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const rate = Number(button.dataset.speechRate);
+      user = updateUser({ speechRate: rate });
+      audio.setRate(rate);
+      renderSettings();
+      toast(rate < 1 ? '听力语速：慢速' : rate > 1 ? '听力语速：快速' : '听力语速：正常');
+    });
+  });
+  const reminderToggle = app.querySelector<HTMLButtonElement>('#reminder-toggle');
+  reminderToggle?.addEventListener('click', async () => {
+    if (!reminderEnabled()) {
+      const granted = await requestReminderPermission();
+      if (!granted) {
+        toast(notificationsSupported() ? '通知权限被拒绝，请在浏览器设置里允许后再开' : '当前浏览器不支持通知');
+        return;
+      }
+      setReminderEnabled(true);
+      startReminderTimer();
+      toast(`每日提醒已开启：${reminderHour()} 点`);
+    } else {
+      setReminderEnabled(false);
+      toast('每日提醒已关闭');
+    }
+    renderSettings();
+  });
+  app.querySelector<HTMLSelectElement>('#reminder-hour')?.addEventListener('change', (event) => {
+    setReminderHour(Number((event.target as HTMLSelectElement).value));
+    renderSettings();
+    toast(`提醒时刻改为 ${reminderHour()} 点`);
+  });
   app.querySelectorAll<HTMLButtonElement>('[data-font-scale]').forEach((button) => {
     button.addEventListener('click', () => {
       const scale = normalizeFontScale(button.dataset.fontScale);
@@ -938,6 +997,7 @@ function renderSettings(): void {
       progress = loadProgress();
       user = loadUser();
       audio.setEnabled(user.sound);
+      audio.setRate(user.speechRate ?? 1);
       applyAccessibility(); // 字号/对比度随档案隔离，切换后重新套用
       renderSettings(); // 先重渲染：toast 节点在 shell 内，必须在重渲染后再弹
       toast(`已切换到 ${activeProfileName()}`);
@@ -1031,6 +1091,8 @@ const TOOLBOX_ENTRIES: Array<{ id: string; name: string; desc: string; icon: Ico
   { id: 'converter', name: '单位换算器', desc: '输入数字，英制公制即时互转', icon: 'cube' },
   { id: 'themes', name: '主题词图鉴', desc: '按动物、颜色、食物翻阅分类词', icon: 'star' },
   { id: 'affixes', name: '词根词缀卡', desc: 'un-、-ful 等前后缀一卡一讲', icon: 'book' },
+  { id: 'affixquiz', name: '词缀练习赛', desc: '60 道词缀题，学了就练', icon: 'bolt' },
+  { id: 'dictation', name: '听写挑战赛', desc: '听发音、拼单词，看你能连对几个', icon: 'speaker' },
   { id: 'milestones', name: '学习里程碑', desc: '看看你解锁了多少成长目标', icon: 'flag' },
   { id: 'wordbook', name: '我的生词本', desc: '闯关答错的单词自动收在这里', icon: 'book' }
 ];
@@ -1084,6 +1146,8 @@ function renderToolboxEntry(id: string): void {
   else if (id === 'converter') renderConverter();
   else if (id === 'themes') renderThemes();
   else if (id === 'affixes') renderAffixes();
+  else if (id === 'affixquiz') startAffixQuiz();
+  else if (id === 'dictation') startDictation();
   else if (id === 'milestones') renderMilestones();
   else if (id === 'wordbook') renderWordBook();
   else renderToolbox();
@@ -1682,6 +1746,154 @@ function renderAffixes(): void {
   });
 }
 
+/** 词缀练习赛：60 道派生题逐题作答，答错时回看词缀卡讲解。 */
+function startAffixQuiz(): void {
+  const quiz = buildAffixQuiz();
+  let index = 0;
+  let correct = 0;
+
+  const render = (): void => {
+    if (index >= quiz.length) {
+      toolboxShell('词缀练习赛 · 结果', `
+        <div class="result-banner"><strong>完成 ${quiz.length} 题，答对 ${correct} 题。</strong><br>
+          <span class="muted">${correct >= 48
+            ? '词缀掌握得非常扎实！读到生词先拆一拆，很多词的意思能猜出来。'
+            : '答错的题都会给出词缀卡讲解，再来一轮，正确率会更高。'}</span></div>
+        <div class="actions">
+          <button class="btn primary" id="affixquiz-retry">${icon('bolt', 20, 'btn-ic')}再练一轮</button>
+          <button class="btn" data-nav="toolbox">回百宝箱</button>
+        </div>`);
+      document.querySelector('#affixquiz-retry')?.addEventListener('click', startAffixQuiz);
+      return;
+    }
+
+    const q = quiz[index];
+    toolboxShell('词缀练习赛', `
+      <p class="muted">12 个词缀 × 5 题 = ${quiz.length} 题。先自己想，再点选项。</p>
+      <p class="muted">第 ${index + 1}/${quiz.length} 题 · 答对 ${correct}</p>
+      <p class="question-label"><strong>${escapeHtml(q.prompt)}</strong></p>
+      <div class="options">
+        ${q.options.map((option, i) => `<button class="option" data-affixquiz-answer="${i}">${escapeHtml(option)}</button>`).join('')}
+      </div>
+      <div id="affixquiz-feedback"></div>`);
+
+    app.querySelectorAll<HTMLButtonElement>('[data-affixquiz-answer]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const picked = Number(button.dataset.affixquizAnswer);
+        const ok = picked === q.answer;
+        if (ok) correct += 1;
+        const card = AFFIXES.find((a) => a.affix === q.affix);
+        const hint = card
+          ? `${card.affix}（${card.type}）= ${card.meaning}，如 ${card.examples.slice(0, 2).map(([w, zh]) => `${w}（${zh}）`).join('、')}`
+          : '';
+        const feedback = document.querySelector<HTMLElement>('#affixquiz-feedback');
+        if (!feedback) return;
+        feedback.innerHTML = `
+          <div class="tense-feedback ${ok ? 'ok' : 'bad'}">
+            <strong>${ok ? '答对了！' : `答错了，正确答案是 ${escapeHtml(q.options[q.answer])}`}</strong>
+            <span>${escapeHtml(hint)}</span>
+          </div>
+          <div class="actions"><button class="btn small" id="affixquiz-next">${index + 1 >= quiz.length ? '看结果' : '下一题'}</button></div>`;
+        app.querySelectorAll<HTMLButtonElement>('[data-affixquiz-answer]').forEach((b) => { b.disabled = true; });
+        document.querySelector('#affixquiz-next')?.addEventListener('click', () => {
+          index += 1;
+          render();
+        });
+      });
+    });
+  };
+
+  render();
+}
+
+/** 听写挑战赛：听发音、手写拼写，每轮 10 词，答完出结果。 */
+function startDictation(): void {
+  const round: DictationWord[] = buildDictationRound();
+  let index = 0;
+  let correct = 0;
+  let wrong: DictationWord[] = [];
+
+  const render = (): void => {
+    if (index >= round.length) {
+      toolboxShell('听写挑战赛 · 结果', `
+        <div class="result-banner"><strong>听写 ${round.length} 词，写对 ${correct} 个。</strong><br>
+          <span class="muted">${escapeHtml(dictationVerdict(correct, round.length))}</span></div>
+        ${wrong.length ? `
+          <section class="card">
+            <h2>写错的词，再听一遍</h2>
+            ${wrong.map((w) => `
+              <p class="dictation-review">
+                <button class="time-speak" data-dicta-speak="${escapeHtml(w.en)}" aria-label="朗读 ${escapeHtml(w.en)}">${icon('speaker', 15)}</button>
+                <strong>${escapeHtml(w.en)}</strong> <span class="muted">${escapeHtml(w.zh)}</span>
+              </p>`).join('')}
+          </section>` : ''}
+        <div class="actions">
+          <button class="btn primary" id="dictation-retry">${icon('bolt', 20, 'btn-ic')}再来一轮</button>
+          <button class="btn" data-nav="toolbox">回百宝箱</button>
+        </div>`);
+      document.querySelector('#dictation-retry')?.addEventListener('click', startDictation);
+      app.querySelectorAll<HTMLButtonElement>('[data-dicta-speak]').forEach((button) => {
+        button.addEventListener('click', () => audio.playQuestion(dictationAudio(button.dataset.dictaSpeak ?? '')));
+      });
+      return;
+    }
+
+    const word = round[index];
+    toolboxShell('听写挑战赛', `
+      <p class="muted">听发音，把单词拼出来。可以先多听几遍，写完再提交。</p>
+      <p class="muted">第 ${index + 1}/${round.length} 词 · 写对 ${correct}</p>
+      <div class="dictation-play">
+        <button class="btn primary" id="dictation-speak">${icon('speaker', 22, 'btn-ic')}再听一遍</button>
+        <span class="muted">中文意思：${escapeHtml(word.zh)}</span>
+      </div>
+      <input class="dictation-input" id="dictation-answer" type="text" autocomplete="off"
+        autocapitalize="off" autocorrect="off" spellcheck="false"
+        placeholder="在这里拼写单词" aria-label="拼写听到的单词" maxlength="20">
+      <div id="dictation-feedback"></div>`);
+
+    const replay = (): void => audio.playQuestion(dictationAudio(word.en));
+    document.querySelector('#dictation-speak')?.addEventListener('click', replay);
+    replay();
+
+    const input = document.querySelector<HTMLInputElement>('#dictation-answer');
+    const submit = (): void => {
+      if (!input) return;
+      const value = input.value;
+      const ok = checkDictation(value, word.en);
+      if (ok) correct += 1; else wrong.push(word);
+      const feedback = document.querySelector<HTMLElement>('#dictation-feedback');
+      if (!feedback) return;
+      feedback.innerHTML = `
+        <div class="tense-feedback ${ok ? 'ok' : 'bad'}">
+          <strong>${ok ? '写对了！' : `正确拼写：${escapeHtml(word.en)}`}</strong>
+          <span>${escapeHtml(word.en)} = ${escapeHtml(word.zh)}</span>
+        </div>
+        <div class="actions"><button class="btn small" id="dictation-next">${index + 1 >= round.length ? '看结果' : '下一个词'}</button></div>`;
+      if (input) input.disabled = true;
+      document.querySelector('#dictation-next')?.addEventListener('click', () => {
+        index += 1;
+        render();
+      });
+    };
+    document.querySelector('#dictation-next')?.remove();
+    input?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (!document.querySelector('#dictation-next')) submit();
+        else (document.querySelector('#dictation-next') as HTMLButtonElement)?.click();
+      }
+    });
+    input?.insertAdjacentHTML('afterend', '<div class="actions"><button class="btn primary small" id="dictation-submit">提交</button></div>');
+    document.querySelector('#dictation-submit')?.addEventListener('click', () => {
+      if (!document.querySelector('#dictation-next')) submit();
+      else (document.querySelector('#dictation-next') as HTMLButtonElement)?.click();
+    });
+    input?.focus();
+  };
+
+  render();
+}
+
 /** 学习里程碑：全部从现有 Progress 派生，不新增存档字段。 */
 function renderMilestones(): void {
   const summary = reportSummary(progress);
@@ -2170,6 +2382,7 @@ function renderReport(): void {
         <div class="speak-actions">
           <button class="btn primary" id="export-image">${icon('plus', 17, 'btn-ic')}保存为图片</button>
           <button class="btn" id="export-pdf">${icon('book', 17, 'btn-ic')}下载 PDF</button>
+          <button class="btn" id="export-csv">${icon('chart', 17, 'btn-ic')}导出 CSV 报表</button>
           <button class="btn" id="export-print">${icon('book', 17, 'btn-ic')}打印</button>
         </div>
         <p class="muted" id="export-status" role="status"></p>
@@ -2215,6 +2428,24 @@ function renderReport(): void {
     }
   });
   document.querySelector('#export-print')?.addEventListener('click', () => window.print());
+  document.querySelector('#export-csv')?.addEventListener('click', () => {
+    const status = document.querySelector<HTMLElement>('#export-status');
+    try {
+      const { filename, content } = buildCsvReport(progress);
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 15000);
+      if (status) status.textContent = 'CSV 报表已下载，Excel / WPS 可直接打开。';
+    } catch {
+      if (status) status.textContent = '导出 CSV 失败，请稍后再试。';
+    }
+  });
   document.querySelector('#export-weekly')?.addEventListener('click', async () => {
     const status = document.querySelector<HTMLElement>('#export-status');
     if (status) status.textContent = '正在生成周报图片…';
@@ -2820,6 +3051,7 @@ function renderBattle(): void {
   });
 
   audio.setEnabled(user.sound);
+  audio.setRate(user.speechRate ?? 1);
   app.querySelector<HTMLButtonElement>('#attack-btn')?.addEventListener('click', () => {
     if (locked || !battle || battle.question || battle.result !== 'none') return;
     showQuestion(battle.nextQuestion());
@@ -3045,6 +3277,7 @@ function showVictory(): void {
   finishRun();
   const cleared = battle ? battle.level : progress.level;
   const next = cleared + 1;
+  const prevBest = progress.bestLevel;
   progress.level = next;
   progress.bestLevel = Math.max(progress.bestLevel, next);
   syncAchievements();
@@ -3052,8 +3285,32 @@ function showVictory(): void {
   const needChallenge = cleared > 0 && cleared % CHALLENGE_EVERY === 0;
   if (needChallenge) progress.challengePending = cleared;
   saveProgress(progress);
-  // 等庆祝动画播一会儿再弹结算面板，纸屑更看得见
+  // 章节通关仪式：本次胜利恰好跨过某章最后一关时，用专属结算画面庆祝
+  const ceremony = newlyClearedChapter(prevBest, progress.bestLevel);
   window.setTimeout(() => {
+    if (ceremony) {
+      showOverlay(`「${ceremony.name}」章节通关！`,
+        `${cleared} 关全部拿下！你完成了「${ceremony.name} · ${ceremony.subtitle}」，这座章节勋章归你了。下一站：${ceremony.index < CHAPTERS.length ? `「${CHAPTERS[ceremony.index].name}」` : '更远的挑战'}。`, [
+        { id: 'next-level', label: '进入新章节', primary: true, icon: 'star' },
+        { id: 'share-run', label: '保存战绩图', icon: 'plus' },
+        { id: 'overlay-home', label: '返回首页', icon: 'home' }
+      ]);
+      document.querySelector('#battle-overlay .overlay-card')?.classList.add('ceremony');
+      const card = document.querySelector<HTMLElement>('#battle-overlay .overlay-card');
+      if (card) {
+        card.insertAdjacentHTML('afterbegin', `
+          <div class="ceremony-medal" style="background:${ceremony.color}" aria-hidden="true">
+            ${icon(ceremony.iconName as IconName, 40)}
+          </div>`);
+      }
+      document.querySelector('#next-level')?.addEventListener('click', () => {
+        hideOverlay();
+        renderBattle();
+      });
+      document.querySelector('#share-run')?.addEventListener('click', () => shareBattleCard(true));
+      document.querySelector('#overlay-home')?.addEventListener('click', goHome);
+      return;
+    }
     if (needChallenge) {
       showOverlay('阅读挑战', `第 ${cleared} 关通过！完成一篇阅读挑战，才能进入第 ${next} 关。`, [
         { id: 'go-challenge', label: '去完成挑战', primary: true, icon: 'book' },
@@ -3150,6 +3407,9 @@ function prefetchAssets(): void {
 
 window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 audio.setEnabled(user.sound);
+audio.setRate(user.speechRate ?? 1);
+// 每日闯关提醒：开启时启动分钟级检查定时器
+if (reminderEnabled()) startReminderTimer();
 // 老存档里早已达成的徽章先静默记录，避免一进游戏就弹一串提示
 syncAchievements(true);
 applyAccessibility();

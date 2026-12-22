@@ -105,6 +105,8 @@ export interface User {
   fontScale: FontScale;
   /** 高对比度模式（加深文字与边框），老存档缺字段补 false */
   highContrast: boolean;
+  /** 听力语速（0.8 慢 / 1 正常 / 1.2 快）；老存档缺字段补 1 */
+  speechRate?: number;
 }
 
 /** 时长滑块范围：0（不限）到 60 分钟，步进 5。 */
@@ -354,6 +356,8 @@ export function loadUser(): User {
     }
   }
   user.timeLimitMin = normalizeTimeLimit(user.timeLimitMin);
+  const rate = Number(user.speechRate);
+  user.speechRate = [0.8, 1, 1.2].includes(rate) ? rate : 1;
   return user;
 }
 

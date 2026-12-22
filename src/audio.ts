@@ -41,6 +41,8 @@ export class GameAudio {
   private bgmGain: GainNode | null = null;
   /** 是否正在战斗页（含阅读挑战），决定基础音量档 */
   private inBattle = false;
+  /** 听力语速档位：0.8 慢速 / 1 正常 / 1.2 快速 */
+  private rate: number = 1;
 
   constructor() {
     this.bgm.loop = true;
@@ -201,11 +203,19 @@ export class GameAudio {
     }
   }
 
+  /** 设置听力语速档位（0.8/1/1.2），对正在播的题目即时生效。 */
+  setRate(rate: number): void {
+    const clamped = Math.min(1.2, Math.max(0.8, rate));
+    this.rate = clamped;
+    if (this.question) this.question.playbackRate = clamped;
+  }
+
   /** 题目/选项音频播放：期间背景音增益归零，播完按当前档位恢复。 */
   playQuestion(src: string): void {
     if (!this.enabled || !src) return;
     this.stopQuestion();
     const audio = new Audio(src);
+    audio.playbackRate = this.rate;
     this.question = audio;
     const finish = () => {
       if (this.question === audio) this.question = null;

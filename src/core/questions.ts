@@ -59,6 +59,63 @@ export function getQuestion(stageKey: StageKey | string, excludeId?: string): Qu
   return pool.find((question) => question.id !== excludeId) ?? pool[0];
 }
 
+/** 自适应抽题的最小样本量：不足时权重恒为 1，避免偶然波动带偏抽题。 */
+export const ADAPTIVE_MIN_SAMPLES = 5;
+
+export interface TypeStatLike {
+  answered: number;
+  correct: number;
+}
+
+/**
+ * 自适应权重：把题型统计换成抽题权重。
+ * 样本 < 5 → 1；答对率 < 40% → 2；< 60% → 1.5；其余 → 1。
+ * 孩子把薄弱项练上来后权重自动回落到 1。
+ */
+export function adaptiveWeight(stat?: TypeStatLike): number {
+  if (!stat || stat.answered < ADAPTIVE_MIN_SAMPLES) return 1;
+  const accuracy = stat.correct / stat.answered;
+  if (accuracy < 0.4) return 2;
+  if (accuracy < 0.6) return 1.5;
+  return 1;
+}
+
+/**
+ * 综合池加权抽题型：按 adaptiveWeight 轮盘抽取。
+ * 无统计或全员权重 1 时与均匀随机行为一致。
+ */
+export function pickMixedKey(
+  typeStats?: Record<string, TypeStatLike>,
+  rand: () => number = Math.random
+): string {
+  if (!typeStats || typeof typeStats !== 'object') {
+    return MIXED_KEYS[Math.floor(rand() * MIXED_KEYS.length)];
+  }
+  const weights = MIXED_KEYS.map((key) => adaptiveWeight(typeStats[key]));
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  if (total <= 0) return MIXED_KEYS[Math.floor(rand() * MIXED_KEYS.length)];
+  let roll = rand() * total;
+  for (let i = 0; i < MIXED_KEYS.length; i++) {
+    roll -= weights[i];
+    if (roll <= 0) return MIXED_KEYS[i];
+  }
+  return MIXED_KEYS[MIXED_KEYS.length - 1];
+}
+
+/** 自适应抽题：综合池按薄弱度加权选题型，单题型关卡照旧直抽。 */
+export function getAdaptiveQuestion(
+  stageKey: StageKey | string,
+  excludeId: string | undefined,
+  typeStats?: Record<string, TypeStatLike>,
+  rand: () => number = Math.random
+): Question {
+  if (stageKey !== 'mixed') return getQuestion(stageKey, excludeId);
+  const key = pickMixedKey(typeStats, rand);
+  const pool = shuffle(BANK[key] ?? BANK.vowel);
+  return pool.find((question) => question.id !== excludeId) ?? pool[0];
+}
+
+
 export function getAllAudioPaths(): string[] {
   const paths: string[] = [];
   for (const list of Object.values(BANK)) {

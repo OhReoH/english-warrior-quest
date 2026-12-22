@@ -6,7 +6,7 @@ import {
   reviewDue,
   reviewInjectionChance
 } from './review';
-import { findQuestionById, getQuestion, stageKeyForPick, type Question } from './questions';
+import { findQuestionById, getAdaptiveQuestion, stageKeyForPick, type Question } from './questions';
 import { collectWordFromQuestion } from './wordbook';
 import { recordTypeAnswer } from './ability';
 import { findVariants } from './variants';
@@ -125,9 +125,10 @@ export class Battle {
     const review = !variant && dueCount > 0 && Math.random() < reviewInjectionChance(dueCount)
       ? pickReviewQuestion(this.progress, undefined, this.lastQuestionId)
       : null;
-    const question = variant ?? review ?? getQuestion(
+    const question = variant ?? review ?? getAdaptiveQuestion(
       stageKeyForPick(this.stageKey, this.level),
-      this.lastQuestionId
+      this.lastQuestionId,
+      this.progress.typeStats
     );
     this.currentIsVariant = variant !== null;
     this.currentIsReview = review !== null;

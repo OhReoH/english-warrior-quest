@@ -63,3 +63,14 @@ export function chapterCleared(chapter: Chapter, bestLevel: number): boolean {
 export function chapterCurrent(chapter: Chapter, level: number): boolean {
   return level >= chapter.from && level <= chapter.to;
 }
+
+/**
+ * 章节通关仪式：本次胜利是否跨过了某个章节的最后一关。
+ * 传「胜前的 bestLevel」和「胜后的 bestLevel」，若跨章则返回刚通关的章节，否则 null。
+ */
+export function newlyClearedChapter(prevBest: number, newBest: number): Chapter | null {
+  for (const chapter of CHAPTERS) {
+    if (prevBest <= chapter.to && newBest > chapter.to) return chapter;
+  }
+  return null;
+}

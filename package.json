@@ -9,7 +9,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
-    "check:mobile": "python3 tools/mobile_check.py"
+    "check:mobile": "python3 tools/mobile_check.py",
+    "check:questions": "python3 tools/check_questions.py",
+    "check:budget": "python3 tools/check_budget.py dist-slim",
+    "check:cefr": "python3 tools/check_cefr.py"
   },
   "dependencies": {
     "three": "^0.187.0"

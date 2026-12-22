@@ -32,6 +32,12 @@ jobs:
       - name: TypeScript 类型检查
         run: npx tsc --noEmit
 
+      - name: 题库数据质检
+        run: npm run check:questions
+
+      - name: CEFR 难度标注与漂移检查
+        run: npm run check:cefr
+
       - name: 单元测试
         run: npm test
 
@@ -43,6 +49,9 @@ jobs:
           VITE_NO_3D=1 npx vite build --outDir dist-slim
           rm -rf dist-slim/models dist-slim/draco
           du -sh dist-slim/
+
+      - name: 性能预算门槛（主 chunk gzip ≤ 160KB）
+        run: npm run check:budget
 
       - name: 上传瘦包构建产物
         uses: actions/upload-artifact@v4
