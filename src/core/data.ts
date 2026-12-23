@@ -88,11 +88,12 @@ export interface Monster {
 }
 
 /**
- * 36 只怪物：第 1–16 只在早批版本已有（前 8 只另有 GLB），
- * 后 20 只是历次扩容新增（只有 2.5D 蜡笔立绘，随新阶段登场）。
- * getMonster 按 (level-1) % MONSTERS.length 轮换，新怪随关卡进度依次登场。
+ * 48 只怪物：第 1–16 只在早批版本已有（前 8 只另有 GLB），
+ * 其后 20 只为历次扩容新增，末 12 只为星座主题怪（仅 2.5D 蜡笔立绘）。
+ * 循环池中前 6 关为基础怪，第 7 关起每 3 关插入一只星座怪，
+ * 让星座主题怪在第 7 关就能登场；getMonster 仍按 (level-1) % MONSTERS.length 轮换。
  */
-export const MONSTERS: Monster[] = [
+const BASE_MONSTERS: Monster[] = [
   { id: 'letter', name: '字母小怪', color: 0x8b7cf6, accent: 0xf7c948, shape: 'blob', scale: 1, hasModel: true },
   { id: 'dino', name: '恐龙怪', color: 0x56b97a, accent: 0xf2e6c8, shape: 'horned', scale: 1.15, hasModel: true },
   { id: 'wolf', name: '单词狼', color: 0x7f8c9b, accent: 0xe8eef5, shape: 'tall', scale: 1.1, hasModel: true },
@@ -128,8 +129,35 @@ export const MONSTERS: Monster[] = [
   { id: 'puffer', name: '易怒河豚', color: 0x7fb0c9, accent: 0xeaf3f8, shape: 'blob', scale: 1.15, hasModel: false },
   { id: 'moth', name: '啃书飞蛾', color: 0xc99ad4, accent: 0x8a7a5c, shape: 'winged', scale: 1.1, hasModel: false },
   { id: 'walrus', name: '健忘海象', color: 0x8f97a8, accent: 0xf4f0e0, shape: 'blob', scale: 1.2, hasModel: false },
-  { id: 'hedgehog', name: '乱序刺猬', color: 0xb0895a, accent: 0x6b4a2c, shape: 'spike', scale: 1.05, hasModel: false }
+  { id: 'hedgehog', name: '乱序刺猬', color: 0xb0895a, accent: 0x6b4a2c, shape: 'spike', scale: 1.05, hasModel: false },
 ];
+
+const CONSTELLATION_MONSTERS: Monster[] = [
+  // 十二星座怪兽：动物化形态，穿插进循环池，第 7 关起每 3 关登场
+  { id: 'm-aries', name: '莽撞白羊怪', color: 0xf3e2d0, accent: 0xd9662b, shape: 'horned', scale: 1.15, hasModel: false },
+  { id: 'm-taurus', name: '顽固金牛怪', color: 0xb5824a, accent: 0xffd166, shape: 'horned', scale: 1.25, hasModel: false },
+  { id: 'm-gemini', name: '双面双子怪', color: 0x8f9bf5, accent: 0xffd1e5, shape: 'blob', scale: 1.1, hasModel: false },
+  { id: 'm-cancer', name: '夹人巨蟹怪', color: 0xe05565, accent: 0xffb3c0, shape: 'spike', scale: 1.05, hasModel: false },
+  { id: 'm-leo', name: '咆哮狮子怪', color: 0xf59f00, accent: 0xe03131, shape: 'tall', scale: 1.25, hasModel: false },
+  { id: 'm-virgo', name: '挑剔处女怪', color: 0x63c9a8, accent: 0xf2e6c8, shape: 'tall', scale: 1.05, hasModel: false },
+  { id: 'm-libra', name: '摇摆天平怪', color: 0x66b8d9, accent: 0xfdf8e9, shape: 'blob', scale: 1.1, hasModel: false },
+  { id: 'm-scorpio', name: '毒尾天蝎怪', color: 0x7048e8, accent: 0xffa94d, shape: 'spike', scale: 1.15, hasModel: false },
+  { id: 'm-sagittarius', name: '乱箭射手怪', color: 0x66a80f, accent: 0xffe066, shape: 'tall', scale: 1.2, hasModel: false },
+  { id: 'm-capricorn', name: '山顶摩羯怪', color: 0x5c636e, accent: 0xffd166, shape: 'horned', scale: 1.2, hasModel: false },
+  { id: 'm-aquarius', name: '泼水瓶怪', color: 0x3b9dd9, accent: 0xa5d8ff, shape: 'blob', scale: 1.1, hasModel: false },
+  { id: 'm-pisces', name: '幻影双鱼怪', color: 0x66c2e8, accent: 0xffc2d1, shape: 'winged', scale: 1.05, hasModel: false }
+];
+
+export const MONSTERS: Monster[] = (() => {
+  const pool = BASE_MONSTERS.slice(0, 6);
+  let bi = 6;
+  let ci = 0;
+  while (bi + 1 < BASE_MONSTERS.length && ci < CONSTELLATION_MONSTERS.length) {
+    pool.push(CONSTELLATION_MONSTERS[ci++], BASE_MONSTERS[bi++], BASE_MONSTERS[bi++]);
+  }
+  while (bi < BASE_MONSTERS.length) pool.push(BASE_MONSTERS[bi++]);
+  return pool;
+})();
 
 export function getMonster(level: number): Monster {
   return MONSTERS[(level - 1) % MONSTERS.length];
@@ -205,11 +233,40 @@ export const ROLES: Role[] = [
   { id: 'zodiac-monkey', name: '猴精译员', unlockLevel: 19, color: 0xa86a3d, accent: 0xe6c091, hasModel: false },
   { id: 'zodiac-rooster', name: '公鸡唱将', unlockLevel: 21, color: 0xe8590c, accent: 0xf7c948, hasModel: false },
   { id: 'zodiac-dog', name: '忠诚犬卫', unlockLevel: 23, color: 0xc99a5b, accent: 0x5b8ff9, hasModel: false },
-  { id: 'zodiac-pig', name: '金猪博士', unlockLevel: 25, color: 0xf8a5c2, accent: 0xf7c948, hasModel: false }
+  { id: 'zodiac-pig', name: '金猪博士', unlockLevel: 25, color: 0xf8a5c2, accent: 0xf7c948, hasModel: false },
+  // 十二星座勇士：与十二生肖交错解锁（奇数关 3–25），低关卡即可陆续集齐第二个主题套系
+  { id: 'const-aries', name: '冲锋白羊', unlockLevel: 3, color: 0xe8d8c3, accent: 0xd98b5f, hasModel: false },
+  { id: 'const-taurus', name: '金牛学霸', unlockLevel: 5, color: 0xc99a5b, accent: 0xf7c948, hasModel: false },
+  { id: 'const-gemini', name: '双子问答', unlockLevel: 7, color: 0xa5b4fc, accent: 0xffd1e5, hasModel: false },
+  { id: 'const-cancer', name: '巨蟹守卫', unlockLevel: 9, color: 0xe86a7a, accent: 0xffd1e5, hasModel: false },
+  { id: 'const-leo', name: '狮心勇士', unlockLevel: 11, color: 0xf2a00c, accent: 0xf55f5f, hasModel: false },
+  { id: 'const-virgo', name: '细心理想', unlockLevel: 13, color: 0x8ad4bc, accent: 0xf2e6c8, hasModel: false },
+  { id: 'const-libra', name: '天平裁判', unlockLevel: 15, color: 0x7ec8e3, accent: 0xfdf8e9, hasModel: false },
+  { id: 'const-scorpio', name: '天蝎智将', unlockLevel: 17, color: 0x845ef7, accent: 0xf7a541, hasModel: false },
+  { id: 'const-sagittarius', name: '射手神箭', unlockLevel: 19, color: 0x7ab648, accent: 0xffe066, hasModel: false },
+  { id: 'const-capricorn', name: '摩羯登峰', unlockLevel: 21, color: 0x6f7683, accent: 0xffd166, hasModel: false },
+  { id: 'const-aquarius', name: '水瓶灵感', unlockLevel: 23, color: 0x4fb3d9, accent: 0xeef4fb, hasModel: false },
+  { id: 'const-pisces', name: '双鱼梦想', unlockLevel: 25, color: 0x7fd1e8, accent: 0xffc2d1, hasModel: false }
 ];
 
 export function getRole(id: string): Role {
   return ROLES.find((role) => role.id === id) ?? ROLES[0];
+}
+
+export type RoleGroup = 'all' | 'career' | 'zodiac' | 'constellation';
+
+export const ROLE_GROUPS: Array<{ id: RoleGroup; i18nKey: string }> = [
+  { id: 'all', i18nKey: 'profile.group.all' },
+  { id: 'career', i18nKey: 'profile.group.career' },
+  { id: 'zodiac', i18nKey: 'profile.group.zodiac' },
+  { id: 'constellation', i18nKey: 'profile.group.constellation' }
+];
+
+/** 角色主题分组：职业 / 十二生肖 / 十二星座。 */
+export function roleGroupOf(id: string): Exclude<RoleGroup, 'all'> {
+  if (id.startsWith('zodiac-')) return 'zodiac';
+  if (id.startsWith('const-')) return 'constellation';
+  return 'career';
 }
 
 export function getRolesWithUnlock(bestLevel: number): Array<Role & { unlocked: boolean; unlockText: string }> {

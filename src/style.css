@@ -370,6 +370,18 @@ p { margin: 0 0 10px; line-height: 1.65; }
 .page-head { display: flex; align-items: center; justify-content: space-between; }
 .page-head h1 { margin: 0; }
 
+/* 角色主题分组标签：全部 / 职业 / 十二生肖 / 十二星座 */
+.role-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; }
+.role-tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 6px 12px;
+  border: 1.5px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text);
+  font-size: calc(0.875 * var(--fs-base)); font-weight: 600;
+  cursor: pointer; touch-action: manipulation;
+}
+.role-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.role-tab-count { font-size: calc(0.75 * var(--fs-base)); font-weight: 400; opacity: 0.8; }
 .role-grid, .reading-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
 .role-card { display: grid; justify-items: start; gap: 8px; text-align: left; }
 .role-card.locked { opacity: 0.55; }

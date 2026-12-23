@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""儿童蜡笔风角色生成器 —— 生成 public/characters/*.png（76 张透明贴图：28 勇士 + 36 怪物 + 12 生肖）。
+"""儿童蜡笔风角色生成器 —— 生成 public/characters/*.png（100 张透明贴图：52 勇士（含 12 生肖 + 12 星座）+ 48 怪物）。
 
 风格规则与图标同源：直接复用 tools/gen_icons.py 的抖动/不对称/出头/蜡笔痕工具，
 规则解释与调参见 tools/ICON_STYLE.md（七条规则同样适用于角色）。
@@ -10,7 +10,7 @@
 3D 模式渲染的是 GLB 模型，与本贴图无关。
 
 用法：
-  python3 tools/gen_characters.py             # 生成全部 16 张 PNG
+  python3 tools/gen_characters.py             # 生成 SVG 渲染页
   python3 tools/gen_characters.py --audit     # 打印每张的覆盖率/笔画统计
   ASCII_SCALE=1 python3 tools/chars_ascii.py  # ASCII 光栅化人工核对形状
 
@@ -120,6 +120,15 @@ def frag_line(pts, rng, width=None, color=INK):
         width = round(3.6 * rng.uniform(0.85, 1.15), 1)
     return [f'<path d="{d_of(line)}" fill="none" stroke="{color}" stroke-width="{width}" '
             f'stroke-linecap="round" stroke-linejoin="round"/>']
+
+
+def star(cx, cy, R, r, n=5, rot=0.0):
+    pts = []
+    for i in range(n * 2):
+        ang = rot + i * math.pi / n - math.pi / 2
+        rad = R if i % 2 == 0 else r
+        pts.append((cx + rad * math.cos(ang), cy + rad * math.sin(ang)))
+    return pts
 
 
 def finalize(parts, seed):
@@ -2906,6 +2915,716 @@ def zodiac_pig(rng):
     return f
 
 
+# ============================================================
+# 十二星座勇士（持明显武器）+ 十二星座怪兽（动物化形态）
+# 勇士 = 直立人形 + 大尺寸武器（占画面一侧）；
+# 怪兽 = 四足 / 甲壳 / 鱼蛇 / 昆虫等动物轮廓，不直立、不持器械。
+# ============================================================
+
+def w_sword(rng, cx, top, bottom, blade, hilt="#8d633a", width=20):
+    """竖立宽剑：尖刃 + 十字护手 + 握柄。"""
+    f = []
+    guard = bottom - 58
+    pts = [(cx, top), (cx + width, top + 32), (cx + width - 2, guard),
+           (cx - width + 2, guard), (cx - width, top + 32)]
+    f += frag_fill(pts, blade, rng, hatch=2)
+    f += frag_ink(pts, rng, close=True)
+    f += frag_line([(cx, top + 12), (cx, guard - 6)], rng, width=3, color=INK_SOFT)
+    f += frag_fill([(cx - 30, guard), (cx + 30, guard - 2), (cx + 28, guard + 12), (cx - 28, guard + 14)], hilt, rng, hatch=1)
+    f += frag_ink([(cx - 30, guard), (cx + 30, guard - 2), (cx + 28, guard + 12), (cx - 28, guard + 14)], rng, close=True)
+    f += frag_fill([(cx - 7, guard + 13), (cx + 7, guard + 13), (cx + 7, bottom), (cx - 7, bottom)], hilt, rng, hatch=1)
+    f += frag_ink([(cx - 7, guard + 13), (cx + 7, guard + 13), (cx + 7, bottom), (cx - 7, bottom)], rng, close=True)
+    f += frag_dot(cx, bottom + 4, 6, rng, color="#ffd166")
+    return f
+
+def w_axe(rng, cx, top, bottom, blade, hilt="#8d633a", double=True):
+    """长柄战斧：双刃斧头 + 长木柄。"""
+    f = []
+    f += frag_fill([(cx - 6, top + 26), (cx + 6, top + 26), (cx + 7, bottom), (cx - 7, bottom)], hilt, rng, hatch=2)
+    f += frag_ink([(cx - 6, top + 26), (cx + 6, top + 26), (cx + 7, bottom), (cx - 7, bottom)], rng, close=True)
+    head = [(cx - 4, top + 24), (cx + 30, top + 6), (cx + 42, top + 34),
+            (cx + 32, top + 68), (cx - 4, top + 58)]
+    f += frag_fill(head, blade, rng, hatch=2)
+    f += frag_ink(head, rng, close=True)
+    if double:
+        head2 = [(cx + 4, top + 24), (cx - 30, top + 6), (cx - 42, top + 34),
+                 (cx - 32, top + 68), (cx + 4, top + 58)]
+        f += frag_fill(head2, blade, rng, hatch=2)
+        f += frag_ink(head2, rng, close=True)
+    return f
+
+def w_spear(rng, cx, top, bottom, blade, hilt="#8d633a", barbed=False):
+    """长矛 / 毒刺枪。"""
+    f = []
+    f += frag_fill([(cx - 5, top + 50), (cx + 5, top + 50), (cx + 6, bottom), (cx - 6, bottom)], hilt, rng, hatch=2)
+    f += frag_ink([(cx - 5, top + 50), (cx + 5, top + 50), (cx + 6, bottom), (cx - 6, bottom)], rng, close=True)
+    tip = [(cx, top), (cx + 16, top + 52), (cx, top + 44), (cx - 16, top + 52)]
+    if barbed:
+        tip = [(cx, top), (cx + 20, top + 44), (cx + 9, top + 40),
+               (cx + 22, top + 60), (cx, top + 50), (cx - 22, top + 60),
+               (cx - 9, top + 40), (cx - 20, top + 44)]
+    f += frag_fill(tip, blade, rng, hatch=1)
+    f += frag_ink(tip, rng, close=True)
+    return f
+
+def w_trident(rng, cx, top, bottom, blade, hilt="#8d633a"):
+    """三叉戟。"""
+    f = []
+    f += frag_fill([(cx - 6, top + 56), (cx + 6, top + 56), (cx + 7, bottom), (cx - 7, bottom)], hilt, rng, hatch=2)
+    f += frag_ink([(cx - 6, top + 56), (cx + 6, top + 56), (cx + 7, bottom), (cx - 7, bottom)], rng, close=True)
+    f += frag_line([(cx - 28, top + 56), (cx + 28, top + 56)], rng, width=7, color=blade)
+    for dx in (-28, 0, 28):
+        t = top if dx == 0 else top + 8
+        tip = [(cx + dx, t), (cx + dx + 9, top + 30), (cx + dx - 9, top + 30)]
+        f += frag_fill(tip, blade, rng, hatch=1)
+        f += frag_ink(tip, rng, close=True)
+    return f
+
+def w_hammer(rng, cx, top, bottom, blade, hilt="#8d633a"):
+    """重型战锤。"""
+    f = []
+    f += frag_fill([(cx - 7, top + 52), (cx + 7, top + 52), (cx + 7, bottom), (cx - 7, bottom)], hilt, rng, hatch=2)
+    f += frag_ink([(cx - 7, top + 52), (cx + 7, top + 52), (cx + 7, bottom), (cx - 7, bottom)], rng, close=True)
+    head = [(cx - 40, top + 4), (cx + 40, top + 2), (cx + 44, top + 50), (cx - 44, top + 52)]
+    f += frag_fill(head, blade, rng, hatch=3)
+    f += frag_ink(head, rng, close=True)
+    f += frag_line([(cx - 26, top + 14), (cx - 26, top + 42)], rng, width=3, color=INK_SOFT)
+    f += frag_line([(cx + 26, top + 14), (cx + 26, top + 42)], rng, width=3, color=INK_SOFT)
+    return f
+
+def w_staff(rng, cx, top, bottom, orb, hilt="#8d633a", shape="orb"):
+    """法杖：顶端水晶 / 水壶 / 麦穗。"""
+    f = []
+    f += frag_fill([(cx - 6, top + 44), (cx + 6, top + 44), (cx + 7, bottom), (cx - 7, bottom)], hilt, rng, hatch=2)
+    f += frag_ink([(cx - 6, top + 44), (cx + 6, top + 44), (cx + 7, bottom), (cx - 7, bottom)], rng, close=True)
+    if shape == "orb":
+        f += frag_fill(egg(cx, top + 20, 22, 24, 7), orb, rng, hatch=2)
+        f += frag_ink(egg(cx, top + 20, 22, 24, 7), rng, close=True)
+        f += frag_dot(cx - 6, top + 14, 3, rng, color="#fff8e9")
+    elif shape == "jug":
+        jug = [(cx - 22, top), (cx + 22, top), (cx + 16, top + 46), (cx - 16, top + 46)]
+        f += frag_fill(jug, orb, rng, hatch=2)
+        f += frag_ink(jug, rng, close=True)
+        f += frag_line([(cx + 16, top + 22), (cx + 40, top + 34), (cx + 44, top + 56)], rng, width=4, color="#4dabf7")
+        f += frag_line([(cx + 12, top + 30), (cx + 30, top + 48), (cx + 28, top + 68)], rng, width=4, color="#4dabf7")
+    else:  # wheat
+        f += frag_line([(cx, top + 44), (cx + 2, top)], rng, width=4, color="#82c91e")
+        for dy in (6, 20, 34):
+            f += frag_fill(egg(cx - 12, top + dy, 8, 10, 6), orb, rng, hatch=1)
+            f += frag_fill(egg(cx + 12, top + dy + 5, 8, 10, 6), orb, rng, hatch=1)
+    return f
+
+def w_bow(rng, cx, top, bottom, blade="#a47551"):
+    """拉满的长弓 + 搭箭。"""
+    f = []
+    mid = (top + bottom) / 2
+    arc = [(cx + 18, top), (cx - 18, top + (mid - top) * 0.45), (cx - 24, mid),
+           (cx - 18, bottom - (bottom - mid) * 0.45), (cx + 18, bottom)]
+    f += frag_ink(arc, rng, bold=True, width=6)
+    f += frag_line([(cx + 18, top), (cx + 56, mid), (cx + 18, bottom)], rng, width=2.6, color=INK_SOFT)
+    f += frag_line([(cx - 20, mid), (cx + 66, mid)], rng, width=4, color=blade)
+    tip = [(cx + 78, mid), (cx + 56, mid - 11), (cx + 56, mid + 11)]
+    f += frag_fill(tip, "#ffd166", rng, hatch=1)
+    f += frag_ink(tip, rng, close=True)
+    return f
+
+def w_shield(rng, cx, cy, r, color, emblem=None):
+    """六边形圆盾。"""
+    pts = [(cx - r, cy - r * 0.7), (cx, cy - r), (cx + r, cy - r * 0.7),
+           (cx + r, cy + r * 0.6), (cx, cy + r), (cx - r, cy + r * 0.6)]
+    f = frag_fill(pts, color, rng, hatch=3) + frag_ink(pts, rng, close=True)
+    if emblem:
+        f += frag_fill(star(cx, cy, r * 0.42, r * 0.2, 5), emblem, rng, hatch=0)
+    return f
+
+def hero_hand(rng, x, y):
+    return frag_fill(egg(x, y, 10, 10, 6), "#ffdcb8", rng, hatch=1) + frag_ink(egg(x, y, 10, 10, 6), rng, close=True, width=3)
+
+
+def const_aries(rng):
+    gold = "#ffd166"; cream = "#fff3d6"; red = "#ff7b7b"
+    f = []
+    # 羊角
+    f += frag_line([(120,120),(100,70),(130,60),(150,90)], rng, width=7, color=gold)
+    f += frag_line([(220,120),(240,70),(210,60),(190,90)], rng, width=7, color=gold)
+    f += frag_fill(egg(170,150,55,52,8), cream, rng, hatch=2)
+    f += frag_ink(egg(170,150,55,52,8), rng, close=True)
+    f += frag_dot(152,145,4.2, rng); f += frag_dot(188,143,4.2, rng)
+    f += frag_line([(162,168),(170,174),(178,168)], rng, width=3.2)
+    f += frag_fill(star(170,96,14,6,5,rot=-0.2), gold, rng, hatch=1)
+    f += frag_ink(star(170,96,14,6,5,rot=-0.2), rng, close=True)
+    # 武器：左侧圆盾 + 右侧金色长矛
+    f += w_shield(rng, 66, 268, 32, "#d98b5f", gold)
+    f += w_spear(rng, 278, 74, 398, gold)
+    f += frag_fill([(128,198),(214,196),(228,338),(114,342)], red, rng, hatch=3)
+    f += frag_ink([(128,198),(214,196),(228,338),(114,342)], rng, close=True)
+    f += frag_fill([(158,230),(182,230),(186,270),(154,270)], cream, rng, hatch=1)
+    f += hero_hand(rng, 230, 270)
+    f += legs2(rng, top=342, bottom=412)
+    return f
+
+def const_taurus(rng):
+    tan = "#d8b07a"; green = "#7ed9a3"; cream = "#fff3d6"; gold = "#ffd166"
+    f = []
+    f += frag_line([(130,120),(110,78),(95,88)], rng, width=7, color="#c9a06a")
+    f += frag_line([(210,120),(230,78),(245,88)], rng, width=7, color="#c9a06a")
+    f += frag_fill(egg(170,152,56,52,8), tan, rng, hatch=3)
+    f += frag_ink(egg(170,152,56,52,8), rng, close=True)
+    f += frag_dot(152,146,4.2, rng); f += frag_dot(188,144,4.2, rng)
+    f += frag_fill(egg(170,170,18,12,6), cream, rng, hatch=1)
+    f += frag_ink(egg(170,170,18,12,6), rng, close=True)
+    f += frag_fill(star(170,118,10,4.5,5), gold, rng, hatch=1)
+    f += frag_ink(star(170,118,10,4.5,5), rng, close=True)
+    # 武器：右侧重型战锤
+    f += w_hammer(rng, 278, 70, 404, "#9aa3ad")
+    f += frag_fill([(126,200),(216,198),(228,338),(114,342)], green, rng, hatch=3)
+    f += frag_ink([(126,200),(216,198),(228,338),(114,342)], rng, close=True)
+    f += frag_fill(egg(170,262,20,16,7), tan, rng, hatch=1)
+    f += hero_hand(rng, 230, 276)
+    f += legs2(rng, top=342, bottom=412)
+    return f
+
+def const_gemini(rng):
+    blue = "#74b9ff"; yellow = "#ffd166"; cream = "#fff3d6"
+    f = []
+    for cx in (145,195):
+        f += frag_fill(egg(cx,92,18,16,7), yellow, rng, hatch=1)
+        f += frag_ink(egg(cx,92,18,16,7), rng, close=True)
+    f += frag_fill(egg(170,150,54,52,8), cream, rng, hatch=2)
+    f += frag_ink(egg(170,150,54,52,8), rng, close=True)
+    f += frag_dot(152,144,4.0, rng); f += frag_dot(188,142,4.0, rng)
+    f += frag_line([(160,166),(180,166)], rng, width=3)
+    f += frag_line([(158,112),(158,132)], rng, width=3, color=blue)
+    f += frag_line([(182,112),(182,132)], rng, width=3, color=blue)
+    f += frag_line([(154,114),(186,114)], rng, width=3, color=blue)
+    f += frag_line([(154,130),(186,130)], rng, width=3, color=blue)
+    # 武器：左右各一把短剑（双子双刃）
+    f += w_sword(rng, 62, 150, 376, "#ced4da", width=13)
+    f += w_sword(rng, 280, 150, 376, "#ced4da", width=13)
+    f += frag_fill([(126,198),(216,196),(228,338),(114,342)], blue, rng, hatch=3)
+    f += frag_ink([(126,198),(216,196),(228,338),(114,342)], rng, close=True)
+    f += frag_fill([(150,224),(170,224),(170,300),(150,300)], yellow, rng, hatch=1)
+    f += frag_fill([(172,224),(192,224),(192,300),(172,300)], cream, rng, hatch=1)
+    f += hero_hand(rng, 112, 282); f += hero_hand(rng, 232, 282)
+    f += legs2(rng, top=342, bottom=412)
+    return f
+
+def const_cancer(rng):
+    sea = "#7fd3d8"; pink = "#f7a5c4"; cream = "#fff3d6"; gold = "#ffd166"
+    f = []
+    f += frag_line([(108,150),(78,130),(72,110)], rng, width=6, color=sea)
+    f += frag_line([(72,110),(88,104)], rng, width=5, color=sea)
+    f += frag_line([(232,150),(262,130),(268,110)], rng, width=6, color=sea)
+    f += frag_line([(268,110),(252,104)], rng, width=5, color=sea)
+    f += frag_fill(egg(170,152,56,50,8), cream, rng, hatch=2)
+    f += frag_ink(egg(170,152,56,50,8), rng, close=True)
+    f += frag_dot(152,146,4.2, rng); f += frag_dot(188,144,4.2, rng)
+    f += frag_line([(160,170),(170,176),(180,170)], rng, width=3.2)
+    f += frag_fill([(130,96),(170,72),(210,96)], sea, rng, hatch=2)
+    f += frag_ink([(130,96),(170,72),(210,96)], rng, close=True)
+    # 武器：左侧巨蟹大盾 + 右侧三叉戟
+    f += w_shield(rng, 62, 270, 34, "#e05565", cream)
+    f += w_trident(rng, 278, 66, 406, gold)
+    f += frag_fill([(126,198),(216,196),(230,338),(112,342)], sea, rng, hatch=3)
+    f += frag_ink([(126,198),(216,196),(230,338),(112,342)], rng, close=True)
+    f += frag_fill(egg(170,260,26,20,7), pink, rng, hatch=1)
+    f += hero_hand(rng, 230, 278)
+    f += legs2(rng, top=342, bottom=412)
+    return f
+
+def const_leo(rng):
+    gold = "#ffd166"; orange = "#f4a261"; cream = "#fff3d6"
+    f = []
+    mane = [(170,60),(200,78),(228,108),(236,150),(222,190),(118,190),(104,150),(112,108),(140,78)]
+    f += frag_fill(mane, orange, rng, hatch=3)
+    f += frag_ink(mane, rng, close=True)
+    f += frag_fill(egg(170,148,46,44,8), cream, rng, hatch=2)
+    f += frag_ink(egg(170,148,46,44,8), rng, close=True)
+    f += frag_dot(154,142,4.2, rng); f += frag_dot(186,140,4.2, rng)
+    f += frag_fill(egg(170,162,14,10,6), gold, rng, hatch=1)
+    f += frag_ink(egg(170,162,14,10,6), rng, close=True)
+    f += frag_fill([(150,74),(160,58),(170,74),(180,58),(190,74),(186,96),(154,96)], gold, rng, hatch=1)
+    f += frag_ink([(150,74),(160,58),(170,74),(180,58),(190,74),(186,96),(154,96)], rng, close=True)
+    # 武器：右侧宽大火焰剑
+    f += w_sword(rng, 278, 56, 404, "#ff922b", width=22)
+    f += frag_fill([(126,198),(216,196),(228,338),(114,342)], gold, rng, hatch=3)
+    f += frag_ink([(126,198),(216,196),(228,338),(114,342)], rng, close=True)
+    f += frag_fill(star(170,262,16,7,5), orange, rng, hatch=1)
+    f += hero_hand(rng, 230, 274)
+    f += legs2(rng, top=342, bottom=412)
+    return f
+
+def const_virgo(rng):
+    lilac = "#c4b5fd"; green = "#7ed9a3"; cream = "#fff3d6"; gold = "#ffd166"
+    f = []
+    f += frag_fill([(120,110),(170,80),(220,110),(230,200),(210,210),(130,210),(110,200)], "#8b6f5a", rng, hatch=3)
+    f += frag_ink([(120,110),(170,80),(220,110),(230,200),(210,210),(130,210),(110,200)], rng, close=True)
+    f += frag_fill(egg(170,150,46,48,8), cream, rng, hatch=2)
+    f += frag_ink(egg(170,150,46,48,8), rng, close=True)
+    f += frag_dot(154,144,3.8, rng); f += frag_dot(186,142,3.8, rng)
+    f += frag_line([(160,168),(170,172),(180,168)], rng, width=2.8)
+    # 武器：右侧麦穗法杖
+    f += w_staff(rng, 276, 56, 404, gold, shape="wheat")
+    f += frag_fill([(128,200),(214,198),(226,338),(116,342)], lilac, rng, hatch=3)
+    f += frag_ink([(128,200),(214,198),(226,338),(116,342)], rng, close=True)
+    f += frag_fill([(150,240),(190,240),(186,320),(154,320)], green, rng, hatch=1)
+    f += hero_hand(rng, 228, 278)
+    f += legs2(rng, top=342, bottom=412)
+    return f
+
+def const_libra(rng):
+    blue = "#74b9ff"; gold = "#ffd166"; cream = "#fff3d6"
+    f = []
+    f += frag_fill(egg(170,150,52,50,8), cream, rng, hatch=2)
+    f += frag_ink(egg(170,150,52,50,8), rng, close=True)
+    f += frag_dot(152,144,4.0, rng); f += frag_dot(188,142,4.0, rng)
+    f += frag_line([(162,168),(178,168)], rng, width=3)
+    # 头顶尖塔天平冠
+    f += frag_line([(170,80),(170,118)], rng, width=3.5, color=gold)
+    f += frag_line([(130,100),(210,100)], rng, width=3.5, color=gold)
+    for x in (130,210):
+        f += frag_line([(x,100),(x,124)], rng, width=2.5, color=gold)
+        f += frag_fill([(x-14,124),(x+14,124),(x+10,136),(x-10,136)], gold, rng, hatch=1)
+    # 武器：右侧正义之剑 + 左侧小天平盾
+    f += w_sword(rng, 280, 64, 404, "#d0ebff", width=17)
+    f += w_shield(rng, 62, 272, 30, gold, "#74b9ff")
+    f += frag_fill([(126,198),(216,196),(228,338),(114,342)], blue, rng, hatch=3)
+    f += frag_ink([(126,198),(216,196),(228,338),(114,342)], rng, close=True)
+    f += frag_fill(egg(170,260,18,18,7), gold, rng, hatch=1)
+    f += hero_hand(rng, 230, 276)
+    f += legs2(rng, top=342, bottom=412)
+    return f
+
+def const_scorpio(rng):
+    purple = "#8b5cf6"; dark = "#5b3a8a"; cream = "#fff3d6"; gold = "#ffd166"
+    f = []
+    f += frag_line([(230,200),(270,160),(286,130)], rng, width=6, color=dark)
+    f += frag_line([(286,130),(276,118),(292,114)], rng, width=4, color=dark)
+    f += frag_fill(egg(170,152,52,50,8), cream, rng, hatch=2)
+    f += frag_ink(egg(170,152,52,50,8), rng, close=True)
+    f += frag_dot(152,146,4.2, rng); f += frag_dot(188,144,4.2, rng)
+    f += frag_line([(160,170),(170,166),(180,170)], rng, width=3)
+    f += frag_line([(140,108),(126,78)], rng, width=5, color=purple)
+    f += frag_line([(200,108),(214,78)], rng, width=5, color=purple)
+    f += frag_fill(egg(170,102,22,10,6), purple, rng, hatch=1)
+    # 武器：右侧倒钩毒刺枪
+    f += w_spear(rng, 282, 60, 406, dark, barbed=True)
+    f += frag_fill([(126,198),(216,196),(232,338),(110,342)], purple, rng, hatch=3)
+    f += frag_ink([(126,198),(216,196),(232,338),(110,342)], rng, close=True)
+    f += frag_fill(star(170,258,14,6,5), gold, rng, hatch=1)
+    f += hero_hand(rng, 232, 278)
+    f += legs2(rng, top=342, bottom=412)
+    return f
+
+def const_sagittarius(rng):
+    green = "#7cb342"; brown = "#a47551"; cream = "#fff3d6"; gold = "#ffd166"
+    f = []
+    f += frag_fill(egg(170,150,50,48,8), cream, rng, hatch=2)
+    f += frag_ink(egg(170,150,50,48,8), rng, close=True)
+    f += frag_dot(152,144,4.0, rng); f += frag_dot(188,142,4.0, rng)
+    f += frag_line([(162,166),(178,168)], rng, width=3)
+    f += frag_fill([(150,98),(158,66),(166,98)], green, rng, hatch=1)
+    f += frag_fill([(166,96),(178,68),(188,98)], gold, rng, hatch=1)
+    # 武器：右侧大弓 + 搭箭
+    f += w_bow(rng, 258, 76, 380)
+    f += frag_fill([(126,196),(216,194),(228,338),(114,342)], green, rng, hatch=3)
+    f += frag_ink([(126,196),(216,194),(228,338),(114,342)], rng, close=True)
+    f += frag_fill([(156,238),(184,238),(180,292),(160,292)], brown, rng, hatch=2)
+    f += hero_hand(rng, 232, 232)
+    f += legs2(rng, top=342, bottom=412)
+    return f
+
+def const_capricorn(rng):
+    gray = "#9aa3ad"; gold = "#ffd166"; cream = "#fff3d6"
+    f = []
+    f += frag_line([(132,120),(120,86),(134,70),(146,92)], rng, width=6, color=gold)
+    f += frag_line([(208,120),(220,86),(206,70),(194,92)], rng, width=6, color=gold)
+    f += frag_fill(egg(170,152,52,50,8), cream, rng, hatch=2)
+    f += frag_ink(egg(170,152,52,50,8), rng, close=True)
+    f += frag_dot(152,146,4.0, rng); f += frag_dot(190,144,4.0, rng)
+    f += frag_fill(egg(170,172,16,10,6), "#e8c9a8", rng, hatch=1)
+    f += frag_line([(162,184),(170,196),(178,184)], rng, width=2.5, color=gray)
+    # 武器：右侧双刃登山战斧
+    f += w_axe(rng, 278, 68, 404, "#b8c4d0")
+    f += frag_fill([(126,200),(216,198),(228,338),(114,342)], gray, rng, hatch=3)
+    f += frag_ink([(126,200),(216,198),(228,338),(114,342)], rng, close=True)
+    f += frag_fill([(150,230),(190,230),(194,280),(146,280)], gold, rng, hatch=1)
+    f += frag_ink([(150,230),(190,230),(194,280),(146,280)], rng, close=True)
+    f += hero_hand(rng, 230, 278)
+    f += legs2(rng, top=342, bottom=412)
+    return f
+
+def const_aquarius(rng):
+    blue = "#4dabf7"; aqua = "#a5d8ff"; cream = "#fff3d6"
+    f = []
+    f += frag_fill([(228,120),(252,120),(262,170),(218,170)], aqua, rng, hatch=2)
+    f += frag_ink([(228,120),(252,120),(262,170),(218,170)], rng, close=True)
+    f += frag_line([(220,170),(200,190),(186,200)], rng, width=3.5, color=blue)
+    f += frag_line([(226,176),(210,198),(198,212)], rng, width=3.5, color=blue)
+    f += frag_fill(egg(170,150,50,48,8), cream, rng, hatch=2)
+    f += frag_ink(egg(170,150,50,48,8), rng, close=True)
+    f += frag_dot(152,144,4.0, rng); f += frag_dot(188,142,4.0, rng)
+    f += frag_line([(162,168),(178,166)], rng, width=3)
+    f += frag_line([(130,104),(150,96),(170,104),(190,96),(210,104)], rng, width=4, color=blue)
+    # 武器：右侧水瓶水流法杖
+    f += w_staff(rng, 282, 62, 404, aqua, shape="jug")
+    f += frag_fill([(126,198),(216,196),(228,338),(114,342)], blue, rng, hatch=3)
+    f += frag_ink([(126,198),(216,196),(228,338),(114,342)], rng, close=True)
+    f += frag_fill(egg(170,258,20,24,7), aqua, rng, hatch=1)
+    f += hero_hand(rng, 232, 278)
+    f += legs2(rng, top=342, bottom=412)
+    return f
+
+def const_pisces(rng):
+    sea = "#74c0fc"; pink = "#f7a5c4"; cream = "#fff3d6"; gold = "#ffd166"
+    f = []
+    for cx, cy, col, flip in [(118,96, sea, 1), (222,96, pink, -1)]:
+        body = [(cx-26*flip,cy),(cx,cy-14),(cx+26*flip,cy),(cx,cy+14)]
+        f += frag_fill(body, col, rng, hatch=1)
+        f += frag_ink(body, rng, close=True)
+        tail = [(cx+26*flip,cy),(cx+38*flip,cy-10),(cx+38*flip,cy+10)]
+        f += frag_fill(tail, col, rng, hatch=1)
+        f += frag_dot(cx-10*flip, cy-2, 2.5, rng)
+    f += frag_line([(144,96),(196,96)], rng, width=2.5, color=gold)
+    f += frag_fill(egg(170,152,50,48,8), cream, rng, hatch=2)
+    f += frag_ink(egg(170,152,50,48,8), rng, close=True)
+    f += frag_dot(152,146,4.0, rng); f += frag_dot(190,144,4.0, rng)
+    f += frag_line([(162,168),(170,172),(178,168)], rng, width=2.8)
+    # 武器：右侧鱼叉（三叉戟）
+    f += w_trident(rng, 280, 74, 404, "#a5d8ff")
+    f += frag_fill([(126,198),(216,196),(228,338),(114,342)], sea, rng, hatch=3)
+    f += frag_ink([(126,198),(216,196),(228,338),(114,342)], rng, close=True)
+    f += frag_fill(egg(156,262,14,18,7), sea, rng, hatch=1)
+    f += frag_fill(egg(186,268,14,18,7), pink, rng, hatch=1)
+    f += hero_hand(rng, 230, 278)
+    f += legs2(rng, top=342, bottom=412)
+    return f
+
+# ---- 十二星座怪兽：全部动物化（四足 / 甲壳 / 昆虫 / 鱼蛇） ----
+
+def beast_legs(rng, xs, top, bottom, width=7, color=INK):
+    """多足动物的腿 + 爪。"""
+    f = []
+    for x in xs:
+        bx = x + rng.uniform(-4, 4)
+        f += frag_line([(x, top), (bx, bottom)], rng, width=width, color=color)
+        f += frag_line([(bx - 11, bottom + 2), (bx + 11, bottom + 1)], rng, width=3.6, color=color)
+    return f
+
+def m_aries_monster(rng):
+    """四足卷角公羊：蓬松羊毛身 + 四条腿 + 卷角 + 短尾。"""
+    wool = "#f3e2d0"; dark = "#d9662b"; brown = "#b58459"
+    f = []
+    # 身体羊毛团（先轮廓，再盖上蓬松卷毛）
+    f += frag_fill(egg(185, 272, 78, 56, 9), wool, rng, hatch=3)
+    for cx, cy in [(140,238),(176,224),(216,232),(246,250),(152,276),(196,286),(236,282)]:
+        f += frag_fill(egg(cx, cy, 26, 24, 7), wool, rng, hatch=2)
+        f += frag_ink(egg(cx, cy, 26, 24, 7), rng, close=True, width=2.8)
+    f += frag_ink(egg(185, 272, 78, 56, 9), rng, close=True)
+    # 四条腿
+    f += beast_legs(rng, [128, 165, 210, 244], top=318, bottom=408, width=8, color=brown)
+    # 短尾
+    f += frag_fill(egg(268, 250, 16, 14, 7), wool, rng, hatch=1)
+    f += frag_ink(egg(268, 250, 16, 14, 7), rng, close=True)
+    # 羊头（左侧）+ 大卷角
+    f += frag_fill(egg(96, 236, 42, 38, 8), brown, rng, hatch=2)
+    f += frag_ink(egg(96, 236, 42, 38, 8), rng, close=True)
+    f += frag_line([(92,206),(64,184),(44,202),(58,228),(78,220)], rng, width=8, color=dark)
+    f += frag_line([(116,204),(134,174),(158,186),(148,210)], rng, width=7, color=dark)
+    f += frag_dot(84, 230, 5, rng); f += frag_dot(110, 228, 5, rng)
+    f += frag_fill(egg(72, 258, 13, 10, 6), wool, rng, hatch=1)
+    f += frag_line([(62, 252), (54, 258)], rng, width=3)
+    return f
+
+def m_taurus_monster(rng):
+    """四足蛮牛：宽肩厚背 + 长牛角 + 鼻环 + 甩尾。"""
+    brown = "#b5824a"; dark = "#8d633a"; green = "#8ce99a"; cream = "#ffe8cc"
+    f = []
+    f += frag_fill(egg(188, 276, 92, 62, 9), brown, rng, hatch=3)
+    f += frag_ink(egg(188, 276, 92, 62, 9), rng, close=True)
+    f += frag_fill(egg(208, 248, 46, 28, 8), green, rng, hatch=2)
+    f += beast_legs(rng, [126, 168, 222, 262], top=322, bottom=408, width=10, color=dark)
+    # 甩尾
+    f += frag_line([(276,254),(302,282),(296,326)], rng, width=6, color=dark)
+    f += frag_dot(296, 332, 9, rng, color=dark)
+    # 牛头 + 长角 + 鼻环
+    f += frag_fill(egg(92, 236, 48, 44, 8), brown, rng, hatch=3)
+    f += frag_ink(egg(92, 236, 48, 44, 8), rng, close=True)
+    f += frag_line([(70,208),(36,176),(22,192)], rng, width=8, color=cream)
+    f += frag_line([(116,204),(146,172),(162,186)], rng, width=8, color=cream)
+    f += frag_dot(78, 228, 5.5, rng); f += frag_dot(108, 226, 5.5, rng)
+    f += frag_fill(egg(72, 262, 22, 16, 7), "#f2cc8f", rng, hatch=1)
+    f += frag_ink(egg(72, 262, 22, 16, 7), rng, close=True)
+    f += frag_ink(egg(68, 272, 9, 8, 6), rng, close=True, width=3)
+    return f
+
+def m_gemini_monster(rng):
+    """双头兽：一条四足身躯上长出两颗兽头（双头狼/蛇颈兽）。"""
+    a = "#91a7ff"; b = "#ffd43b"; body = "#d0bfff"
+    f = []
+    f += frag_fill(egg(170, 296, 94, 54, 9), body, rng, hatch=3)
+    f += frag_ink(egg(170, 296, 94, 54, 9), rng, close=True)
+    f += beast_legs(rng, [110, 150, 205, 245], top=336, bottom=408, width=8, color="#8c7bb8")
+    f += frag_line([(260,278),(298,252),(290,214)], rng, width=6, color="#8c7bb8")
+    # 两条长颈 + 两个兽头
+    for cx, col, lean in [(118, a, -10), (222, b, 10)]:
+        neck = [(cx - 20, 266), (cx + lean - 18, 166), (cx + lean + 18, 166), (cx + 20, 266)]
+        f += frag_fill(neck, col, rng, hatch=2)
+        f += frag_ink(neck, rng, close=True)
+        hx = cx + lean
+        f += frag_fill(egg(hx, 152, 36, 32, 8), col, rng, hatch=2)
+        f += frag_ink(egg(hx, 152, 36, 32, 8), rng, close=True)
+        # 尖耳
+        f += frag_fill([(hx - 28, 132), (hx - 34, 98), (hx - 8, 122)], col, rng, hatch=1)
+        f += frag_fill([(hx + 28, 132), (hx + 34, 98), (hx + 8, 122)], col, rng, hatch=1)
+        f += frag_dot(hx - 12, 148, 4.5, rng); f += frag_dot(hx + 12, 146, 4.5, rng)
+        f += frag_fill(egg(hx, 172, 14, 10, 6), "#fff3d6", rng, hatch=0)
+        f += frag_line([(hx - 10, 168), (hx - 6, 178)], rng, width=2.6)
+        f += frag_line([(hx + 10, 168), (hx + 6, 178)], rng, width=2.6)
+    return f
+
+def m_cancer_monster(rng):
+    """巨型螃蟹：横宽甲壳 + 双大钳 + 六条侧腿，无直立躯干。"""
+    shell = "#ff922b"; belly = "#fff4e6"; claw = "#e8590c"
+    f = []
+    # 六条侧腿
+    for y, spread in [(250, 64), (282, 74), (312, 62)]:
+        f += frag_line([(114, y), (114 - spread, y + 16), (100 - spread, y + 42)], rng, width=6, color=claw)
+        f += frag_line([(226, y), (226 + spread, y + 16), (240 + spread, y + 42)], rng, width=6, color=claw)
+    # 甲壳
+    f += frag_fill(egg(170, 276, 92, 62, 9), shell, rng, hatch=4)
+    f += frag_ink(egg(170, 276, 92, 62, 9), rng, close=True)
+    f += frag_fill(egg(170, 300, 58, 30, 8), belly, rng, hatch=1)
+    # 双大钳
+    for sx, cx, cy, s in [(105, 58, 176, 1), (235, 282, 176, -1)]:
+        f += frag_line([(sx, 240), (cx + 18 * s, 216), (cx, cy + 24)], rng, width=8, color=claw)
+        pincer = [(cx, cy - 26), (cx + 34 * s, cy - 18), (cx + 40 * s, cy + 10),
+                  (cx + 6 * s, cy + 26), (cx - 22 * s, cy + 8)]
+        f += frag_fill(pincer, shell, rng, hatch=2)
+        f += frag_ink(pincer, rng, close=True)
+        f += frag_line([(cx - 18 * s, cy - 8), (cx + 8 * s, cy + 2)], rng, width=3.5)
+        f += frag_line([(cx + 30 * s, cy - 12), (cx + 8 * s, cy + 2)], rng, width=3.5)
+    # 柄眼
+    for ex in (148, 192):
+        f += frag_line([(ex, 226), (ex, 196)], rng, width=4.5, color=claw)
+        f += frag_fill(egg(ex, 190, 11, 11, 7), belly, rng, hatch=1)
+        f += frag_dot(ex, 190, 4, rng)
+    return f
+
+def m_leo_monster(rng):
+    """四足雄狮：大鬃毛头 + 壮硕身躯 + 长尾毛球 + 利爪。"""
+    mane = "#ffa94d"; face = "#ffe066"; body = "#f08c00"
+    f = []
+    f += frag_fill(egg(205, 282, 86, 54, 9), body, rng, hatch=3)
+    f += frag_ink(egg(205, 282, 86, 54, 9), rng, close=True)
+    f += beast_legs(rng, [146, 186, 232, 268], top=322, bottom=408, width=9)
+    # 弯曲长尾 + 尾球
+    f += frag_line([(284,262),(312,224),(300,178)], rng, width=6, color=body)
+    f += frag_fill(egg(298, 168, 14, 14, 7), mane, rng, hatch=1)
+    f += frag_ink(egg(298, 168, 14, 14, 7), rng, close=True)
+    # 大鬃毛 + 狮脸（左侧）
+    m = [(104,138),(140,156),(168,192),(168,242),(136,274),(88,274),(56,242),(52,192),(70,156)]
+    f += frag_fill(m, mane, rng, hatch=4)
+    f += frag_ink(m, rng, close=True)
+    f += frag_fill(egg(108, 208, 44, 42, 8), face, rng, hatch=2)
+    f += frag_ink(egg(108, 208, 44, 42, 8), rng, close=True)
+    f += frag_dot(92, 200, 5, rng); f += frag_dot(124, 198, 5, rng)
+    f += frag_fill(egg(108, 226, 14, 10, 6), "#e67700", rng, hatch=1)
+    f += frag_line([(96,240),(108,246),(120,240)], rng, width=3)
+    return f
+
+def m_virgo_monster(rng):
+    """巨型螳螂：三角头 + 复眼 + 一对镰刀捕捉足 + 四足 + 翅。"""
+    green = "#a9e34b"; dark = "#66a80f"; pink = "#f7a5c4"
+    f = []
+    # 翅膀
+    f += frag_fill([(170,240),(238,180),(300,214),(262,292),(180,300)], "#d8f5a2", rng, hatch=2)
+    f += frag_ink([(170,240),(238,180),(300,214),(262,292),(180,300)], rng, close=True)
+    # 分节腹部
+    for cx, cy, rx in [(210,306,34),(238,336,28),(262,362,20)]:
+        f += frag_fill(egg(cx, cy, rx, 22, 8), green, rng, hatch=2)
+        f += frag_ink(egg(cx, cy, rx, 22, 8), rng, close=True)
+    # 四足
+    f += frag_line([(188,294),(156,356),(140,408)], rng, width=5, color=dark)
+    f += frag_line([(226,304),(204,362),(192,408)], rng, width=5, color=dark)
+    # 一对镰刀前肢
+    for s in (-1, 1):
+        base_x = 170 + 8 * s
+        f += frag_line([(base_x, 232), (base_x + 62 * s, 250), (base_x + 78 * s, 194)], rng, width=7, color=dark)
+        blade = [(base_x + 78 * s, 194), (base_x + 96 * s, 148),
+                 (base_x + 62 * s, 168), (base_x + 68 * s, 204)]
+        f += frag_fill(blade, green, rng, hatch=1)
+        f += frag_ink(blade, rng, close=True)
+    # 三角头 + 触角 + 复眼
+    head = [(122,168),(170,108),(218,168),(170,196)]
+    f += frag_fill(head, green, rng, hatch=2)
+    f += frag_ink(head, rng, close=True)
+    f += frag_line([(144,126),(124,84)], rng, width=3, color=dark)
+    f += frag_line([(196,126),(216,84)], rng, width=3, color=dark)
+    f += frag_fill(egg(142, 160, 13, 13, 7), pink, rng, hatch=1)
+    f += frag_fill(egg(198, 160, 13, 13, 7), pink, rng, hatch=1)
+    f += frag_dot(142, 160, 4, rng); f += frag_dot(198, 160, 4, rng)
+    return f
+
+def m_libra_monster(rng):
+    """展翼鹰身兽（狮鹫）：双翼平展如天平 + 兽头尖喙 + 四爪。"""
+    body = "#a5d8ff"; wing = "#74c0fc"; gold = "#ffd43b"
+    f = []
+    # 双翼（天平式平展）
+    left = [(146,230),(90,168),(34,176),(48,232),(110,262)]
+    right = [(194,230),(250,168),(306,176),(292,232),(230,262)]
+    for w in (left, right):
+        f += frag_fill(w, wing, rng, hatch=3)
+        f += frag_ink(w, rng, close=True)
+    f += frag_fill(egg(170, 278, 72, 52, 9), body, rng, hatch=3)
+    f += frag_ink(egg(170, 278, 72, 52, 9), rng, close=True)
+    f += beast_legs(rng, [132, 166, 202, 236], top=318, bottom=408, width=7, color=gold)
+    # 尾羽
+    f += frag_line([(236,282),(286,300),(308,338)], rng, width=6, color=wing)
+    f += frag_fill([(308,338),(292,352),(320,360)], gold, rng, hatch=1)
+    # 鹰头 + 尖喙 + 耳羽
+    f += frag_fill(egg(170, 196, 40, 38, 8), body, rng, hatch=2)
+    f += frag_ink(egg(170, 196, 40, 38, 8), rng, close=True)
+    f += frag_fill([(140,164),(126,128),(158,158)], wing, rng, hatch=1)
+    f += frag_fill([(200,164),(214,128),(182,158)], wing, rng, hatch=1)
+    f += frag_dot(158, 190, 5, rng); f += frag_dot(182, 190, 5, rng)
+    f += frag_fill([(160,206),(180,206),(170,232)], gold, rng, hatch=1)
+    f += frag_ink([(160,206),(180,206),(170,232)], rng, close=True)
+    return f
+
+def m_scorpio_monster(rng):
+    """巨型蝎子：高翘分节毒尾 + 双螯 + 八足，完全无腿形人躯。"""
+    purple = "#9775fa"; dark = "#5f3dc4"
+    f = []
+    # 八足
+    for y in (268, 294, 320, 344):
+        f += frag_line([(126, y), (84, y + 18), (66, y + 44)], rng, width=5, color=dark)
+        f += frag_line([(214, y), (256, y + 18), (274, y + 44)], rng, width=5, color=dark)
+    # 分节尾（由身体右上翘起）
+    tail = [(200,262),(246,238),(280,196),(296,146),(284,108)]
+    f += frag_ink(tail, rng, bold=True, width=11)
+    for tx, ty in [(246,238),(278,198),(294,152)]:
+        f += frag_fill(egg(tx, ty, 16, 14, 7), purple, rng, hatch=1)
+    f += frag_fill([(284,108),(264,92),(302,86),(298,116)], dark, rng, hatch=1)
+    f += frag_ink([(284,108),(264,92),(302,86),(298,116)], rng, close=True)
+    # 躯干
+    f += frag_fill(egg(170, 300, 62, 44, 9), purple, rng, hatch=3)
+    f += frag_ink(egg(170, 300, 62, 44, 9), rng, close=True)
+    f += frag_fill(egg(170, 248, 40, 30, 8), purple, rng, hatch=2)
+    # 双螯
+    for s in (-1, 1):
+        cx = 170 + 96 * s
+        f += frag_line([(170 + 40 * s, 246), (170 + 76 * s, 214), (cx, 190)], rng, width=7, color=dark)
+        p = [(cx, 156), (cx + 28 * s, 164), (cx + 30 * s, 200), (cx, 212), (cx - 18 * s, 190)]
+        f += frag_fill(p, purple, rng, hatch=2)
+        f += frag_ink(p, rng, close=True)
+    f += frag_dot(158, 234, 4.5, rng); f += frag_dot(182, 234, 4.5, rng)
+    return f
+
+def m_sagittarius_monster(rng):
+    """半人马兽：马身四蹄 + 昂起的马头与鬃毛 + 背负箭袋。"""
+    horse = "#b2f2bb"; mane = "#a47551"; green = "#69db7c"
+    f = []
+    f += frag_fill(egg(196, 286, 92, 52, 9), horse, rng, hatch=3)
+    f += frag_ink(egg(196, 286, 92, 52, 9), rng, close=True)
+    f += beast_legs(rng, [134, 174, 226, 264], top=326, bottom=408, width=9, color=green)
+    # 马尾
+    f += frag_line([(282,262),(310,290),(298,358)], rng, width=9, color=mane)
+    # 马颈 + 马头（左侧昂起）
+    neck = [(122,268),(98,176),(146,158),(166,258)]
+    f += frag_fill(neck, horse, rng, hatch=2)
+    f += frag_ink(neck, rng, close=True)
+    f += frag_fill(egg(112, 160, 44, 30, 8), horse, rng, hatch=2)
+    f += frag_ink(egg(112, 160, 44, 30, 8), rng, close=True)
+    f += frag_fill([(70,150),(42,162),(72,176)], "#ced4da", rng, hatch=1)
+    f += frag_line([(138,132),(126,104)], rng, width=5, color=mane)
+    f += frag_line([(152,138),(150,108)], rng, width=5, color=mane)
+    f += frag_dot(104, 152, 5, rng)
+    # 背上箭袋 + 三支箭羽
+    f += frag_fill([(196,204),(226,204),(232,258),(190,258)], mane, rng, hatch=1)
+    for dx in (-8, 0, 8):
+        f += frag_line([(208 + dx, 204), (206 + dx, 152)], rng, width=3)
+    f += frag_fill([(198,148),(206,136),(214,148)], "#ffd43b", rng, hatch=0)
+    f += frag_fill([(206,148),(214,136),(222,148)], "#ff8787", rng, hatch=0)
+    return f
+
+def m_capricorn_monster(rng):
+    """山羊鱼：前半山羊（角+前蹄），后半鱼尾大鳍，神话动物轮廓。"""
+    gray = "#ced4da"; teal = "#63e6be"; gold = "#ffd166"
+    f = []
+    # 鱼尾躯干
+    f += frag_fill(egg(202, 290, 86, 52, 9), teal, rng, hatch=3)
+    f += frag_ink(egg(202, 290, 86, 52, 9), rng, close=True)
+    # 大鱼尾鳍
+    fin = [(274,290),(320,236),(312,290),(322,344)]
+    f += frag_fill(fin, teal, rng, hatch=2)
+    f += frag_ink(fin, rng, close=True)
+    # 背鳍
+    f += frag_fill([(196,244),(222,202),(246,244)], teal, rng, hatch=1)
+    # 前山羊胸与两条前蹄
+    f += frag_fill(egg(118, 288, 48, 48, 8), gray, rng, hatch=2)
+    f += frag_ink(egg(118, 288, 48, 48, 8), rng, close=True)
+    f += beast_legs(rng, [98, 138], top=326, bottom=408, width=8, color="#868e96")
+    # 山羊头 + 螺旋角 + 胡须
+    f += frag_fill(egg(96, 214, 42, 38, 8), gray, rng, hatch=2)
+    f += frag_ink(egg(96, 214, 42, 38, 8), rng, close=True)
+    f += frag_line([(78,186),(56,148),(74,126),(94,148)], rng, width=7, color=gold)
+    f += frag_line([(118,184),(140,146),(124,124),(104,146)], rng, width=7, color=gold)
+    f += frag_dot(84, 208, 4.5, rng); f += frag_dot(110, 206, 4.5, rng)
+    f += frag_line([(96,246),(92,274),(102,286)], rng, width=4, color="#868e96")
+    return f
+
+def m_aquarius_monster(rng):
+    """喷水海蛇：盘曲长蛇身 + 背鳍 + 大嘴利齿 + 头顶水柱。"""
+    blue = "#74c0fc"; water = "#d0ebff"; deep = "#3b9dd9"
+    f = []
+    # 盘曲蛇身
+    body = [(96,250),(140,208),(206,232),(264,278),(292,334),(246,376),(176,364),(126,322)]
+    f += frag_fill(body, blue, rng, hatch=3)
+    f += frag_ink(body, rng, close=True)
+    # 背鳍
+    for x, y in [(172,214),(214,230),(252,258)]:
+        f += frag_fill([(x,y),(x+14,y-30),(x+28,y+8)], water, rng, hatch=1)
+    # 蛇头（左侧）+ 大嘴利齿
+    f += frag_fill(egg(92, 234, 46, 38, 8), blue, rng, hatch=2)
+    f += frag_ink(egg(92, 234, 46, 38, 8), rng, close=True)
+    f += frag_fill([(52,232),(96,236),(74,264)], deep, rng, hatch=1)
+    f += frag_line([(62,238),(66,248)], rng, width=3, color="#fff8e9")
+    f += frag_line([(76,238),(78,250)], rng, width=3, color="#fff8e9")
+    f += frag_dot(90, 218, 5.5, rng)
+    # 头顶喷出的水柱
+    f += frag_line([(94,196),(96,154),(110,126)], rng, width=6, color=water)
+    f += frag_line([(104,192),(120,158),(138,142)], rng, width=5, color=water)
+    f += frag_fill(egg(110, 118, 12, 14, 7), water, rng, hatch=1)
+    f += frag_fill(egg(142, 136, 9, 11, 7), water, rng, hatch=1)
+    return f
+
+def m_pisces_monster(rng):
+    """双鱼巨兽：两条大鱼交错游动，大尾鳍 + 背鳍 + 泡泡，无腿。"""
+    a = "#99e9f2"; b = "#fcc2d7"; fin = "#4dabf7"
+    f = []
+    # 上方大鱼（朝左）
+    f += frag_fill(egg(134, 216, 68, 42, 9), a, rng, hatch=3)
+    f += frag_ink(egg(134, 216, 68, 42, 9), rng, close=True)
+    f += frag_fill([(196,216),(244,176),(244,256)], a, rng, hatch=2)
+    f += frag_ink([(196,216),(244,176),(244,256)], rng, close=True)
+    f += frag_fill([(110,176),(146,148),(170,180)], fin, rng, hatch=1)
+    f += frag_dot(98, 208, 5.5, rng)
+    f += frag_line([(70,224),(92,232)], rng, width=3)
+    # 下方大鱼（朝右）
+    f += frag_fill(egg(210, 316, 68, 42, 9), b, rng, hatch=3)
+    f += frag_ink(egg(210, 316, 68, 42, 9), rng, close=True)
+    f += frag_fill([(148,316),(100,276),(100,356)], b, rng, hatch=2)
+    f += frag_ink([(148,316),(100,276),(100,356)], rng, close=True)
+    f += frag_fill([(196,276),(232,248),(254,280)], "#f783ac", rng, hatch=1)
+    f += frag_dot(246, 308, 5.5, rng)
+    f += frag_line([(274,324),(252,332)], rng, width=3)
+    # 泡泡
+    for bx, by, r in [(70,132,11),(268,128,8),(292,224,9),(60,326,7)]:
+        f += frag_ink(egg(bx,by,r,r,7), rng, close=True, width=2.8)
+    return f
+
+
 CHARS = {
     "hero-wizard": wizard,
     "hero-hero": superhero,
@@ -2983,6 +3702,30 @@ CHARS = {
     "hero-zodiac-rooster": zodiac_rooster,
     "hero-zodiac-dog": zodiac_dog,
     "hero-zodiac-pig": zodiac_pig,
+    "hero-const-aries": const_aries,
+    "hero-const-taurus": const_taurus,
+    "hero-const-gemini": const_gemini,
+    "hero-const-cancer": const_cancer,
+    "hero-const-leo": const_leo,
+    "hero-const-virgo": const_virgo,
+    "hero-const-libra": const_libra,
+    "hero-const-scorpio": const_scorpio,
+    "hero-const-sagittarius": const_sagittarius,
+    "hero-const-capricorn": const_capricorn,
+    "hero-const-aquarius": const_aquarius,
+    "hero-const-pisces": const_pisces,
+    "monster-m-aries": m_aries_monster,
+    "monster-m-taurus": m_taurus_monster,
+    "monster-m-gemini": m_gemini_monster,
+    "monster-m-cancer": m_cancer_monster,
+    "monster-m-leo": m_leo_monster,
+    "monster-m-virgo": m_virgo_monster,
+    "monster-m-libra": m_libra_monster,
+    "monster-m-scorpio": m_scorpio_monster,
+    "monster-m-sagittarius": m_sagittarius_monster,
+    "monster-m-capricorn": m_capricorn_monster,
+    "monster-m-aquarius": m_aquarius_monster,
+    "monster-m-pisces": m_pisces_monster,
 }
 
 

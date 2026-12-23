@@ -55,7 +55,7 @@ with sync_playwright() as p:
     # 1. 角色/怪物贴图本身可加载、非空（同源 fetch 更稳，还能拿到字节长度）
     chars = sorted((ROOT / "public" / "characters").glob("*.png"))
     names = [c.name for c in chars if c.name != "index.html"]
-    check("char_files_76", len(names) == 76, f"{len(names)} files")
+    check("char_files_100", len(names) == 100, f"{len(names)} files")
     imgs = page.evaluate("""async (names) => {
       const out = [];
       for (const n of names) {
@@ -120,7 +120,7 @@ with sync_playwright() as p:
     page.evaluate('document.querySelector(`.tabbar-item[data-nav="roles"]`).click()')
     page.wait_for_timeout(600)
     srcs = page.evaluate("() => [...document.querySelectorAll('.role-card img')].map(i => i.getAttribute('src'))")
-    check("roles_use_char_images", len(srcs) == 40 and all(s.startswith('/characters/hero-') for s in srcs),
+    check("roles_use_char_images", len(srcs) == 52 and all(s.startswith('/characters/hero-') for s in srcs),
           f"{len(srcs)} cards")
 
     # 3. 强制 2.5D → 进战斗 → 确认画布上出现了贴图像素（非纯矢量回退）
@@ -187,11 +187,11 @@ with sync_playwright() as p:
     page3.on("request", lambda r: reqs3.append(r.url) if "/models/" in r.url else None)
     page3.goto(BASE)
     page3.wait_for_timeout(800)
-    # 第 9 关 = 仙人掌怪（hasModel: false）；同时把用户偏好设为 3D，验证强制降级
+    # 第 7 关 = 莽撞白羊怪（星座动物怪、hasModel: false）；同时把用户偏好设为 3D，验证强制降级
     page3.evaluate("""() => {
       localStorage.setItem('english_warrior_render_mode_v1', '3d');
       localStorage.setItem('english_warrior_progress_v1', JSON.stringify({
-        level: 9, bestLevel: 9, totalCorrect: 20, totalWrong: 3, unlockedItems: [], lastPlayed: Date.now()
+        level: 7, bestLevel: 7, totalCorrect: 20, totalWrong: 3, unlockedItems: [], lastPlayed: Date.now()
       }));
     }""")
     page3.goto(BASE)
@@ -216,7 +216,7 @@ with sync_playwright() as p:
     }""")
     # 瘦包（NO_3D 构建）不渲染画面模式切换器，此时 canvas2d + 无切换器即为通过
     slim = mode_state["disabled3d"] is None and mode_state["btn25_absent"]
-    check("new_monster_title", "仙人掌怪" in mode_state["title"], mode_state["title"])
+    check("new_monster_title", "莽撞白羊怪" in mode_state["title"], mode_state["title"])
     if slim:
         check("no_model_forces_25d", mode_state["canvas2d"],
               f"slim build, canvas2d={mode_state['canvas2d']}")

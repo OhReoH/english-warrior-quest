@@ -20,7 +20,8 @@ const DICT: Record<UiLang, Record<string, string>> = {
     'settings.font': '字体大小', 'settings.contrast': '高对比度', 'settings.backup': '存档备份与恢复',
     'settings.reset': '重置进度', 'settings.timeLimit': '每日限时设置', 'settings.profiles': '玩家档案',
     'common.cancel': '取消', 'common.ok': '确定', 'common.on': '开启', 'common.off': '关闭',
-    'chapter.map': '查看地图', 'chapter.collapse': '收起地图'
+    'chapter.map': '查看地图', 'chapter.collapse': '收起地图',
+    'profile.group.all': '全部', 'profile.group.career': '职业', 'profile.group.zodiac': '十二生肖', 'profile.group.constellation': '十二星座'
   },
   en: {
     'nav.profile': 'Profile', 'nav.shop': 'Shop', 'nav.home': 'Home', 'nav.ranking': 'Scores', 'nav.settings': 'Settings',
@@ -32,7 +33,8 @@ const DICT: Record<UiLang, Record<string, string>> = {
     'settings.font': 'Font size', 'settings.contrast': 'High contrast', 'settings.backup': 'Backup & restore',
     'settings.reset': 'Reset progress', 'settings.timeLimit': 'Daily time limit', 'settings.profiles': 'Players',
     'common.cancel': 'Cancel', 'common.ok': 'OK', 'common.on': 'On', 'common.off': 'Off',
-    'chapter.map': 'View map', 'chapter.collapse': 'Hide map'
+    'chapter.map': 'View map', 'chapter.collapse': 'Hide map',
+    'profile.group.all': 'All', 'profile.group.career': 'Careers', 'profile.group.zodiac': 'Zodiac', 'profile.group.constellation': 'Stars'
   }
 };
 

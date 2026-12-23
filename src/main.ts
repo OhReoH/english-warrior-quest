@@ -24,7 +24,7 @@ import { abilityStats, hasAbilityData } from './core/ability';
 import { radarSvg } from './radar';
 import {
   getMonster, getRole, getRolesWithUnlock, getStage, getItem, ITEMS,
-  MONSTERS, cssColor, type Role, type Monster
+  MONSTERS, ROLE_GROUPS, roleGroupOf, cssColor, type Role, type Monster, type RoleGroup
 } from './core/data';
 import { icon, ITEM_ICON, type IconName } from './icons';
 import { addPlaytime, getPlaytimeStatus } from './core/playtime';
@@ -621,6 +621,7 @@ function renderHome(): void {
 /** 两行折叠（渲染截断方案）：网格默认只保留前两行，其余卡片隐藏；
  *  按当前实际列数计算容量，不足两行时按钮不出现。角色页与徽章页共用。 */
 let collapseResizeHandler: (() => void) | null = null;
+let roleGroup: RoleGroup = 'all';
 
 function applyTwoRowCollapse(grid: HTMLElement, button: HTMLButtonElement | null): void {
   const measure = (): void => {
@@ -656,11 +657,12 @@ function applyTwoRowCollapse(grid: HTMLElement, button: HTMLButtonElement | null
 }
 
 function renderRoles(): void {
-  const roles = getRolesWithUnlock(progress.bestLevel).slice().sort((a, b) => {
+  const allRoles = getRolesWithUnlock(progress.bestLevel).slice().sort((a, b) => {
     // 使用中排第一，已解锁其次，未解锁最后——保证折叠时常用的都在前两行
     const rank = (r: typeof a): number => (user.role === r.id ? 0 : r.unlocked ? 1 : 2);
     return rank(a) - rank(b);
   });
+  const roles = roleGroup === 'all' ? allRoles : allRoles.filter((r) => roleGroupOf(r.id) === roleGroup);
   const currentRole = getRole(user.role);
   const total = progress.totalCorrect + progress.totalWrong;
   const accuracy = total > 0 ? Math.round(progress.totalCorrect / total * 100) : 0;
@@ -689,6 +691,14 @@ function renderRoles(): void {
       </section>
       <section class="card">
         <h2>选择角色形象 <span class="badge-count">${roles.filter((r) => r.unlocked).length}/${roles.length} 已解锁</span></h2>
+        <div class="role-tabs" role="tablist" aria-label="角色主题分组">
+          ${ROLE_GROUPS.map((g) => {
+            const list = g.id === 'all' ? allRoles : allRoles.filter((r) => roleGroupOf(r.id) === g.id);
+            const unlocked = list.filter((r) => r.unlocked).length;
+            return `<button type="button" role="tab" class="role-tab ${roleGroup === g.id ? 'active' : ''}"
+              data-role-group="${g.id}" aria-selected="${roleGroup === g.id}">${t(g.i18nKey)}<span class="role-tab-count">${unlocked}/${list.length}</span></button>`;
+          }).join('')}
+        </div>
         <div class="role-grid" data-collapse="roles">
           ${roles.map((role) => `
             <button class="role-card card ${role.unlocked ? '' : 'locked'} ${user.role === role.id ? 'current' : ''}" data-role="${role.id}" ${role.unlocked ? '' : 'disabled'}>
@@ -739,6 +749,12 @@ function renderRoles(): void {
     if (!value || value === user.nickName) return;
     user = updateUser({ nickName: value });
     toast('昵称已更新');
+  });
+  app.querySelectorAll<HTMLButtonElement>('[data-role-group]').forEach((button) => {
+    button.addEventListener('click', () => {
+      roleGroup = (button.dataset.roleGroup ?? 'all') as RoleGroup;
+      renderRoles();
+    });
   });
   app.querySelectorAll<HTMLButtonElement>('[data-role]').forEach((button) => {
     button.addEventListener('click', () => {

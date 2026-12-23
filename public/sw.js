@@ -19,8 +19,10 @@
  *   v23：存档备份恢复 / 自然拼读 100 题 / 生词本 / Boss 关 / 家长周报 / 结算战绩图 / 阅读 80 篇 / PWA 安装引导 / iPad 适配
  *   v24：能力雷达图 / 连续打卡隐藏成就
  *   v25：近义词题型 / 错题举一反三 / 家长 PIN 锁 / 报告导出 PDF / 章节地图 / 分级阅读 / 伙伴养成 / 口语逐词热力图 / 代码分包 / 存档版本迁移 / 无障碍增强 / 中英双语界面
+ *   v26：自适应出题 / 听力语速 / 阅读判断题 / 每日提醒 / 词缀练习赛 / 听写挑战赛 / 章节仪式 / 性能预算 / CEFR / CSV 报表
+ *   v27：十二星座勇士（持武器）+ 十二星座动物怪兽，角色贴图扩至 100 张
  */
-const CACHE = 'english-warrior-v26';
+const CACHE = 'english-warrior-v27';
 const RUNTIME_PREFIXES = ['/models/', '/audios/', '/draco/', '/assets/', '/characters/', '/backgrounds/'];
 
 self.addEventListener('install', () => {
