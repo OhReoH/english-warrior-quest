@@ -34,7 +34,10 @@ interface SfxTone {
 export class GameAudio {
   private readonly bgm = new Audio('/audios/bgm.m4a');
   private question: HTMLAudioElement | null = null;
-  private enabled = true;
+  /** 三个独立音频通道：背景音乐 / 答题音效 / 题目朗读 */
+  private musicEnabled = true;
+  private sfxEnabled = true;
+  private ttsEnabled = true;
   private unlocked = false;
   private ctx: AudioContext | null = null;
   /** BGM 经此增益节点输出；建立失败时为 null，降级到 volume 属性 */
@@ -55,7 +58,7 @@ export class GameAudio {
     this.unlocked = true;
     // 必须在用户手势内建立音频图，否则 iOS 上 AudioContext 处于 suspended
     this.connectBgm();
-    if (this.enabled) void this.bgm.play().catch(() => undefined);
+    if (this.musicEnabled) void this.bgm.play().catch(() => undefined);
   }
 
   /** 懒建 AudioContext（首次用户手势时才有权限），失败后不再重试。 */
@@ -84,7 +87,7 @@ export class GameAudio {
     try {
       const source = ctx.createMediaElementSource(this.bgm);
       const gain = ctx.createGain();
-      gain.gain.value = this.enabled ? BGM_VOLUME : 0;
+      gain.gain.value = this.musicEnabled ? BGM_VOLUME : 0;
       source.connect(gain).connect(ctx.destination);
       this.bgmGain = gain;
     } catch {
@@ -115,12 +118,12 @@ export class GameAudio {
   setBattle(active: boolean): void {
     if (this.inBattle === active) return;
     this.inBattle = active;
-    if (this.enabled) this.applyBgmLevel(this.currentLevel());
+    if (this.musicEnabled) this.applyBgmLevel(this.currentLevel());
   }
 
   /** 合成一组音：每个 SfxTone 起一个振荡器 + 指数衰减包络。 */
   private tones(list: SfxTone[]): void {
-    if (!this.enabled) return;
+    if (!this.sfxEnabled) return;
     const ctx = this.audioContext();
     if (!ctx) return;
     const t0 = ctx.currentTime;
@@ -189,18 +192,34 @@ export class GameAudio {
     ]);
   }
 
-  setEnabled(enabled: boolean): void {
-    this.enabled = enabled;
+  /** 背景音乐开关：关闭时真正 pause()（iOS 上 volume 只读，必须 pause 才能静音）。 */
+  setMusicEnabled(enabled: boolean): void {
+    this.musicEnabled = enabled;
     if (!enabled) {
-      // iOS Safari 中 HTMLMediaElement.volume 是只读的，设 0 不会静音，
-      // 必须真正 pause() 才能关闭背景音（安卓/桌面亦通用）。
       this.bgm.pause();
-      this.stopQuestion();
       if (this.bgmGain && this.ctx) this.bgmGain.gain.value = 0;
     } else {
       this.applyBgmLevel(this.currentLevel());
       if (this.unlocked) void this.bgm.play().catch(() => undefined);
     }
+  }
+
+  /** 答题音效开关：只影响程序化合成的正确/错误/胜负音。 */
+  setSfxEnabled(enabled: boolean): void {
+    this.sfxEnabled = enabled;
+  }
+
+  /** 题目朗读开关：关闭时停掉正在播放的听力音频并不再播放新的。 */
+  setTtsEnabled(enabled: boolean): void {
+    this.ttsEnabled = enabled;
+    if (!enabled) this.stopQuestion();
+  }
+
+  /** 旧版总开关：一次性设置全部三个通道（存档迁移/测试兜底用）。 */
+  setEnabled(enabled: boolean): void {
+    this.setMusicEnabled(enabled);
+    this.setSfxEnabled(enabled);
+    this.setTtsEnabled(enabled);
   }
 
   /** 设置听力语速档位（0.8/1/1.2），对正在播的题目即时生效。 */
@@ -212,14 +231,14 @@ export class GameAudio {
 
   /** 题目/选项音频播放：期间背景音增益归零，播完按当前档位恢复。 */
   playQuestion(src: string): void {
-    if (!this.enabled || !src) return;
+    if (!this.ttsEnabled || !src) return;
     this.stopQuestion();
     const audio = new Audio(src);
     audio.playbackRate = this.rate;
     this.question = audio;
     const finish = () => {
       if (this.question === audio) this.question = null;
-      if (this.enabled) this.applyBgmLevel(this.currentLevel());
+      if (this.musicEnabled) this.applyBgmLevel(this.currentLevel());
     };
     audio.onended = finish;
     audio.onerror = finish;
@@ -236,7 +255,7 @@ export class GameAudio {
       this.question.pause();
       this.question = null;
     }
-    if (this.enabled) this.applyBgmLevel(this.currentLevel());
+    if (this.musicEnabled) this.applyBgmLevel(this.currentLevel());
   }
 
   vibrate(enabled: boolean): void {

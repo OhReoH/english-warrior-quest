@@ -50,6 +50,10 @@ export interface WordEntry {
   addedAt: number;
   /** 收录来源题目 id */
   sourceId: string;
+  /** 间隔重复档位 0–3（缺省 0 = 新词） */
+  stage?: number;
+  /** 下次可复习时间（缺省 = 收录时间，即随时可复习） */
+  dueAt?: number;
 }
 
 export interface Progress {
@@ -77,6 +81,10 @@ export interface Progress {
   challengesDone?: number;
   /** 是否在百宝箱完成过一次词汇量测试（徽章「词汇新星」用） */
   vocabDone?: boolean;
+  /** 战胜过的星座怪 id 集合（星座图鉴/成就用，数组去重存储） */
+  constellationKills?: string[];
+  /** 击败过的怪兽 id（全 48 只图鉴用；星座怪的判定也以此为准） */
+  monsterKills?: string[];
   /** 生词本：战斗答错的题自动收录的生词（en 去重），见 core/store.ts WordEntry */
   wordBook?: WordEntry[];
   /** 按题型的作答/答对累计，见 core/ability.ts（能力雷达图数据源） */
@@ -107,6 +115,12 @@ export interface User {
   highContrast: boolean;
   /** 听力语速（0.8 慢 / 1 正常 / 1.2 快）；老存档缺字段补 1 */
   speechRate?: number;
+  /** 背景音乐开关；老存档缺字段沿用旧 sound 总开关值 */
+  soundMusic?: boolean;
+  /** 答题音效开关；老存档缺字段沿用旧 sound 总开关值 */
+  soundSfx?: boolean;
+  /** 题目朗读开关；老存档缺字段默认开启（朗读是学习必需） */
+  soundTts?: boolean;
 }
 
 /** 时长滑块范围：0（不限）到 60 分钟，步进 5。 */
@@ -251,7 +265,7 @@ export function defaultProgress(): Progress {
 }
 
 export function defaultUser(): User {
-  return { nickName: '小玩家', role: 'wizard', sound: true, vibrate: true, timeLimitMin: 30, fontScale: 'normal', highContrast: false };
+  return { nickName: '小玩家', role: 'wizard', sound: true, vibrate: true, timeLimitMin: 30, fontScale: 'normal', highContrast: false, soundMusic: true, soundSfx: true, soundTts: true };
 }
 
 /** 非法/旧存档里的字号档位回退到 normal，避免 CSS 变量被污染 */
@@ -358,6 +372,10 @@ export function loadUser(): User {
   user.timeLimitMin = normalizeTimeLimit(user.timeLimitMin);
   const rate = Number(user.speechRate);
   user.speechRate = [0.8, 1, 1.2].includes(rate) ? rate : 1;
+  // 音频三通道拆分：老存档缺字段时，音乐/音效沿用旧 sound 总开关，朗读默认开启
+  if (typeof user.soundMusic !== 'boolean') user.soundMusic = user.sound;
+  if (typeof user.soundSfx !== 'boolean') user.soundSfx = user.sound;
+  if (typeof user.soundTts !== 'boolean') user.soundTts = true;
   return user;
 }
 
@@ -517,4 +535,63 @@ export function importBackup(raw: string): number {
   cachedIndex = { active: cleaned[0].id, list: cleaned.map(({ id, name, createdAt }) => ({ id, name, createdAt })) };
   writeProfileIndex(cachedIndex);
   return cleaned.length;
+}
+
+/* ---------- 存档自动快照（每日 × 3 + 回滚） ---------- */
+
+const SNAPSHOT_KEY = 'ew_progress_snapshots_v1';
+const SNAPSHOT_COUNT = 3;
+
+export interface ProgressSnapshot {
+  /** 快照日期 YYYY-MM-DD */
+  day: string;
+  /** 保存时刻（ISO） */
+  at: string;
+  /** 所属档案 */
+  pid: string;
+  /** 档案名（便于辨认） */
+  pname: string;
+  progress: Progress;
+}
+
+/** 读快照列表（损坏时返回空数组）。 */
+export function listSnapshots(): ProgressSnapshot[] {
+  const raw = browserStorage.get(SNAPSHOT_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((s): s is ProgressSnapshot =>
+      Boolean(s) && typeof (s as ProgressSnapshot).day === 'string' &&
+      typeof (s as ProgressSnapshot).pid === 'string' &&
+      typeof (s as ProgressSnapshot).progress === 'object' && (s as ProgressSnapshot).progress !== null);
+  } catch {
+    return [];
+  }
+}
+
+function writeSnapshots(list: ProgressSnapshot[]): void {
+  browserStorage.set(SNAPSHOT_KEY, JSON.stringify(list.slice(0, SNAPSHOT_COUNT)));
+}
+
+/**
+ * 每日自动快照：当天（按档案）还没有快照时，把当前进度推入队列，保留最近 3 份。
+ * 返回是否真的新增了快照。每次启动调用一次即可。
+ */
+export function maybeSnapshotProgress(progress: Progress, profileName: string): boolean {
+  const day = dayKey();
+  const pid = activeProfileId();
+  const list = listSnapshots();
+  if (list.some((s) => s.day === day && s.pid === pid)) return false;
+  list.unshift({ day, at: new Date().toISOString(), pid, pname: profileName, progress });
+  writeSnapshots(list);
+  return true;
+}
+
+/** 把第 index 份快照写回当前档案进度（回滚）。返回 false 表示快照缺失。 */
+export function restoreSnapshot(index: number): boolean {
+  const snap = listSnapshots()[index];
+  if (!snap) return false;
+  browserStorage.set(profileKey(PROGRESS_KEY, activeProfileId()), JSON.stringify(snap.progress));
+  return true;
 }

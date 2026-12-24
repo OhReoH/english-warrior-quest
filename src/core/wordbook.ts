@@ -103,3 +103,37 @@ export function clearWordBook(progress: Progress): void {
 export function listWords(progress: Progress): WordEntry[] {
   return [...(progress.wordBook ?? [])].sort((a, b) => b.addedAt - a.addedAt);
 }
+
+/* ---------- 生词间隔重复：答对升档，走完 1-3-7 天即毕业移出生词本 ---------- */
+
+export const WORD_INTERVALS = [1, 3, 7];
+export const WORD_MASTER_STAGE = WORD_INTERVALS.length;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** 到期可复习的生词（stage 缺省按 0、dueAt 缺省按收录时间即随时可复习）。 */
+export function wordDue(progress: Progress, now = Date.now()): WordEntry[] {
+  return (progress.wordBook ?? [])
+    .filter((entry) => (entry.dueAt ?? entry.addedAt) <= now)
+    .sort((a, b) => (a.dueAt ?? a.addedAt) - (b.dueAt ?? b.addedAt));
+}
+
+/** 快闪测试答对：升一档；毕业（走完 1-3-7 天）即移出生词本。返回是否毕业。 */
+export function recordWordCorrect(progress: Progress, en: string, now = Date.now()): boolean {
+  const entry = (progress.wordBook ?? []).find((w) => w.en.toLowerCase() === en.trim().toLowerCase());
+  if (!entry) return false;
+  entry.stage = Math.min(WORD_MASTER_STAGE, (entry.stage ?? 0) + 1);
+  if (entry.stage >= WORD_MASTER_STAGE) {
+    removeWord(progress, en);
+    return true;
+  }
+  entry.dueAt = now + WORD_INTERVALS[entry.stage] * DAY_MS;
+  return false;
+}
+
+/** 快闪测试答错：退回第一档，1 天后再见。 */
+export function recordWordWrong(progress: Progress, en: string, now = Date.now()): void {
+  const entry = (progress.wordBook ?? []).find((w) => w.en.toLowerCase() === en.trim().toLowerCase());
+  if (!entry) return;
+  entry.stage = 0;
+  entry.dueAt = now + WORD_INTERVALS[0] * DAY_MS;
+}

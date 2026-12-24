@@ -119,7 +119,7 @@ with sync_playwright() as p:
     # 3. 角色页 8 个勇士头像真的引用 /characters/hero-*.png
     page.evaluate('document.querySelector(`.tabbar-item[data-nav="roles"]`).click()')
     page.wait_for_timeout(600)
-    srcs = page.evaluate("() => [...document.querySelectorAll('.role-card img')].map(i => i.getAttribute('src'))")
+    srcs = page.evaluate("() => [...document.querySelectorAll('[data-collapse=\"roles\"] .role-card img')].map(i => i.getAttribute('src'))")
     check("roles_use_char_images", len(srcs) == 52 and all(s.startswith('/characters/hero-') for s in srcs),
           f"{len(srcs)} cards")
 

@@ -214,6 +214,14 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     goal: 7,
     hidden: true,
     value: (p, now) => clamp(perfectStreak(p, now), 7)
+  },
+  {
+    id: 'constAll',
+    name: '集齐十二星座',
+    desc: '击败全部 12 只星座怪兽',
+    icon: 'bg-constAll',
+    goal: 12,
+    value: (p) => clamp((p.constellationKills ?? []).length, 12)
   }
 ];
 

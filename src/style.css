@@ -156,6 +156,32 @@ button {
 .h-ic { margin-right: 8px; }
 h1 .h-ic, h2 .h-ic { vertical-align: -5px; }
 .setting-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+/* 首页「更多功能」折叠卡：标题行 + 展开后的按钮网格 */
+.more-card .setting-title { justify-content: flex-start; }
+.more-card .setting-title .btn { margin-left: auto; }
+.more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.more-grid .btn { min-height: 44px; justify-content: center; }
+/* 离线状态角标（百宝箱标题旁） */
+.offline-badge {
+  display: inline-block; margin-left: 8px; padding: 2px 8px;
+  border-radius: 999px; font-size: calc(0.6875 * var(--fs-base)); font-weight: 600;
+  background: var(--ic-mint, #8ad4bc); color: #24443a; vertical-align: middle;
+}
+.offline-badge.offline-now { background: var(--ic-ochre, #d79a55); color: #4a2f10; }
+/* 首次启动 3 步引导（首页内引导卡，不遮挡任何按钮） */
+.onboarding-card { border-color: var(--ic-gold, #ffd166); }
+.onboarding-head { display: flex; align-items: flex-start; gap: 12px; }
+.onboarding-head strong { display: block; margin-bottom: 2px; }
+.onboarding-head .btn { margin-left: auto; flex-shrink: 0; }
+.onboarding-icon { display: inline-flex; flex-shrink: 0; }
+.onboarding-dots { display: flex; justify-content: center; gap: 8px; margin: 16px 0; }
+.onboarding-dots .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.onboarding-dots .dot.active { background: var(--primary); }
+/* 设置页家长专区说明行 */
+.parent-zone-note { margin: 4px 2px; font-size: calc(0.8125 * var(--fs-base)); }
+/* 今日任务标题内的一键领取按钮 */
+.daily-card h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.daily-card h2 .btn { margin-left: auto; }
 /* 主按钮是蓝底白字，图标整套反白才不会糊 */
 .btn.primary .ic { --hand-ink: #ffffff; --hand-ink-soft: rgba(255, 255, 255, 0.72); }
 .btn.primary .ic .ic-fill { fill: #ffffff; opacity: 0.26; }
@@ -1193,4 +1219,39 @@ p { margin: 0 0 10px; line-height: 1.65; }
 .radar-legend-cnt { text-align: right; color: var(--muted, #6b7280); }
 @media (max-width: 700px) {
   .radar-legend-row { grid-template-columns: 64px 1fr 40px 42px; gap: 6px; }
+}
+
+/* 存档自动快照（设置页备份卡内） */
+.snapshot-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.snapshot-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap; min-width: 0;
+  padding: 8px 10px; border: 1px solid var(--line, rgba(0, 0, 0, 0.08));
+  border-radius: 10px; background: var(--bg-soft, rgba(0, 0, 0, 0.02));
+  font-size: calc(13 / 16 * var(--fs-base, 16px));
+}
+.snapshot-row > span { min-width: 0; word-break: break-word; }
+.snapshot-row .btn { flex-shrink: 0; }
+
+/* 每日热身卡（首页 hero 卡之后） */
+.warmup-card .warmup-sub { font-size: calc(13 / 16 * var(--fs-base, 16px)); font-weight: 400; }
+.warmup-card .question-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* 连续打卡火焰（首页信息卡） */
+.streak-flame.lit { color: #d97706; font-weight: 600; }
+
+/* 怪兽图鉴（角色页） */
+.monster-card .monster-silhouette {
+  filter: brightness(0) opacity(0.45);
+}
+.monster-card.locked strong { color: rgba(0, 0, 0, 0.45); }
+
+/* 阅读朗读按钮行（阅读详情页） */
+.reading-speak-row { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; }
+
+/* 家长周报「新」角标（首页查看报告按钮） */
+.nav-badge {
+  display: inline-block; margin-left: 6px; padding: 1px 6px;
+  border-radius: 999px; background: #e03131; color: #fff;
+  font-size: calc(11 / 16 * var(--fs-base, 16px)); font-weight: 700; line-height: 1.4;
 }

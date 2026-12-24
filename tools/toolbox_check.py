@@ -53,9 +53,9 @@ with sync_playwright() as p:
     # 1. 主页有百宝箱入口
     check("home has toolbox entry", page.locator("[data-nav='toolbox']").count() > 0)
 
-    # 2. 进入百宝箱：十五个分支（含生词本）
+    # 2. 进入百宝箱：十八个分支（含生词本 + 生词快闪测试）
     nav(page, "toolbox")
-    check("toolbox page renders", page.locator(".toolbox-card").count() == 17,
+    check("toolbox page renders", page.locator(".toolbox-card").count() == 18,
           f"cards={page.locator('.toolbox-card').count()}")
 
     # 3. 词汇量测试：首屏出现第一题；答完 5 题（全选第一个选项）进入结算或下一级

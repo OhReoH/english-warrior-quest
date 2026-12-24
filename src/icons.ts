@@ -71,7 +71,8 @@ export type IconName =
   | 'bg-challenge'
   | 'bg-vocab'
   | 'bg-streak30'
-  | 'bg-perfectWeek';
+  | 'bg-perfectWeek'
+  | 'bg-constAll';
 
 /** 道具 → 图标，商店 / 阅读 / 战斗道具栏共用。 */
 export const ITEM_ICON: Record<string, IconName> = {
@@ -667,6 +668,22 @@ const PATHS: Record<IconName, string> = {
     <path class="ic-fill ic-fill--mustard" opacity="0.92" d="M25.3 17.1L24.9 17.9L24.5 19.2L22.1 19.2L20.7 16.8L22.2 16.2L23.1 15.4Z" />
     <path class="ic-fill ic-fill--mustard" opacity="0.92" d="M15.7 20.7L14.7 22.7L13.6 22.6L12.3 22.8L11.7 21.7L11.6 19.9L13.6 19.2Z" />
     <path class="ic-fill ic-fill--mustard" opacity="0.9" d="M20.8 23.1L20.6 24.2L20.2 25.2L17.7 25.1L16.8 22.6L17.9 21.5L18.9 20.7Z" />
+  `,
+  'bg-constAll': `
+    <path class="ic-fill ic-fill--mint" opacity="0.93" d="M26.9 16.0L26.1 20.9L22.9 24.7L18.4 27.6L15.8 27.4L12.1 27.0L10.1 25.3L9.1 23.7L5.8 19.3L6.8 13.9L9.9 9.0L12.5 8.1L15.1 7.1L18.7 7.1L21.4 7.6L24.8 9.9Z" />
+    <path class="ic-hatch ic-hatch--mint" style="--w:1.51" d="M6.3 9.8L16.2 12.3L26.8 15.2" />
+    <path class="ic-hatch ic-hatch--mint" style="--w:1.72" d="M5.1 20.0L8.4 21.5L12.9 22.5L17.2 22.7L20.9 24.4" />
+    <path class="ic-line" style="--w:2.24" d="M25.6 12.9L25.2 16.1L24.4 18.6L22.7 20.7L21.8 23.1L19.4 24.3L16.3 25.4L13.8 25.6L10.7 25.7L8.7 24.0L6.6 22.3L6.0 20.0L5.2 17.6L5.6 15.0L5.7 12.6L7.2 9.5L8.6 7.0L11.9 6.5L14.2 4.4L16.6 4.2L19.3 5.4L21.3 6.7L25.1 10.0" />
+    <path class="ic-line ic-ghost" style="--w:1.83" d="M26.2 11.7L24.3 18.3L22.8 20.7L21.5 23.3L16.7 26.0L13.1 25.5L9.3 24.6" />
+    <path class="ic-fill ic-fill--mustard" opacity="0.9" d="M18.5 4.1L18.5 4.9L18.9 5.5L19.7 5.6L20.2 5.4L19.4 5.9L18.5 6.6L18.8 7.5L18.7 8.1L17.9 7.6L17.2 7.9L16.6 8.4L16.8 7.4L17.3 7.0L16.7 6.2L15.7 5.7L17.7 5.7Z" />
+    <path class="ic-fill ic-fill--mustard" opacity="0.87" d="M25.6 8.0L25.9 8.7L25.9 9.6L26.4 9.7L27.0 10.0L26.3 10.5L26.0 11.3L26.2 12.0L25.7 11.2L24.9 10.8L24.3 11.4L23.7 11.8L23.9 10.8L22.7 9.4L24.4 9.2Z" />
+    <path class="ic-fill ic-fill--mustard" opacity="0.95" d="M24.8 15.2L25.1 16.8L26.9 16.4L25.6 18.0L25.6 19.2L24.3 18.6L24.0 18.7L23.1 19.1L23.5 18.4L24.1 17.6L22.9 16.7L23.4 16.6L24.1 16.3Z" />
+    <path class="ic-fill ic-fill--mustard" opacity="0.92" d="M20.5 19.2L21.1 20.7L21.7 20.6L22.3 20.8L21.2 21.9L21.4 22.3L21.3 22.9L20.3 22.3L19.8 22.5L18.8 22.8L19.3 21.3L19.1 20.7L18.9 20.6L19.6 20.3L20.1 20.6Z" />
+    <path class="ic-fill ic-fill--mustard" opacity="0.86" d="M12.4 22.4L13.2 23.7L14.4 23.7L14.1 24.3L13.3 24.4L13.6 26.0L12.5 25.4L10.9 25.7L11.4 24.4L11.3 23.9L10.8 23.7L12.0 23.2Z" />
+    <path class="ic-fill ic-fill--mustard" opacity="0.95" d="M5.7 18.2L6.1 20.1L6.6 20.2L7.7 19.9L6.1 21.0L6.3 21.9L6.4 23.0L5.5 22.2L5.5 21.5L4.4 22.0L3.8 22.4L4.2 21.9L4.6 21.1L3.2 20.1L3.8 20.0L4.8 19.8Z" />
+    <path class="ic-fill ic-fill--mustard" opacity="0.89" d="M6.6 10.6L6.4 12.1L7.3 12.2L7.9 12.5L7.3 13.4L7.1 14.8L5.7 14.0L4.9 14.1L4.2 14.5L4.5 13.9L4.9 13.1L5.3 12.0Z" />
+    <path class="ic-fill ic-fill--mustard" opacity="0.89" d="M8.2 6.4L8.7 8.0L10.1 8.4L8.8 8.8L8.5 10.0L8.8 10.8L8.3 10.3L7.6 9.4L7.2 10.3L6.8 10.3L6.8 10.0L7.0 9.4L6.1 8.2L7.5 7.9Z" />
+    <path class="ic-fill ic-fill--ochre" opacity="0.88" d="M14.1 10.8L14.8 13.5L17.2 13.2L16.4 14.1L14.7 14.7L15.6 17.2L14.7 16.8L13.5 15.6L12.4 16.4L11.0 16.8L11.4 15.4L12.0 14.4L11.1 13.1L10.2 12.7L11.5 13.0L12.6 12.3Z" />
   `
 };
 

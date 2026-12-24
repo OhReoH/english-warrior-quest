@@ -71,31 +71,33 @@ with sync_playwright() as p:
     page.mouse.click(210, 400)
     page.wait_for_timeout(200)
 
-    # ---- 1. 开关行为 ----
+    # ---- 1. 开关行为（音频三通道拆分：音乐/音效/朗读）----
     page.locator("[data-nav='settings']").first.click()
     page.wait_for_timeout(300)
-    btn = page.locator("[data-toggle='sound']")
+    btn = page.locator("[data-toggle='soundMusic']")
     check("sound_toggle_exists", btn.count() == 1)
     check("sound_initially_on", btn.get_attribute("aria-pressed") == "true",
           btn.get_attribute("aria-pressed"))
+    check("sfx_toggle_exists", page.locator("[data-toggle='soundSfx']").count() == 1)
+    check("tts_toggle_exists", page.locator("[data-toggle='soundTts']").count() == 1)
 
     page.evaluate("window.__pauseLog = []")
     btn.click()
     page.wait_for_timeout(250)
     pauses = page.evaluate("window.__pauseLog")
     check("sound_off_pauses_audio", any("bgm.m4a" in s for s in pauses), json.dumps(pauses))
-    btn = page.locator("[data-toggle='sound']")
+    btn = page.locator("[data-toggle='soundMusic']")
     check("sound_off_state", btn.get_attribute("aria-pressed") == "false",
           btn.get_attribute("aria-pressed"))
-    stored = page.evaluate("JSON.parse(localStorage.getItem('english_warrior_user_v1') || '{}').sound")
+    stored = page.evaluate("JSON.parse(localStorage.getItem('english_warrior_user_v1') || '{}').soundMusic")
     check("sound_off_persisted", stored is False, str(stored))
 
     btn.click()
     page.wait_for_timeout(250)
-    btn = page.locator("[data-toggle='sound']")
+    btn = page.locator("[data-toggle='soundMusic']")
     check("sound_on_state", btn.get_attribute("aria-pressed") == "true",
           btn.get_attribute("aria-pressed"))
-    stored = page.evaluate("JSON.parse(localStorage.getItem('english_warrior_user_v1') || '{}').sound")
+    stored = page.evaluate("JSON.parse(localStorage.getItem('english_warrior_user_v1') || '{}').soundMusic")
     check("sound_on_persisted", stored is True, str(stored))
 
     page.reload(wait_until="domcontentloaded")
@@ -103,7 +105,7 @@ with sync_playwright() as p:
     page.locator("[data-nav='settings']").first.click()
     page.wait_for_timeout(300)
     check("sound_survives_reload",
-          page.locator("[data-toggle='sound']").get_attribute("aria-pressed") == "true")
+          page.locator("[data-toggle='soundMusic']").get_attribute("aria-pressed") == "true")
 
     # ---- 2. 战斗降音量 / 语音静音 ----
     page.evaluate("(s) => localStorage.setItem('english_warrior_progress_v1', s)", SEED_LEVEL_3)

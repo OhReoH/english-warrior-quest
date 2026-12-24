@@ -20,7 +20,10 @@ import {
   renameProfile,
   saveProgress,
   saveUser,
-  switchProfile
+  switchProfile,
+  maybeSnapshotProgress,
+  listSnapshots,
+  restoreSnapshot
 } from './store';
 
 /** 每个用例前清掉全部档案相关存储，保证互不干扰。 */
@@ -218,5 +221,66 @@ describe('存档备份与恢复', () => {
   it('文件名带日期且合法', () => {
     const name = backupFileName(new Date('2026-01-05T10:00:00').getTime());
     expect(name).toBe('english-warrior-backup-20260105.json');
+  });
+});
+
+describe('存档自动快照', () => {
+  beforeEach(wipe);
+
+  const SNAPSHOT_KEY = 'ew_progress_snapshots_v1';
+  const readSnapshotsRaw = (): unknown => {
+    const raw = browserStorage.get(SNAPSHOT_KEY);
+    return raw ? JSON.parse(raw) : null;
+  };
+
+  it('同一天同档案只快照一次，最多保留 3 份', () => {
+    const p1 = { ...defaultProgress(), level: 3 };
+    expect(maybeSnapshotProgress(p1, '大宝')).toBe(true);
+    // 当天再快照：跳过
+    expect(maybeSnapshotProgress({ ...defaultProgress(), level: 4 }, '大宝')).toBe(false);
+    expect(listSnapshots()).toHaveLength(1);
+    expect(listSnapshots()[0].progress.level).toBe(3);
+
+    // 模拟次日：把已有快照的 day 改成旧日期，再触发即视为新的一天
+    const raw = readSnapshotsRaw() as Array<{ day: string }>;
+    raw[0].day = '2026-12-20';
+    browserStorage.set(SNAPSHOT_KEY, JSON.stringify(raw));
+    expect(maybeSnapshotProgress({ ...defaultProgress(), level: 9 }, '大宝')).toBe(true);
+    // createProfile 会切到新档案，pid 不同 → 各自可快照
+    createProfile('二宝');
+    expect(maybeSnapshotProgress({ ...defaultProgress(), level: 10 }, '二宝')).toBe(true);
+    expect(maybeSnapshotProgress({ ...defaultProgress(), level: 11 }, '二宝')).toBe(false);
+    createProfile('三宝');
+    expect(maybeSnapshotProgress({ ...defaultProgress(), level: 12 }, '三宝')).toBe(true);
+    createProfile('四宝');
+    // 第 4 份把最旧的挤掉
+    expect(maybeSnapshotProgress({ ...defaultProgress(), level: 13 }, '四宝')).toBe(true);
+    const list = listSnapshots();
+    expect(list).toHaveLength(3);
+    expect(list[0].pname).toBe('四宝');
+  });
+
+  it('restoreSnapshot 把进度写回当前档案', () => {
+    saveProgress({ ...defaultProgress(), level: 7, totalCorrect: 100 });
+    expect(maybeSnapshotProgress(loadProgress(), '大宝')).toBe(true);
+    saveProgress({ ...defaultProgress(), level: 30, totalCorrect: 900 });
+
+    // 不存在的快照：失败且不改动当前进度
+    expect(restoreSnapshot(5)).toBe(false);
+    expect(loadProgress().level).toBe(30);
+
+    // 存在的快照：回滚成功
+    expect(restoreSnapshot(0)).toBe(true);
+    expect(loadProgress().level).toBe(7);
+    expect(loadProgress().totalCorrect).toBe(100);
+  });
+
+  it('快照数据损坏时返回空列表不抛错', () => {
+    browserStorage.set(SNAPSHOT_KEY, '{broken json');
+    expect(listSnapshots()).toEqual([]);
+    browserStorage.set(SNAPSHOT_KEY, JSON.stringify({ not: 'array' }));
+    expect(listSnapshots()).toEqual([]);
+    browserStorage.set(SNAPSHOT_KEY, JSON.stringify([{ day: 'x' }]));
+    expect(listSnapshots()).toEqual([]); // 缺 pid/progress 的条目被过滤
   });
 });
